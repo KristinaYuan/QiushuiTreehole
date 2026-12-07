@@ -1,4 +1,4 @@
-# Treehole-Art 发版说明
+# 秋水（QiushuiTreehole）发版说明
 
 本项目的发布链路沿用 `../PKU-Art` 的 CDN 方案，但实现为 Bun 脚本：多吉云永久密钥只用于换取短期 S3 凭据，构建产物通过腾讯 COS 的 S3 兼容接口上传，随后调用多吉云 API 刷新 CDN。永久密钥不会写进用户脚本。
 
@@ -47,7 +47,7 @@
 
 1. 为 changelog 和已有暂存改动创建 GPG 签名提交。
 2. 运行全部测试并构建发布产物。
-3. 校验产物中的 `@version`、`@downloadURL` 和 `@updateURL`。
+3. 校验产物中的 `@version`、确认未残留 CDN 更新地址，并核对复制功能开关。
 4. 创建或更新 `v<版本号>` GitHub Release 草稿，并上传公开发布附件。
 5. 将发布产物上传到配置的 CDN。
 6. 刷新 `https://cdn.arthals.ink/release/` 目录的 CDN 缓存。

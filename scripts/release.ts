@@ -36,10 +36,10 @@ const changelogPath = fileURLToPath(
   new URL("../CHANGELOG.md", import.meta.url),
 );
 const artifactPath = fileURLToPath(
-  new URL("../dist/Treehole-Art.user.js", import.meta.url),
+  new URL("../dist/QiushuiTreehole.user.js", import.meta.url),
 );
 const copyArtifactPath = fileURLToPath(
-  new URL("../dist/Treehole-Art-copy.user.js", import.meta.url),
+  new URL("../dist/QiushuiTreehole-copy.user.js", import.meta.url),
 );
 const packageJson = (await Bun.file(packageJsonPath).json()) as Record<
   string,
@@ -68,19 +68,19 @@ const version = packageJson.version;
 const tag = `v${version}`;
 const region = process.env.CDN_REGION || "ap-beijing";
 const objectKey =
-  process.env.CDN_OBJECT_KEY || "release/Treehole-Art.user.js";
+  process.env.CDN_OBJECT_KEY || "release/QiushuiTreehole.user.js";
 const copyObjectKey =
-  process.env.CDN_COPY_OBJECT_KEY || "release/Treehole-Art-copy.user.js";
+  process.env.CDN_COPY_OBJECT_KEY || "release/QiushuiTreehole-copy.user.js";
 const publicUrl =
   process.env.CDN_PUBLIC_URL ||
-  "https://cdn.arthals.ink/release/Treehole-Art.user.js";
+  "https://cdn.arthals.ink/release/QiushuiTreehole.user.js";
 const copyPublicUrl =
   process.env.CDN_COPY_PUBLIC_URL ||
-  "https://cdn.arthals.ink/release/Treehole-Art-copy.user.js";
+  "https://cdn.arthals.ink/release/QiushuiTreehole-copy.user.js";
 const refreshUrl =
   process.env.CDN_REFRESH_URL || "https://cdn.arthals.ink/release/";
 const githubRepository =
-  process.env.GITHUB_REPOSITORY || "zhuozhiyongde/Treehole-Art";
+  process.env.GITHUB_REPOSITORY || "Unirevora/QiushuiTreehole";
 
 function requireEnvironment(name: string): string {
   const value = process.env[name]?.trim();
@@ -205,7 +205,6 @@ async function advanceVersion(): Promise<string> {
 
 async function validateArtifact(
   path: string,
-  expectedUrl: string,
   copyEnabled: boolean,
 ): Promise<void> {
   const artifact = Bun.file(path);
@@ -220,11 +219,8 @@ async function validateArtifact(
       `产物版本不一致：package.json=${version}，userscript=${builtVersion || "未找到"}`,
     );
   }
-  if (!content.includes(`// @downloadURL  ${expectedUrl}`)) {
-    throw new Error(`构建产物 ${path} 中的 @downloadURL 与目标 CDN URL 不一致`);
-  }
-  if (!content.includes(`// @updateURL    ${expectedUrl}`)) {
-    throw new Error(`构建产物 ${path} 中的 @updateURL 与目标 CDN URL 不一致`);
+  if (content.includes("// @downloadURL") || content.includes("// @updateURL")) {
+    throw new Error(`构建产物 ${path} 仍携带 CDN 更新地址`);
   }
   const hasCopyFeature = content.includes("正文和评论");
   if (hasCopyFeature !== copyEnabled) {
@@ -274,7 +270,7 @@ async function publishGitHubDraft(
   notes: string,
   existingDraft: boolean,
 ): Promise<void> {
-  const asset = `${artifactPath}#Treehole-Art.user.js`;
+  const asset = `${artifactPath}#QiushuiTreehole.user.js`;
   if (existingDraft) {
     console.log(`[GitHub] 更新已有草稿 ${tag}`);
     await run([
@@ -300,7 +296,7 @@ async function publishGitHubDraft(
     "--repo",
     githubRepository,
     "--title",
-    `Treehole-Art ${tag}`,
+    `秋水 ${tag}`,
     "--notes",
     notes,
     "--draft",
@@ -388,13 +384,13 @@ async function main(): Promise<void> {
     }
   }
 
-  console.log(`[Release] Treehole-Art ${tag}`);
+  console.log(`[Release] 秋水 ${tag}`);
   console.log("[检查] 运行测试");
   await run(["bun", "test"]);
   console.log("[构建] 生成用户脚本");
   await run(["bun", "run", "build:userscript"]);
-  await validateArtifact(artifactPath, publicUrl, false);
-  await validateArtifact(copyArtifactPath, copyPublicUrl, true);
+  await validateArtifact(artifactPath, false);
+  await validateArtifact(copyArtifactPath, true);
 
   if (dryRun) {
     console.log(`[演练完成] 将上传到 ${publicUrl}`);
