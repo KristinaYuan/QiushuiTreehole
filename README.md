@@ -2,9 +2,11 @@
 
 <img src="./README.assets/cover.jpg" alt="Treehole-Art"/>
 
-# 🎨 Treehole-Art
+# QiushuiTreehole（秋水）
 
 </div>
+
+> **项目来源**　秋水基于 [Arthals（@zhuozhiyongde）](https://github.com/zhuozhiyongde) 开发的原项目 [Treehole-Art](https://github.com/zhuozhiyongde/Treehole-Art)。当前版本沿用原项目代码、提交历史和 [GPL-3.0 许可证](./LICENSE)。感谢原作者及上游贡献者。下方截图、功能说明和安装链接均来自上游项目。
 
 Treehole-Art 是一款通过浏览器扩展安装的用户脚本（UserScript），使用 React + TypeScript 为北大树洞提供一套现代、简洁且支持移动端的替代界面。
 
