@@ -36,6 +36,7 @@ import { BackgroundDialog, readBackground, readBackgroundEffects } from '../feat
 import { BlockingWordsDialog } from '../features/settings/BlockingWordsDialog';
 import { SideTagMenu, TagPicker } from '../features/tags/TagMenus';
 import { useFocusTrap } from '../lib/focusTrap';
+import { useSheetHeight } from '../lib/useSheetHeight';
 import type { AppController } from './useAppController';
 
 export function AppView({ controller }: { controller: AppController }) {
@@ -125,7 +126,9 @@ export function AppView({ controller }: { controller: AppController }) {
     const scrollEdgeRef = useRef<HTMLDivElement>(null);
     const detailCloseRef = useRef<HTMLButtonElement>(null);
     const detailLayerRef = useRef<HTMLDivElement>(null);
+    const detailModalRef = useRef<HTMLElement>(null);
     const detailOpen = Boolean(currentDetailHole);
+    useSheetHeight(detailModalRef, detailOpen);
     useFocusTrap(detailLayerRef, detailOpen);
     const [backgroundOpen, setBackgroundOpen] = useState(false);
     const [background, setBackground] = useState(readBackground);
@@ -609,6 +612,53 @@ export function AppView({ controller }: { controller: AppController }) {
                     displayMode="modal"
                     identities={postingIdentities}
                     onClose={() => setSelectedHole(null)}
+                    summary={
+                        <div className="sheet-hole-summary">
+                            <HoleRow
+                                hole={selectedHole}
+                                bookmarkOpen={bookmarkMenuPid === selectedHole.pid}
+                                {...(__ENABLE_COPY__
+                                    ? {
+                                          copyOpen: copyMenuPid === selectedHole.pid,
+                                          onOpenCopyMenu: () => {
+                                              setBookmarkMenuPid(null);
+                                              setCopyMenuPid((current) =>
+                                                  current === selectedHole.pid ? null : selectedHole.pid,
+                                              );
+                                          },
+                                          onCopy: (includeComments: boolean) => {
+                                              setCopyMenuPid(null);
+                                              void copyHole?.(selectedHole, includeComments);
+                                          },
+                                      }
+                                    : {})}
+                                bookmarkGroups={bookmarkGroups}
+                                bookmarkBusy={bookmarkBusy}
+                                praiseBusy={likingPids.has(selectedHole.pid)}
+                                onOpenComments={() =>
+                                    document
+                                        .getElementById(`comments-anchor-${selectedHole.pid}`)
+                                        ?.scrollIntoView({ behavior: 'smooth' })
+                                }
+                                onOpenBookmarkMenu={() => {
+                                    if (__ENABLE_COPY__) setCopyMenuPid(null);
+                                    setBookmarkMenuPid((current) =>
+                                        current === selectedHole.pid ? null : selectedHole.pid,
+                                    );
+                                }}
+                                onToggleBookmarkDirect={() => void toggleBookmarkDirect(selectedHole)}
+                                onToggleBookmark={(group) => void toggleBookmarkFor(selectedHole, group)}
+                                onCreateBookmark={(name) => void createBookmarkFor(selectedHole, name)}
+                                onTogglePraise={() => void togglePraiseFor(selectedHole)}
+                                onCopyPid={(pid) => void copyPid(pid)}
+                                onOpenReferencedHole={(pid) => void openReferencedPid(pid, selectedHole)}
+                                highlightTerms={[]}
+                                blockingWords={blockingWords}
+                                blockingWordMode={blockingWordMode}
+                                collapsedLines={6}
+                            />
+                        </div>
+                    }
                     onCommentPublished={() =>
                         updateHole(selectedHole.pid, (hole) => ({ ...hole, reply: hole.reply + 1 }))
                     }
@@ -632,7 +682,7 @@ export function AppView({ controller }: { controller: AppController }) {
                         aria-label="关闭树洞详情"
                         onClick={closeHoleDetails}
                     />
-                    <aside className="hole-detail-modal">
+                    <aside className="hole-detail-modal" ref={detailModalRef}>
                         <header className="hole-detail-header">
                             <button
                                 type="button"

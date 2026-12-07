@@ -7,7 +7,7 @@ import {
     PicRegular,
 } from '@mingcute/react/core-regular';
 import { AwardFilled } from '@mingcute/react/core-filled';
-import type { CSSProperties, FormEvent } from 'react';
+import type { CSSProperties, FormEvent, ReactNode } from 'react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { fetchComments, prepareUploadImage, publishComment, setBestAnswer } from '../../api';
 import { commentColorIndex, commentColorToken } from '../../commentColors';
@@ -16,6 +16,7 @@ import { IdentityBadges } from '../../components/IdentityBadges';
 import { MediaImages } from '../../components/MediaImages';
 import { RichText } from '../../components/RichText';
 import { commentSender, formatTime, fullTime } from '../../lib/presentation';
+import { useSheetHeight } from '../../lib/useSheetHeight';
 import { displayText } from '../../normalize';
 import type { CommentViewMode, Hole, PostingIdentity, PublishIdentityOptions, TreeholeComment } from '../../types';
 import { PostingIdentityControls } from '../composer/PostingIdentityControls';
@@ -122,6 +123,7 @@ export function CommentsPanel({
     identities,
     onClose,
     showClose = true,
+    summary,
     onCommentPublished,
     onBestAnswerSelected,
     onNotice,
@@ -132,6 +134,7 @@ export function CommentsPanel({
     identities: PostingIdentity[];
     onClose: () => void;
     showClose?: boolean;
+    summary?: ReactNode;
     onCommentPublished: () => void;
     onBestAnswerSelected: () => void;
     onNotice: (message: string) => void;
@@ -156,6 +159,8 @@ export function CommentsPanel({
     const requestController = useRef<AbortController | null>(null);
     const commentInputRef = useRef<HTMLTextAreaElement>(null);
     const imageInputRef = useRef<HTMLInputElement>(null);
+    const drawerRef = useRef<HTMLElement>(null);
+    useSheetHeight(drawerRef, displayMode === 'modal');
     const onCloseRef = useRef(onClose);
     onCloseRef.current = onClose;
     const previewUrl = useMemo(() => (commentImage ? URL.createObjectURL(commentImage) : ''), [commentImage]);
@@ -348,9 +353,14 @@ export function CommentsPanel({
                     </IconButton>
                 )}
             </header>
-            <div className="comments-scroll" role={displayMode === 'modal' ? 'region' : undefined}
+            <div
+                id={`comments-list-${hole.pid}`}
+                className="comments-scroll"
+                role={displayMode === 'modal' ? 'region' : undefined}
                 aria-label={displayMode === 'modal' ? '评论列表' : undefined}
                 tabIndex={displayMode === 'modal' ? 0 : undefined}>
+                {summary}
+                <div className="comments-anchor" id={`comments-anchor-${hole.pid}`} />
                 {loading ? (
                     <LoadingRows />
                 ) : error ? (
@@ -478,7 +488,7 @@ export function CommentsPanel({
     return (
         <div className="drawer-layer comments-layer" role="dialog" aria-modal="true" aria-labelledby={`comments-title-${hole.pid}`}>
             <button type="button" className="drawer-scrim" aria-label="关闭评论" onClick={onClose} />
-            <aside className="comments-drawer">
+            <aside className="comments-drawer" ref={drawerRef}>
                 {discussion}
                 {composer}
             </aside>

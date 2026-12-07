@@ -12,4 +12,6 @@ yarn.lock
 
 reference/
 dist/
+dist-web/
 /src/font/
+.qoder-credits/

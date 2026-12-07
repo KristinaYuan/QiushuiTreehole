@@ -53,6 +53,7 @@ export function HoleRow({
     highlightTerms,
     blockingWords,
     blockingWordMode,
+    collapsedLines = 8,
 }: {
     hole: Hole;
     bookmarkOpen: boolean;
@@ -73,6 +74,7 @@ export function HoleRow({
     highlightTerms: string[];
     blockingWords: string[];
     blockingWordMode: BlockingWordMode;
+    collapsedLines?: number;
 }) {
     const blockedWord = blockingWords.find((word) => displayText(hole.text).includes(word));
     const [showBlockedContent, setShowBlockedContent] = useState(false);
@@ -147,7 +149,7 @@ export function HoleRow({
                         onPid={onOpenReferencedHole}
                         highlightTerms={highlightTerms}
                         className="hole-text"
-                        collapsedLines={8}
+                        collapsedLines={collapsedLines}
                     />
                     {hole.type === 'image' &&
                         (hole.media_ids ? (

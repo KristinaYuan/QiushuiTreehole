@@ -5,6 +5,7 @@ import { IconButton } from '../../components/IconButton';
 import { RichText } from '../../components/RichText';
 import { formatTime, fullTime, messageTimestamp, notificationHole } from '../../lib/presentation';
 import { useFocusTrap } from '../../lib/focusTrap';
+import { useSheetHeight } from '../../lib/useSheetHeight';
 import { displayText } from '../../normalize';
 import type { NotificationMessage, NotificationType } from '../../types';
 import { EmptyState, LoadingRows } from '../feed/FeedStates';
@@ -30,6 +31,8 @@ export function NotificationCenter({
     const requestVersion = useRef(0);
     const closeRef = useRef<HTMLButtonElement>(null);
     const layerRef = useRef<HTMLDivElement>(null);
+    const dialogRef = useRef<HTMLElement>(null);
+    useSheetHeight(dialogRef, open);
     const tabRefs = useRef<Record<NotificationType, HTMLButtonElement | null>>({ int_msg: null, sys_msg: null });
 
     const loadMessages = useCallback(
@@ -137,7 +140,7 @@ export function NotificationCenter({
             aria-modal="true"
             aria-labelledby="notification-title">
             <button type="button" className="drawer-scrim" aria-label="关闭通知浮层" tabIndex={-1} onClick={onClose} />
-            <section className="notification-dialog">
+            <section className="notification-dialog" ref={dialogRef}>
                 <header>
                     <h2 id="notification-title">消息通知</h2>
                     <div>
