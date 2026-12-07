@@ -1,9 +1,10 @@
 import { CloseRegular, InformationRegular, Loading3Regular } from '@mingcute/react/core-regular';
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from 'react';
 import { fetchNotifications, markNotificationRead, markNotificationsRead } from '../../api';
 import { IconButton } from '../../components/IconButton';
 import { RichText } from '../../components/RichText';
 import { formatTime, fullTime, messageTimestamp, notificationHole } from '../../lib/presentation';
+import { useFocusTrap } from '../../lib/focusTrap';
 import { displayText } from '../../normalize';
 import type { NotificationMessage, NotificationType } from '../../types';
 import { EmptyState, LoadingRows } from '../feed/FeedStates';
@@ -28,6 +29,8 @@ export function NotificationCenter({
     const [error, setError] = useState('');
     const requestVersion = useRef(0);
     const closeRef = useRef<HTMLButtonElement>(null);
+    const layerRef = useRef<HTMLDivElement>(null);
+    const tabRefs = useRef<Record<NotificationType, HTMLButtonElement | null>>({ int_msg: null, sys_msg: null });
 
     const loadMessages = useCallback(
         async (nextPage = 1, append = false) => {
@@ -83,7 +86,20 @@ export function NotificationCenter({
         };
     }, [open]);
 
+    useFocusTrap(layerRef, open);
+
     if (!open) return null;
+
+    const switchTab = (next: NotificationType) => {
+        setTab(next);
+        tabRefs.current[next]?.focus();
+    };
+
+    const cycleTab = (event: ReactKeyboardEvent<HTMLButtonElement>) => {
+        if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return;
+        event.preventDefault();
+        switchTab(tab === 'int_msg' ? 'sys_msg' : 'int_msg');
+    };
 
     const markAll = async () => {
         try {
@@ -115,6 +131,7 @@ export function NotificationCenter({
 
     return (
         <div
+            ref={layerRef}
             className="drawer-layer notification-layer"
             role="dialog"
             aria-modal="true"
@@ -136,21 +153,40 @@ export function NotificationCenter({
                     <button
                         type="button"
                         role="tab"
+                        id="notification-tab-int_msg"
                         aria-selected={tab === 'int_msg'}
+                        aria-controls="notification-panel"
+                        tabIndex={tab === 'int_msg' ? 0 : -1}
                         className={tab === 'int_msg' ? 'active' : ''}
-                        onClick={() => setTab('int_msg')}>
+                        onClick={() => setTab('int_msg')}
+                        onKeyDown={cycleTab}
+                        ref={(node) => {
+                            tabRefs.current.int_msg = node;
+                        }}>
                         互动
                     </button>
                     <button
                         type="button"
                         role="tab"
+                        id="notification-tab-sys_msg"
                         aria-selected={tab === 'sys_msg'}
+                        aria-controls="notification-panel"
+                        tabIndex={tab === 'sys_msg' ? 0 : -1}
                         className={tab === 'sys_msg' ? 'active' : ''}
-                        onClick={() => setTab('sys_msg')}>
+                        onClick={() => setTab('sys_msg')}
+                        onKeyDown={cycleTab}
+                        ref={(node) => {
+                            tabRefs.current.sys_msg = node;
+                        }}>
                         系统通知
                     </button>
                 </div>
-                <div className="notification-list" role="region" aria-label="消息列表" tabIndex={0}>
+                <div
+                    className="notification-list"
+                    role="tabpanel"
+                    id="notification-panel"
+                    aria-labelledby={`notification-tab-${tab}`}
+                    tabIndex={0}>
                     {loading ? (
                         <LoadingRows />
                     ) : error && !messages.length ? (
@@ -179,6 +215,7 @@ export function NotificationCenter({
                                 return (
                                     <article
                                         className={`notification-item ${message.is_read ? '' : 'unread'} ${pid ? 'clickable' : ''}`}
+                                        role={pid ? 'button' : undefined}
                                         tabIndex={pid ? 0 : undefined}
                                         onClick={() => void openMessage(message)}
                                         onKeyDown={(event) => {

@@ -35,13 +35,13 @@
   --shadow-md: 0 10px 30px rgba(0, 0, 0, 0.1), 0 1px 4px rgba(0, 0, 0, 0.08);
   --focus: 0 0 0 3px color-mix(in srgb, var(--accent) 40%, transparent);
   --body-font: QiushuiQihei, "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", system-ui, sans-serif;
-  --heading-font: QiushuiHeading, "Source Han Sans SC", "Source Han Sans CN", "Source Han Sans", var(--body-font);
+  --heading-font: QiushuiHeading, "Source Han Serif SC", "Source Han Serif CN", "Source Han Serif", var(--body-font);
   font-family: var(--body-font);
   --panel-shadow: 0 8px 24px color-mix(in srgb, var(--text) 5%, transparent);
   --chrome-fill: rgba(248, 246, 240, 0.58);
   --glass-panel-fill: rgba(255, 254, 250, 0.62);
   --detail-fill: rgba(248, 246, 240, 0.74);
-  --detail-scrim: rgba(43, 31, 22, 0.23);
+  --detail-scrim: rgba(43, 31, 22, 0.34);
   --detail-divider: color-mix(in srgb, var(--text) 10%, transparent);
   --control-blur: 22px;
   --chrome-edge: rgba(255, 255, 255, 0.58);
@@ -93,7 +93,7 @@
   --chrome-fill: rgba(45, 39, 34, 0.72);
   --glass-panel-fill: rgba(45, 39, 34, 0.78);
   --detail-fill: rgba(45, 39, 34, 0.80);
-  --detail-scrim: rgba(0, 0, 0, 0.34);
+  --detail-scrim: rgba(0, 0, 0, 0.5);
   --chrome-edge: rgba(255, 242, 229, 0.16);
   --chrome-shadow: 0 12px 36px -24px rgba(0, 0, 0, 0.46);
   --chrome-hover: color-mix(in srgb, var(--text) 10%, transparent);
@@ -105,6 +105,7 @@ html.treehole-art-active body > #app {
 
 html.treehole-art-active :is(h1, h2, h3, .side-heading, .hole-detail-heading > strong) {
   font-family: var(--heading-font);
+  font-weight: 600;
 }
 
 html.treehole-art-active,
@@ -4065,11 +4066,11 @@ button:disabled {
   :is(.comments-drawer, .hole-detail-modal, .notification-dialog) {
     --sheet-gutter: 16px;
     --sheet-top: max(8px, env(safe-area-inset-top));
-    --sheet-bottom: max(8px, env(safe-area-inset-bottom));
+    --sheet-bottom: 0;
     top: var(--sheet-top);
     width: calc(100% - 16px);
-    height: calc(100% - var(--sheet-top) - var(--sheet-bottom));
-    border-radius: 22px;
+    height: calc(100% - var(--sheet-top));
+    border-radius: 22px 22px 0 0;
   }
 
   .comments-layer,
@@ -4263,6 +4264,10 @@ html.treehole-art-active :is(.search-box, .topbar-actions, .feed-tag-picker .tag
 
 .feed > .hole-row:has(.popover) {
   z-index: 2;
+}
+
+.composer:has(.popover) {
+  z-index: 80;
 }
 
 @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {

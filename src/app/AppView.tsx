@@ -35,6 +35,7 @@ import { NotificationCenter } from '../features/notifications/NotificationCenter
 import { BackgroundDialog, readBackground, readBackgroundEffects } from '../features/settings/BackgroundDialog';
 import { BlockingWordsDialog } from '../features/settings/BlockingWordsDialog';
 import { SideTagMenu, TagPicker } from '../features/tags/TagMenus';
+import { useFocusTrap } from '../lib/focusTrap';
 import type { AppController } from './useAppController';
 
 export function AppView({ controller }: { controller: AppController }) {
@@ -123,7 +124,9 @@ export function AppView({ controller }: { controller: AppController }) {
     const [searchHistoryOpen, setSearchHistoryOpen] = useState(false);
     const scrollEdgeRef = useRef<HTMLDivElement>(null);
     const detailCloseRef = useRef<HTMLButtonElement>(null);
+    const detailLayerRef = useRef<HTMLDivElement>(null);
     const detailOpen = Boolean(currentDetailHole);
+    useFocusTrap(detailLayerRef, detailOpen);
     const [backgroundOpen, setBackgroundOpen] = useState(false);
     const [background, setBackground] = useState(readBackground);
     const [backgroundEffects, setBackgroundEffects] = useState(readBackgroundEffects);
@@ -618,6 +621,7 @@ export function AppView({ controller }: { controller: AppController }) {
             )}
             {currentDetailHole && (
                 <div
+                    ref={detailLayerRef}
                     className="drawer-layer hole-detail-layer"
                     role="dialog"
                     aria-modal="true"

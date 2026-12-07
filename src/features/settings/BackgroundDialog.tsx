@@ -144,7 +144,7 @@ export function BackgroundDialog({ background, effects, onChange, onEffectsChang
                             onChange={(event) => updateEffect('backgroundBlur', event.currentTarget.valueAsNumber)} />
                     </div>
                     <div className="background-slider">
-                        <label htmlFor="background-transparency">背景透明度</label>
+                        <label htmlFor="background-transparency">背景淡化</label>
                         <output htmlFor="background-transparency">{effects.transparency}%</output>
                         <input id="background-transparency" type="range" min={0} max={100}
                             value={effects.transparency} aria-valuetext={`${effects.transparency}%`}

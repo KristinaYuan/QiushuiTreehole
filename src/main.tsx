@@ -4,7 +4,7 @@ import App from "./App";
 import styles from "./styles.css?inline";
 import favicon from "./assets/favicon.svg?raw";
 import headingFont from "./assets/fonts/qiushui-heading.woff2?inline";
-import headingFontLicense from "./assets/fonts/source-han-sans-OFL.txt?raw";
+import headingFontLicense from "./assets/fonts/source-han-serif-OFL.txt?raw";
 
 const faviconUrl = `data:image/svg+xml,${encodeURIComponent(favicon)}`;
 const localFonts = import.meta.glob<string>('./font/qihei-lenovo.woff2', {
@@ -13,8 +13,8 @@ const localFonts = import.meta.glob<string>('./font/qihei-lenovo.woff2', {
   query: '?url',
 });
 const interfaceFont = localFonts['./font/qihei-lenovo.woff2'];
-// Qiushui Heading is a subset of Adobe Source Han Sans SC.
-const headingFontStyles = `/*${headingFontLicense}*/\n@font-face{font-family:QiushuiHeading;src:url("${headingFont}") format("woff2");font-weight:400;font-display:swap;}`;
+// Qiushui Heading is a subset of Adobe Source Han Serif SC SemiBold.
+const headingFontStyles = `/*${headingFontLicense}*/\n@font-face{font-family:QiushuiHeading;src:url("${headingFont}") format("woff2");font-weight:600;font-display:swap;}`;
 
 const isNewTreeholePage = window.location.hostname === "treehole.pku.edu.cn"
   && window.location.pathname.startsWith("/ch/");
