@@ -86,6 +86,8 @@ export function SideBookmarkMenu({
                     <IconButton
                         label={`删除收藏夹 ${group.bookmark_name}`}
                         className="side-bookmark-delete"
+                        data-tooltip={undefined}
+                        title="删除收藏夹"
                         disabled={busy}
                         onClick={(event) => {
                             event.stopPropagation();

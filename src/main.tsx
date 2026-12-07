@@ -3,8 +3,18 @@ import { createRoot } from "react-dom/client";
 import App from "./App";
 import styles from "./styles.css?inline";
 import favicon from "./assets/favicon.svg?raw";
+import headingFont from "./assets/fonts/qiushui-heading.woff2?inline";
+import headingFontLicense from "./assets/fonts/source-han-sans-OFL.txt?raw";
 
 const faviconUrl = `data:image/svg+xml,${encodeURIComponent(favicon)}`;
+const localFonts = import.meta.glob<string>('./font/qihei-lenovo.woff2', {
+  eager: true,
+  import: 'default',
+  query: '?url',
+});
+const interfaceFont = localFonts['./font/qihei-lenovo.woff2'];
+// Qiushui Heading is a subset of Adobe Source Han Sans SC.
+const headingFontStyles = `/*${headingFontLicense}*/\n@font-face{font-family:QiushuiHeading;src:url("${headingFont}") format("woff2");font-weight:400;font-display:swap;}`;
 
 const isNewTreeholePage = window.location.hostname === "treehole.pku.edu.cn"
   && window.location.pathname.startsWith("/ch/");
@@ -63,7 +73,10 @@ function startTreeholeArt() {
     if (!document.getElementById("treehole-art-styles")) {
       const style = document.createElement("style");
       style.id = "treehole-art-styles";
-      style.textContent = styles;
+      const interfaceFontStyles = interfaceFont
+        ? `@font-face{font-family:QiushuiQihei;src:url("${interfaceFont}") format("woff2");font-display:swap;}`
+        : "";
+      style.textContent = [headingFontStyles, interfaceFontStyles, styles].join("\n");
       document.head.appendChild(style);
     }
     let root = document.getElementById("treehole-art-root") ?? document.getElementById("root");

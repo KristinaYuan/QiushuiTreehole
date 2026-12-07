@@ -119,7 +119,7 @@ export function TagPicker({
                         {groups.map((group) => (
                             <button
                                 type="button"
-                                className={`tag-cascade-group ${activeGroup?.id === group.id ? 'active' : ''}`}
+                                className={`tag-cascade-group ${activeGroup?.id === group.id ? 'open' : ''}`}
                                 aria-selected={activeGroup?.id === group.id}
                                 onClick={() => setActiveGroupId(group.id)}
                                 onFocus={() => setActiveGroupId(group.id)}

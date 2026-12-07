@@ -348,7 +348,9 @@ export function CommentsPanel({
                     </IconButton>
                 )}
             </header>
-            <div className="comments-scroll">
+            <div className="comments-scroll" role={displayMode === 'modal' ? 'region' : undefined}
+                aria-label={displayMode === 'modal' ? '评论列表' : undefined}
+                tabIndex={displayMode === 'modal' ? 0 : undefined}>
                 {loading ? (
                     <LoadingRows />
                 ) : error ? (
@@ -474,9 +476,9 @@ export function CommentsPanel({
     }
 
     return (
-        <div className="drawer-layer" role="dialog" aria-modal="true" aria-labelledby={`comments-title-${hole.pid}`}>
+        <div className="drawer-layer comments-layer" role="dialog" aria-modal="true" aria-labelledby={`comments-title-${hole.pid}`}>
             <button type="button" className="drawer-scrim" aria-label="关闭评论" onClick={onClose} />
-            <aside className={`comments-drawer ${!loading && !error && !comments.length ? 'is-empty' : ''}`}>
+            <aside className="comments-drawer">
                 {discussion}
                 {composer}
             </aside>

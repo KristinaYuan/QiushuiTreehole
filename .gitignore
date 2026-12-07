@@ -12,3 +12,4 @@ yarn.lock
 
 reference/
 dist/
+/src/font/

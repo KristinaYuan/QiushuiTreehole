@@ -1,5 +1,5 @@
 import { CloseRegular, InformationRegular, Loading3Regular } from '@mingcute/react/core-regular';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { fetchNotifications, markNotificationRead, markNotificationsRead } from '../../api';
 import { IconButton } from '../../components/IconButton';
 import { RichText } from '../../components/RichText';
@@ -27,6 +27,7 @@ export function NotificationCenter({
     const [loadingMore, setLoadingMore] = useState(false);
     const [error, setError] = useState('');
     const requestVersion = useRef(0);
+    const closeRef = useRef<HTMLButtonElement>(null);
 
     const loadMessages = useCallback(
         async (nextPage = 1, append = false) => {
@@ -73,6 +74,15 @@ export function NotificationCenter({
         return () => document.removeEventListener('keydown', close);
     }, [onClose, open]);
 
+    useLayoutEffect(() => {
+        if (!open) return;
+        const previous = document.activeElement;
+        closeRef.current?.focus({ preventScroll: true });
+        return () => {
+            if (previous instanceof HTMLElement && previous.isConnected) previous.focus({ preventScroll: true });
+        };
+    }, [open]);
+
     if (!open) return null;
 
     const markAll = async () => {
@@ -109,7 +119,7 @@ export function NotificationCenter({
             role="dialog"
             aria-modal="true"
             aria-labelledby="notification-title">
-            <button type="button" className="drawer-scrim" aria-label="关闭消息" onClick={onClose} />
+            <button type="button" className="drawer-scrim" aria-label="关闭通知浮层" tabIndex={-1} onClick={onClose} />
             <section className="notification-dialog">
                 <header>
                     <h2 id="notification-title">消息通知</h2>
@@ -117,7 +127,7 @@ export function NotificationCenter({
                         <button type="button" className="mark-read-button" onClick={() => void markAll()}>
                             全部已读
                         </button>
-                        <IconButton label="关闭消息" onClick={onClose}>
+                        <IconButton ref={closeRef} label="关闭消息" onClick={onClose}>
                             <CloseRegular size={19} />
                         </IconButton>
                     </div>
@@ -140,7 +150,7 @@ export function NotificationCenter({
                         系统通知
                     </button>
                 </div>
-                <div className="notification-list">
+                <div className="notification-list" role="region" aria-label="消息列表" tabIndex={0}>
                     {loading ? (
                         <LoadingRows />
                     ) : error && !messages.length ? (
@@ -169,7 +179,13 @@ export function NotificationCenter({
                                 return (
                                     <article
                                         className={`notification-item ${message.is_read ? '' : 'unread'} ${pid ? 'clickable' : ''}`}
+                                        tabIndex={pid ? 0 : undefined}
                                         onClick={() => void openMessage(message)}
+                                        onKeyDown={(event) => {
+                                            if (!pid || event.target !== event.currentTarget || (event.key !== 'Enter' && event.key !== ' ')) return;
+                                            event.preventDefault();
+                                            void openMessage(message);
+                                        }}
                                         key={`${tab}-${message.id}`}>
                                         <div className="notification-item-heading">
                                             <strong>{title}</strong>

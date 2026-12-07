@@ -1,4 +1,4 @@
-import type { ButtonHTMLAttributes, ReactNode } from 'react';
+import type { ComponentPropsWithRef, ReactNode } from 'react';
 
 export function IconButton({
     label,
@@ -9,7 +9,7 @@ export function IconButton({
     label: string;
     children: ReactNode;
     className?: string;
-} & React.ButtonHTMLAttributes<HTMLButtonElement>) {
+} & ComponentPropsWithRef<'button'>) {
     return (
         <button type="button" className={`icon-button ${className}`} aria-label={label} data-tooltip={label} {...props}>
             {children}

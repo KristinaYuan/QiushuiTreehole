@@ -16,6 +16,7 @@ export default defineConfig({
     },
     build: {
         emptyOutDir: !(isUserscript && enableCopy),
+        assetsInlineLimit: (filePath) => isUserscript && filePath.endsWith('/qihei-lenovo.woff2') ? true : undefined,
         minify: 'oxc',
     },
     plugins: [

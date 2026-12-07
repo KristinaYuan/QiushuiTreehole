@@ -10,6 +10,7 @@ import {
     Home4Regular,
     InformationRegular,
     LayoutBottomOpenRegular,
+    PicRegular,
     Loading3Regular,
     MenuRegular,
     MoonRegular,
@@ -20,8 +21,9 @@ import {
     SunRegular,
     WindowsRegular,
 } from '@mingcute/react/core-regular';
-import { Fragment, useState } from 'react';
+import { type CSSProperties, Fragment, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { getDeviceUuid, isDemo } from '../api';
+import pkuEmblem from '../../PKU.svg?inline';
 import { IconButton } from '../components/IconButton';
 import { BookmarkDeleteDialog, SideBookmarkMenu } from '../features/bookmarks/BookmarkDialogs';
 import { CommentsPanel } from '../features/comments/CommentsPanel';
@@ -30,11 +32,10 @@ import { DocumentationPage } from '../features/docs/DocumentationPage';
 import { EmptyState, LoadingRows } from '../features/feed/FeedStates';
 import { HoleRow } from '../features/feed/HoleRow';
 import { NotificationCenter } from '../features/notifications/NotificationCenter';
+import { BackgroundDialog, readBackground, readBackgroundEffects } from '../features/settings/BackgroundDialog';
 import { BlockingWordsDialog } from '../features/settings/BlockingWordsDialog';
 import { SideTagMenu, TagPicker } from '../features/tags/TagMenus';
 import type { AppController } from './useAppController';
-
-const PKU_LOGO_URL = 'https://cdn.arthals.ink/css/src/PKU.svg';
 
 export function AppView({ controller }: { controller: AppController }) {
     const {
@@ -120,6 +121,38 @@ export function AppView({ controller }: { controller: AppController }) {
         currentDetailHole,
     } = controller;
     const [searchHistoryOpen, setSearchHistoryOpen] = useState(false);
+    const scrollEdgeRef = useRef<HTMLDivElement>(null);
+    const detailCloseRef = useRef<HTMLButtonElement>(null);
+    const detailOpen = Boolean(currentDetailHole);
+    const [backgroundOpen, setBackgroundOpen] = useState(false);
+    const [background, setBackground] = useState(readBackground);
+    const [backgroundEffects, setBackgroundEffects] = useState(readBackgroundEffects);
+
+    useLayoutEffect(() => {
+        const root = document.documentElement;
+        root.style.setProperty('--control-blur', `${backgroundEffects.controlBlur}px`);
+        return () => {
+            root.style.removeProperty('--control-blur');
+        };
+    }, [backgroundEffects.controlBlur]);
+
+    useEffect(() => {
+        const edge = scrollEdgeRef.current;
+        if (!edge) return;
+        const updateScrolled = () => edge.toggleAttribute('data-scrolled', window.scrollY > 4);
+        updateScrolled();
+        window.addEventListener('scroll', updateScrolled, { passive: true });
+        return () => window.removeEventListener('scroll', updateScrolled);
+    }, []);
+
+    useLayoutEffect(() => {
+        if (!detailOpen) return;
+        const previous = document.activeElement;
+        detailCloseRef.current?.focus({ preventScroll: true });
+        return () => {
+            if (previous instanceof HTMLElement && previous.isConnected) previous.focus({ preventScroll: true });
+        };
+    }, [detailOpen]);
 
     const themeIcon =
         themeMode === 'light' ? (
@@ -179,18 +212,38 @@ export function AppView({ controller }: { controller: AppController }) {
                     </span>
                     <small>{blockingWords.length ? `${blockingWords.length} 个` : '未设置'}</small>
                 </button>
+                <button
+                    type="button"
+                    className="side-settings-button"
+                    aria-haspopup="dialog"
+                    onClick={() => {
+                        setBackgroundOpen(true);
+                        setMobileMenuOpen(false);
+                    }}>
+                    <span><PicRegular size={16} />自定义背景</span>
+                    <small>{background ? '已设置' : '默认'}</small>
+                </button>
             </section>
         </>
     );
 
     return (
         <div
-            className="app-shell"
+            className={`app-shell${background ? ' has-custom-background' : ''}`}
+            style={background ? {
+                '--background-opacity': 1 - backgroundEffects.transparency / 100,
+                '--background-blur': `${backgroundEffects.backgroundBlur}px`,
+            } as CSSProperties : undefined}
             onClick={() => {
                 setBookmarkMenuPid(null);
                 if (__ENABLE_COPY__) setCopyMenuPid(null);
                 setMobileMenuOpen(false);
             }}>
+            {background && (
+                <div className="custom-background" aria-hidden="true">
+                    <img src={background} alt="" />
+                </div>
+            )}
             {mobileMenuOpen && (
                 <button
                     type="button"
@@ -202,12 +255,8 @@ export function AppView({ controller }: { controller: AppController }) {
             <aside
                 className={`left-rail ${mobileMenuOpen ? 'mobile-open' : ''}`}
                 onClick={(event) => event.stopPropagation()}>
-                <button type="button" className="brand" onClick={goHome} title="返回首页最新">
-                    <img src={PKU_LOGO_URL} alt="北京大学" />
-                    <div>
-                        <strong>北大树洞</strong>
-                        <span>Treehole Art</span>
-                    </div>
+                <button type="button" className="brand" onClick={goHome} aria-label="返回首页最新">
+                    <img src={pkuEmblem} alt="北京大学校徽" />
                 </button>
                 <nav aria-label="主导航">
                     <button
@@ -244,14 +293,15 @@ export function AppView({ controller }: { controller: AppController }) {
                         <span className="status-dot" />
                         {isDemo ? '本地预览' : '已连接树洞'}
                     </span>
-                    <span className="rail-credit">Treehole Art @ Arthals</span>
+                    <a className="rail-credit" href="https://github.com/zhuozhiyongde/Treehole-Art">基于 Treehole-Art · Arthals</a>
                 </div>
             </aside>
 
             <main className="main-column">
                 <header className="topbar">
+                    <div ref={scrollEdgeRef} className="scroll-edge" aria-hidden="true" />
                     <button type="button" className="mobile-home-button" aria-label="返回首页最新" onClick={goHome}>
-                        <img className="mobile-pku-logo" src={PKU_LOGO_URL} alt="北京大学" />
+                        <img className="mobile-pku-logo" src={pkuEmblem} alt="北京大学校徽" />
                     </button>
                     <IconButton
                         label={mobileMenuOpen ? '关闭导航' : '打开导航'}
@@ -281,7 +331,7 @@ export function AppView({ controller }: { controller: AppController }) {
                             value={queryInput}
                             onChange={(event) => setQueryInput(event.target.value)}
                             onClick={() => setSearchHistoryOpen(true)}
-                            placeholder="搜索内容或 #洞号，| / ｜ 或搜索"
+                            placeholder="搜索内容或 #洞号"
                             aria-label="搜索树洞"
                             aria-expanded={searchHistoryOpen && recentSearches.length > 0}
                             aria-controls="recent-searches"
@@ -601,6 +651,7 @@ export function AppView({ controller }: { controller: AppController }) {
                                 </span>
                             )}
                             <button
+                                ref={detailCloseRef}
                                 type="button"
                                 className="detail-close"
                                 aria-label="关闭全部树洞详情"
@@ -608,7 +659,7 @@ export function AppView({ controller }: { controller: AppController }) {
                                 <CloseRegular size={20} />
                             </button>
                         </header>
-                        <div className="hole-detail-scroll">
+                        <div className="hole-detail-scroll" role="region" aria-label="树洞详情内容" tabIndex={0}>
                             <HoleRow
                                 hole={currentDetailHole}
                                 bookmarkOpen={bookmarkMenuPid === currentDetailHole.pid}
@@ -693,6 +744,15 @@ export function AppView({ controller }: { controller: AppController }) {
                 onClose={() => setBlockingWordsOpen(false)}
                 onSave={(words, nextMode) => void saveBlockingWords(words, nextMode)}
             />
+            {backgroundOpen && (
+                <BackgroundDialog
+                    background={background}
+                    effects={backgroundEffects}
+                    onChange={setBackground}
+                    onEffectsChange={setBackgroundEffects}
+                    onClose={() => setBackgroundOpen(false)}
+                />
+            )}
             <BookmarkDeleteDialog
                 target={bookmarkDeleteTarget}
                 busy={bookmarkBusy}
