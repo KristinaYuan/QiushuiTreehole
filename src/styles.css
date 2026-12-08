@@ -272,17 +272,84 @@ button:disabled {
   box-shadow: var(--panel-shadow);
 }
 
+.account-menu {
+  position: relative;
+  flex: 0 0 auto;
+}
+
+.desktop-account-menu {
+  align-self: start;
+  margin: 0 0 24px 10px;
+}
+
+.mobile-account-menu { display: none; }
+
 .brand {
   display: grid;
   align-self: start;
   width: 54px;
   height: 54px;
-  margin: 0 0 24px 10px;
+  margin: 0;
   padding: 0;
   border: 0;
   border-radius: 50%;
   background: transparent;
 }
+
+.account-menu .account-popover {
+  position: absolute;
+  inset: calc(100% + 8px) auto auto 0;
+  z-index: 3;
+  width: 190px;
+  padding: var(--space-2);
+  border-radius: var(--radius-md);
+  visibility: hidden;
+  opacity: 0;
+  translate: 0 -6px;
+  pointer-events: none;
+  transition: opacity 190ms ease, translate 270ms var(--glass-ease), visibility 0s linear 270ms;
+}
+
+.account-menu .account-popover[data-open] {
+  visibility: visible;
+  opacity: 1;
+  translate: 0;
+  pointer-events: auto;
+  transition-delay: 0s;
+}
+
+.account-summary {
+  display: grid;
+  gap: var(--space-1);
+  padding: var(--space-2);
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+
+.account-summary strong {
+  color: var(--text);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.account-retry,
+.account-logout {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 32px;
+  padding: 0 var(--space-2);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--accent);
+  font-size: 12px;
+}
+
+.account-retry { justify-self: start; }
+.account-logout { width: 100%; }
+.account-menu :is(.account-retry, .account-logout):hover { background: var(--tint-fill); }
 
 .pku-emblem {
   position: relative;
@@ -330,7 +397,7 @@ button:disabled {
   border-radius: 12px;
   background: transparent;
   color: var(--text-secondary);
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 500;
   text-align: left;
 }
@@ -1255,6 +1322,27 @@ button:disabled {
   padding-block: 10px 12px;
 }
 
+.feed-heading-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  min-width: 0;
+}
+
+.leaf-balance {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  border-radius: var(--chip-radius);
+  padding: var(--space-1) var(--space-2);
+  background: var(--positive-soft);
+  color: var(--positive);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
 .feed-heading h1 {
   position: relative;
   margin: 0;
@@ -1562,9 +1650,14 @@ button:disabled {
   position: relative;
 }
 
-.expandable-rich-text.has-overflow:not(.expanded) .expandable-rich-text-content {
+.expandable-rich-text.has-overflow .expandable-rich-text-content {
   max-height: calc(var(--collapsed-lines) * 1lh);
-  overflow: hidden;
+  overflow: clip;
+  transition: max-height 260ms var(--glass-ease);
+}
+
+.expandable-rich-text.has-overflow.expanded .expandable-rich-text-content {
+  max-height: var(--full-text-height);
 }
 
 .expand-text-button {
@@ -3929,6 +4022,8 @@ button:disabled {
 }
 
 @media (max-width: 1060px) {
+  .desktop-account-menu .account-popover { width: 146px; }
+
   .app-shell {
     grid-template-columns: 184px minmax(0, 1fr);
     width: min(calc(100% - 40px), 940px);
@@ -4061,7 +4156,7 @@ button:disabled {
     from { transform: translateY(-10px); opacity: 0; }
   }
 
-  .left-rail .brand {
+  .desktop-account-menu {
     display: none;
   }
 
@@ -4105,6 +4200,8 @@ button:disabled {
   .mobile-menu-button {
     display: inline-flex;
   }
+
+  .mobile-account-menu { display: block; }
 
   .mobile-home-button {
     display: block;
@@ -4372,7 +4469,7 @@ button:disabled {
     background-color 240ms var(--glass-ease), border-color 240ms var(--glass-ease);
 }
 
-:is(.search-history, .popover:not(:is(.tag-picker-popover, .side-tag-submenu)), .comments-inline) {
+:is(.search-history, .popover:not(:is(.tag-picker-popover, .side-tag-submenu, .account-popover)), .comments-inline) {
   animation: sheet-rise 260ms var(--glass-ease) backwards;
 }
 

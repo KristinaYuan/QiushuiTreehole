@@ -130,6 +130,7 @@ export function ExpandableRichText({
         if (!content) return;
         return observeTextHeight(content, (height) => {
             const lineHeight = Number.parseFloat(getComputedStyle(content).lineHeight);
+            content.parentElement?.style.setProperty('--full-text-height', `${height}px`);
             setOverflowing(Number.isFinite(lineHeight) && height > lineHeight * collapsedLines + 1);
         });
     }, [collapsedLines, safeText]);

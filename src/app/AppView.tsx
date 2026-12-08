@@ -8,6 +8,7 @@ import {
     Home4Regular,
     InformationRegular,
     LayoutBottomOpenRegular,
+    LeafRegular,
     PicRegular,
     PaletteRegular,
     Loading3Regular,
@@ -24,8 +25,9 @@ import {
 import { type CSSProperties, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { getDeviceUuid, isDemo, type ReportTarget } from '../api';
-import { PkuEmblem } from '../components/PkuEmblem';
 import { IconButton } from '../components/IconButton';
+import { AccountMenu } from '../features/account/AccountMenu';
+import { useTreeholeAccount } from '../features/account/useTreeholeAccount';
 import { BookmarkDeleteDialog, SideBookmarkMenu } from '../features/bookmarks/BookmarkDialogs';
 import { CommentsPanel } from '../features/comments/CommentsPanel';
 import { DiscussionSheet } from '../features/comments/DiscussionSheet';
@@ -131,6 +133,13 @@ export function AppView({ controller }: { controller: AppController }) {
     const [themeColorOpen, setThemeColorOpen] = useState(false);
     const [themeColor, setThemeColor] = useState(() => normalizeThemeColor(readPreference('theme-color')));
     const [reportTarget, setReportTarget] = useState<ReportTarget | null>(null);
+    const [accountMenu, setAccountMenu] = useState<'desktop' | 'mobile' | null>(null);
+    const accountState = useTreeholeAccount();
+    const { refresh: refreshAccount } = accountState;
+
+    useEffect(() => {
+        if (mode === 'bounty') refreshAccount();
+    }, [mode, refreshAccount]);
 
     useLayoutEffect(() => {
         if (!themeColor) return;
@@ -297,14 +306,13 @@ export function AppView({ controller }: { controller: AppController }) {
             <aside
                 className={`left-rail ${mobileMenuOpen ? 'mobile-open' : ''}`}
                 onClick={(event) => event.stopPropagation()}>
-                <button type="button" className="brand" onClick={goHome} aria-label="返回首页最新">
-                    <PkuEmblem />
-                </button>
+                <AccountMenu open={accountMenu === 'desktop'} state={accountState} onNotice={setToast}
+                    onOpenChange={(open) => setAccountMenu(open ? 'desktop' : null)} />
                 <nav aria-label="主导航">
                     <button
                         type="button"
                         className={mode === 'latest' ? 'active' : ''}
-                        onClick={() => switchMode('latest')}>
+                        onClick={goHome}>
                         <Home4Regular size={19} />
                         <span>最新</span>
                     </button>
@@ -338,9 +346,11 @@ export function AppView({ controller }: { controller: AppController }) {
             <main className="main-column">
                 <header className="topbar">
                     <div ref={scrollEdgeRef} className="scroll-edge" aria-hidden="true" />
-                    <button type="button" className="mobile-home-button" aria-label="返回首页最新" onClick={goHome}>
-                        <PkuEmblem className="mobile-pku-logo" />
-                    </button>
+                    <AccountMenu mobile open={accountMenu === 'mobile'} state={accountState} onNotice={setToast}
+                        onOpenChange={(open) => {
+                            setAccountMenu(open ? 'mobile' : null);
+                            if (open) setMobileMenuOpen(false);
+                        }} />
                     <IconButton
                         label={mobileMenuOpen ? '关闭导航' : '打开导航'}
                         className="mobile-menu-button"
@@ -431,20 +441,32 @@ export function AppView({ controller }: { controller: AppController }) {
                 <Composer
                     tags={tags}
                     identities={postingIdentities}
-                    onPublished={handlePublished}
+                    onPublished={(hole) => {
+                        handlePublished(hole);
+                        if (Number(hole.kind) === 1) refreshAccount();
+                    }}
                     onNotice={setToast}
                 />
 
                 <div className="feed-heading">
-                    <div>
+                    <div className="feed-heading-title">
                         <h1>
                             {mode === 'latest' ? '最新树洞' : mode === 'bounty' ? '悬赏树洞' : '我的关注'}
                         </h1>
+                        {mode === 'bounty' && (
+                            <span className="leaf-balance" role="status" title={accountState.error || undefined}>
+                                <LeafRegular size={16} aria-hidden="true" />
+                                {accountState.account?.leafBalance ?? (accountState.loading ? '…' : '—')} 树叶
+                            </span>
+                        )}
                     </div>
                     <button
                         type="button"
                         className="feed-refresh-button"
-                        onClick={() => setRefreshKey((key) => key + 1)}>
+                        onClick={() => {
+                            setRefreshKey((key) => key + 1);
+                            if (mode === 'bounty') refreshAccount();
+                        }}>
                         <Refresh3Regular size={16} />
                         刷新
                     </button>
