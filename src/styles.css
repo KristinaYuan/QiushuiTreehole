@@ -1167,6 +1167,38 @@ button:disabled {
   content: '';
 }
 
+.feed-refresh-button {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 6px;
+  min-width: 84px;
+  height: 36px;
+  padding: 0 13px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background-color: color-mix(in srgb, var(--primary-action) 75%, transparent);
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 600;
+  transition: translate 280ms var(--glass-ease), scale 240ms var(--glass-ease),
+    background-color 240ms var(--glass-ease), border-color 240ms var(--glass-ease);
+}
+
+.feed-refresh-button:hover {
+  border-color: var(--primary-action-hover);
+  background-color: var(--primary-action-hover);
+}
+
+.feed-refresh-button:active {
+  scale: 0.98;
+}
+
+.feed-refresh-button:focus-visible {
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary-action) 32%, transparent);
+  outline: 0;
+}
+
 .query-summary {
   display: flex;
   align-items: center;
@@ -1361,12 +1393,12 @@ button:disabled {
   margin-top: 9px;
   padding: 10px 13px;
   border-radius: var(--sheet-control-radius);
-  background: var(--pku-red);
+  background: color-mix(in srgb, var(--warning) 75%, transparent);
   color: #fffaf5;
 }
 
 .is-bounty-resolved .bounty-summary {
-  background: color-mix(in srgb, var(--positive) 62%, #0c1a15);
+  background: color-mix(in srgb, var(--positive) 75%, transparent);
 }
 
 .bounty-summary > svg {
@@ -3918,10 +3950,6 @@ button:disabled {
     top: 53px;
     right: 10px;
     left: 10px;
-  }
-
-  .topbar-actions > .icon-button:last-child {
-    display: none;
   }
 
   .feed-heading {

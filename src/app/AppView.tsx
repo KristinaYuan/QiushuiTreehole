@@ -398,9 +398,6 @@ export function AppView({ controller }: { controller: AppController }) {
                         <IconButton label={`外观：${themeLabel}，点击切换`} onClick={cycleTheme}>
                             {themeIcon}
                         </IconButton>
-                        <IconButton label="刷新" onClick={() => setRefreshKey((key) => key + 1)}>
-                            <Refresh3Regular size={18} />
-                        </IconButton>
                     </div>
                 </header>
 
@@ -418,6 +415,13 @@ export function AppView({ controller }: { controller: AppController }) {
                         </h1>
                         <span>{candidateTotal ? `${candidateTotal} 条内容` : '实时更新'}</span>
                     </div>
+                    <button
+                        type="button"
+                        className="feed-refresh-button"
+                        onClick={() => setRefreshKey((key) => key + 1)}>
+                        <Refresh3Regular size={16} />
+                        刷新
+                    </button>
                 </div>
 
                 {activeQuery.hasAdvanced && (
