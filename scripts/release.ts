@@ -1,26 +1,10 @@
-import { createHmac } from "node:crypto";
 import { fileURLToPath } from "node:url";
-import { PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
 import { commitReleaseChanges } from "./release-git.ts";
 import {
   createChangelogDraft,
   nextPatchVersion,
   releaseNotesFor,
 } from "./release-workflow.ts";
-
-type DogeCloudResponse<T> = {
-  code: number;
-  data: T;
-  msg?: string;
-};
-
-type TemporaryCredentials = {
-  Credentials: {
-    accessKeyId: string;
-    secretAccessKey: string;
-    sessionToken: string;
-  };
-};
 
 type CommandResult = {
   exitCode: number;
@@ -45,14 +29,12 @@ const packageJson = (await Bun.file(packageJsonPath).json()) as Record<
 
 const args = new Set(process.argv.slice(2));
 const dryRun = args.delete("--dry-run");
-const cdnOnly = args.delete("--cdn-only");
 
 if (args.has("--help") || args.has("-h")) {
   console.log(`用法：bun run release -- [选项]
 
 选项：
   --dry-run   运行测试和构建并校验产物，不上传或创建 Release
-  --cdn-only  只发布到 CDN，不创建 GitHub Release 或推进版本号
   --help      显示帮助`);
   process.exit(0);
 }
@@ -63,25 +45,9 @@ if (args.size > 0) {
 
 const version = packageJson.version;
 const tag = `qiushui-v${version}`;
-const region = process.env.CDN_REGION || "ap-beijing";
-const objectKey =
-  process.env.CDN_OBJECT_KEY || "release/QiushuiTreehole.user.js";
-const publicUrl =
-  process.env.CDN_PUBLIC_URL ||
-  "https://cdn.arthals.ink/release/QiushuiTreehole.user.js";
-const refreshUrl =
-  process.env.CDN_REFRESH_URL || "https://cdn.arthals.ink/release/";
 const githubRepository =
   process.env.GITHUB_REPOSITORY || "Unirevora/QiushuiTreehole";
 const updateUrl = `https://github.com/${githubRepository}/releases/latest/download/QiushuiTreehole.user.js`;
-
-function requireEnvironment(name: string): string {
-  const value = process.env[name]?.trim();
-  if (!value) {
-    throw new Error(`缺少环境变量 ${name}；请根据 .env.example 配置 .env`);
-  }
-  return value;
-}
 
 function commandEnvironment(command: string): Record<string, string | undefined> {
   if (
@@ -118,45 +84,6 @@ async function run(
   }
 
   return { exitCode, stdout: stdout.trim(), stderr: stderr.trim() };
-}
-
-async function dogeCloudApi<T>(
-  apiPath: string,
-  data: Record<string, unknown>,
-  jsonMode = false,
-): Promise<T> {
-  const accessKey = requireEnvironment("DOGECLOUD_ACCESS_KEY");
-  const secretKey = requireEnvironment("DOGECLOUD_SECRET_KEY");
-  const body = jsonMode
-    ? JSON.stringify(data)
-    : new URLSearchParams(
-        Object.entries(data).map(([key, value]) => [key, String(value)]),
-      ).toString();
-  const contentType = jsonMode
-    ? "application/json"
-    : "application/x-www-form-urlencoded";
-  const signature = createHmac("sha1", secretKey)
-    .update(`${apiPath}\n${body}`)
-    .digest("hex");
-
-  const response = await fetch(`https://api.dogecloud.com${apiPath}`, {
-    method: "POST",
-    body,
-    headers: {
-      Authorization: `TOKEN ${accessKey}:${signature}`,
-      "Content-Type": contentType,
-    },
-  });
-
-  if (!response.ok) {
-    throw new Error(`多吉云 API 请求失败：HTTP ${response.status}`);
-  }
-
-  const result = (await response.json()) as DogeCloudResponse<T>;
-  if (result.code !== 200) {
-    throw new Error(`多吉云 API 请求失败：${result.msg || result.code}`);
-  }
-  return result.data;
 }
 
 function localDate(): string {
@@ -294,57 +221,6 @@ async function publishGitHubDraft(
   ]);
 }
 
-async function uploadToCdn(): Promise<void> {
-  const bucket = requireEnvironment("CDN_BUCKET");
-  const endpoint = requireEnvironment("CDN_ENDPOINT");
-
-  if (!refreshUrl.endsWith("/")) {
-    throw new Error(
-      "CDN_REFRESH_URL 必须是以 / 结尾的目录 URL；当前刷新类型为 path",
-    );
-  }
-
-  console.log(`[CDN] 获取临时上传凭据`);
-  const { Credentials: credentials } = await dogeCloudApi<TemporaryCredentials>(
-    "/auth/tmp_token.json",
-    { channel: "OSS_FULL", scopes: ["*"] },
-    true,
-  );
-
-  const client = new S3Client({
-    endpoint,
-    region,
-    credentials: {
-      accessKeyId: credentials.accessKeyId,
-      secretAccessKey: credentials.secretAccessKey,
-      sessionToken: credentials.sessionToken,
-    },
-  });
-
-  try {
-    console.log(`[CDN] 上传 ${artifactPath} -> s3://${bucket}/${objectKey}`);
-    const body = new Uint8Array(await Bun.file(artifactPath).arrayBuffer());
-    await client.send(
-      new PutObjectCommand({
-        Bucket: bucket,
-        Key: objectKey,
-        Body: body,
-        CacheControl: "public, max-age=300",
-        ContentType: "application/javascript; charset=utf-8",
-      }),
-    );
-  } finally {
-    client.destroy();
-  }
-
-  console.log(`[CDN] 刷新 ${refreshUrl}`);
-  const refresh = await dogeCloudApi<{ task_id: string }>(
-    "/cdn/refresh/add.json",
-    { rtype: "path", urls: JSON.stringify([refreshUrl]) },
-  );
-  console.log(`[CDN] 刷新任务：${refresh.task_id}`);
-}
-
 async function main(): Promise<void> {
   if (!/^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/.test(version)) {
     throw new Error(`package.json 中的版本号不是合法 SemVer：${version}`);
@@ -357,16 +233,10 @@ async function main(): Promise<void> {
   }
   const notes = releaseNotesFor(version, changelog);
 
-  let githubState: { existingDraft: boolean } | undefined;
+  let existingDraft = false;
   if (!dryRun) {
-    if (!cdnOnly) {
-      githubState = await validateGitHubRelease();
-    }
-    requireEnvironment("DOGECLOUD_ACCESS_KEY");
-    requireEnvironment("DOGECLOUD_SECRET_KEY");
-    if (!cdnOnly) {
-      await commitReleaseChanges(version, run);
-    }
+    ({ existingDraft } = await validateGitHubRelease());
+    await commitReleaseChanges(version, run);
   }
 
   console.log(`[Release] 秋水 v${version}（${tag}）`);
@@ -377,36 +247,27 @@ async function main(): Promise<void> {
   await validateArtifact(artifactPath);
 
   if (dryRun) {
-    console.log(`[演练完成] 将上传到 ${publicUrl}`);
-    if (!cdnOnly) {
-      console.log(`[演练完成] 将创建 GitHub Release ${tag}`);
-    }
+    console.log(`[演练完成] 将创建 GitHub Release ${tag}`);
     return;
   }
 
-  if (githubState) {
-    await publishGitHubDraft(notes, githubState.existingDraft);
-  }
+  await publishGitHubDraft(notes, existingDraft);
 
-  await uploadToCdn();
+  console.log(`[GitHub] 发布 ${tag}`);
+  await run([
+    "gh",
+    "release",
+    "edit",
+    tag,
+    "--repo",
+    githubRepository,
+    "--draft=false",
+  ]);
 
-  if (githubState) {
-    console.log(`[GitHub] 发布 ${tag}`);
-    await run([
-      "gh",
-      "release",
-      "edit",
-      tag,
-      "--repo",
-      githubRepository,
-      "--draft=false",
-    ]);
+  const nextVersion = await advanceVersion();
+  console.log(`[版本] ${version} -> ${nextVersion}`);
 
-    const nextVersion = await advanceVersion();
-    console.log(`[版本] ${version} -> ${nextVersion}`);
-  }
-
-  console.log(`[发布完成] ${publicUrl}`);
+  console.log(`[发布完成] ${updateUrl}`);
 }
 
 main().catch((error: unknown) => {
