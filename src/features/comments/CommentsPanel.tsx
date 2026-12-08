@@ -1,144 +1,16 @@
-import {
-    AwardRegular,
-    CloseRegular,
-    InformationRegular,
-    ArrowLeftRegular,
-    Loading3Regular,
-} from '@mingcute/react/core-regular';
-import { AwardFilled } from '@mingcute/react/core-filled';
-import type { CSSProperties, ReactNode } from 'react';
+import { ArrowLeftRegular, CloseRegular, InformationRegular, Loading3Regular } from '@mingcute/react/core-regular';
+import type { ReactNode } from 'react';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
-import { fetchComments, setBestAnswer, type ReportTarget } from '../../api';
-import { commentColorIndex, commentColorToken } from '../../commentColors';
+import type { ReportTarget } from '../../api';
 import { IconButton } from '../../components/IconButton';
-import { IdentityBadges, NamedIdentity } from '../../components/IdentityBadges';
-import { MediaImages } from '../../components/MediaImages';
-import { RichText } from '../../components/RichText';
-import { THREAD_OWNER, commentAuthorKey, commentSender, formatTime, fullTime } from '../../lib/presentation';
 import type { DiscussionCache } from '../../lib/discussionCache';
+import { THREAD_OWNER, commentAuthorKey } from '../../lib/presentation';
 import { useSheetHeight } from '../../lib/useSheetHeight';
-import { displayText } from '../../normalize';
 import type { CommentViewMode, Hole, PostingIdentity, TreeholeComment } from '../../types';
 import { EmptyState, LoadingRows } from '../feed/FeedStates';
 import { CommentComposer } from './CommentComposer';
-
-function commentColor(name = '洞友') {
-    const normalizedName = displayText(name) || '洞友';
-    return commentColorToken(commentColorIndex(normalizedName));
-}
-
-function CommentRow({
-    comment,
-    rewardCost,
-    canSetBest,
-    settingBest,
-    filtered,
-    replySelected,
-    composerId,
-    onAuthorClick,
-    onReply,
-    onReport,
-    onPid,
-    onSetBest,
-}: {
-    comment: TreeholeComment;
-    rewardCost?: number;
-    canSetBest: boolean;
-    settingBest: boolean;
-    filtered: boolean;
-    replySelected: boolean;
-    composerId: string;
-    onAuthorClick: (comment: TreeholeComment) => void;
-    onReply: (comment: TreeholeComment) => void;
-    onReport: (target: ReportTarget) => void;
-    onPid: (pid: number) => void;
-    onSetBest: (comment: TreeholeComment) => void;
-}) {
-    const sender = commentSender(comment);
-    const nickname = displayText(comment.exclusive_id_info?.exclusive_id).trim();
-    const anonymous = displayText(comment.name_tag) || sender;
-    const isThreadOwner = commentAuthorKey(comment) === THREAD_OWNER;
-    const color = commentColor(isThreadOwner ? THREAD_OWNER : nickname ? anonymous : sender);
-    const quoteColor = comment.quote ? commentColor(comment.quote.name_tag) : color;
-    const isBestAnswer = Number(comment.reward_good) === 1;
-    return (
-        <article
-            className={`comment-row${isThreadOwner ? ' is-thread-owner' : ''}${isBestAnswer ? ' is-best-answer' : ''}`}
-            style={{ '--comment-color': color, '--quote-color': quoteColor } as CSSProperties}
-            onClick={() => onReply(comment)}>
-            {isBestAnswer && (
-                <div className="best-answer-label">
-                    <AwardFilled size={17} />
-                    <strong>最佳答案</strong>
-                    {rewardCost && <span>已获得 {rewardCost} 树叶</span>}
-                </div>
-            )}
-            <div className="comment-main">
-                <div className="comment-heading">
-                    <button
-                        type="button"
-                        className={`comment-author author-name ${filtered ? 'active' : ''}`}
-                        aria-pressed={filtered}
-                        title={filtered ? `取消只看 ${sender}` : `只看 ${sender}`}
-                        onClick={(event) => {
-                            event.stopPropagation();
-                            onAuthorClick(comment);
-                        }}>
-                        {nickname ? <NamedIdentity nickname={nickname} anonymous={anonymous} /> : sender}
-                    </button>
-                    <time title={fullTime(comment.timestamp)}>{formatTime(comment.timestamp)}</time>
-                    <IdentityBadges item={comment} />
-                    {canSetBest && (
-                        <button
-                            type="button"
-                            className="set-best-answer"
-                            disabled={settingBest}
-                            onClick={(event) => {
-                                event.stopPropagation();
-                                onSetBest(comment);
-                            }}>
-                            {settingBest ? <Loading3Regular className="spin" size={14} /> : <AwardRegular size={14} />}
-                            设为最佳答案
-                        </button>
-                    )}
-                    <div className="comment-actions">
-                        <button
-                            type="button"
-                            className="comment-reply-trigger"
-                            aria-label={`回复 ${nickname || sender}`}
-                            aria-pressed={replySelected}
-                            aria-controls={composerId}
-                            onClick={(event) => {
-                                event.stopPropagation();
-                                onReply(comment);
-                            }}>
-                            回复
-                        </button>
-                        <button type="button" className="comment-report-trigger" aria-label={`举报 ${nickname || sender} 的回复`}
-                            aria-haspopup="dialog" onClick={(event) => {
-                                event.stopPropagation();
-                                onReport({ pid: comment.pid, cid: comment.cid });
-                            }}>
-                            举报
-                        </button>
-                    </div>
-                </div>
-                {comment.quote?.name_tag && (
-                    <div className="quote">
-                        <span>{comment.quote.name_tag}</span>
-                        <RichText text={comment.quote.text} onPid={onPid} />
-                    </div>
-                )}
-                {comment.text && (
-                    <p>
-                        <RichText text={comment.text} onPid={onPid} />
-                    </p>
-                )}
-                <MediaImages mediaIds={comment.media_ids} variant="comment" />
-            </div>
-        </article>
-    );
-}
+import { CommentRow } from './CommentRow';
+import { useComments } from './useComments';
 
 export function CommentsPanel({
     hole,
@@ -169,61 +41,15 @@ export function CommentsPanel({
     onReport: (target: ReportTarget) => void;
     onPid: (pid: number) => void;
 }) {
-    const [sort, setSort] = useState<'asc' | 'desc'>('asc');
-    const [initial] = useState(() => cache?.read(hole.pid, 'asc'));
-    const [comments, setComments] = useState<TreeholeComment[]>(() => initial?.items ?? []);
-    const [page, setPage] = useState(1);
-    const [lastPage, setLastPage] = useState(initial?.lastPage ?? 1);
-    const [total, setTotal] = useState(initial?.total ?? hole.reply);
-    const [loading, setLoading] = useState(!initial);
-    const [loadingMore, setLoadingMore] = useState(false);
-    const [error, setError] = useState('');
-    const [settingBestCid, setSettingBestCid] = useState<number | null>(null);
+    const {
+        sort, setSort, comments, total, loading, error, loadingMore, hasMore, loadMore,
+        rewardCost, canSelectBest, settingBestCid, handleSetBest, addPublishedComment,
+    } = useComments({ hole, cache, onBestAnswerSelected, onNotice });
     const [authorFilter, setAuthorFilter] = useState<string | null>(null);
     const [replyTarget, setReplyTarget] = useState<TreeholeComment | null>(null);
     const composerId = useId();
     const inlineRef = useRef<HTMLElement>(null);
     useSheetHeight(inlineRef, displayMode === 'inline');
-    const sortRef = useRef(sort);
-    sortRef.current = sort;
-    const requestController = useRef<AbortController | null>(null);
-    const parsedRewardCost = Number(hole.reward_cost);
-    const rewardCost = Number.isFinite(parsedRewardCost) && parsedRewardCost > 0 ? parsedRewardCost : undefined;
-    const canSelectBest =
-        Number(hole.kind) === 1 && Number(hole.islz) === 1 && Number(hole.has_reward_good) !== 1;
-
-    useEffect(() => {
-        requestController.current?.abort();
-        setError('');
-        setPage(1);
-        setLoadingMore(false);
-        const remembered = cache?.read(hole.pid, sort);
-        if (remembered) {
-            setComments(remembered.items);
-            setTotal(remembered.total);
-            setLastPage(remembered.lastPage);
-            setLoading(false);
-            return;
-        }
-        const controller = new AbortController();
-        requestController.current = controller;
-        setLoading(true);
-        fetchComments(hole, 1, sort, controller.signal)
-            .then((result) => {
-                if (controller.signal.aborted) return;
-                cache?.write(hole.pid, sort, result);
-                setComments(result.items);
-                setTotal(result.total);
-                setLastPage(result.lastPage);
-            })
-            .catch((nextError: Error) => {
-                if (!controller.signal.aborted && nextError.name !== 'AbortError') setError(nextError.message);
-            })
-            .finally(() => {
-                if (!controller.signal.aborted) setLoading(false);
-            });
-        return () => controller.abort();
-    }, [cache, hole.pid, sort]);
 
     useEffect(() => {
         setAuthorFilter(null);
@@ -245,52 +71,8 @@ export function CommentsPanel({
         setReplyTarget((current) => (current?.cid === comment.cid ? null : comment));
     };
 
-    const handleSetBest = async (comment: TreeholeComment) => {
-        if (!canSelectBest || Number(comment.is_lz) !== 0 || settingBestCid !== null) return;
-        if (!window.confirm(`确认将 ${commentSender(comment)} 的回复设为最佳答案吗？悬赏发放后不可更改。`)) return;
-        setSettingBestCid(comment.cid);
-        try {
-            await setBestAnswer(comment.cid);
-            cache?.invalidate(hole.pid);
-            setComments((current) =>
-                current.map((item) => ({ ...item, reward_good: item.cid === comment.cid ? 1 : 0 })),
-            );
-            onBestAnswerSelected();
-            onNotice('已指定最佳答案，悬赏树叶将发放给该洞友');
-        } catch (nextError) {
-            onNotice(nextError instanceof Error ? nextError.message : '指定最佳答案失败');
-        } finally {
-            setSettingBestCid(null);
-        }
-    };
-
-    const loadMore = async () => {
-        const nextPage = page + 1;
-        requestController.current?.abort();
-        const controller = new AbortController();
-        requestController.current = controller;
-        setLoadingMore(true);
-        try {
-            const result = await fetchComments(hole, nextPage, sort, controller.signal);
-            setComments((current) => {
-                const known = new Set(current.map((comment) => comment.cid));
-                return [...current, ...result.items.filter((comment) => !known.has(comment.cid))];
-            });
-            setPage(nextPage);
-            setLastPage(result.lastPage);
-        } catch (nextError) {
-            if ((nextError as Error).name !== 'AbortError') {
-                setError(nextError instanceof Error ? nextError.message : '评论加载失败');
-            }
-        } finally {
-            if (!controller.signal.aborted) setLoadingMore(false);
-        }
-    };
-
     const handlePublished = (comment: TreeholeComment, replyCid?: number) => {
-        cache?.invalidate(hole.pid);
-        setComments((current) => (sortRef.current === 'asc' ? [...current, comment] : [comment, ...current]));
-        setTotal((current) => current + 1);
+        addPublishedComment(comment);
         setReplyTarget((current) => (current?.cid === replyCid ? null : current));
         setAuthorFilter(null);
         onCommentPublished();
@@ -395,7 +177,7 @@ export function CommentsPanel({
                                 message={`暂时没有 ${authorFilter || '该用户'} 的回复`}
                             />
                         )}
-                        {page < lastPage && (
+                        {hasMore && (
                             <button type="button" className="load-comments" onClick={loadMore} disabled={loadingMore}>
                                 {loadingMore && <Loading3Regular className="spin" size={16} />}
                                 查看更多评论

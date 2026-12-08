@@ -1,0 +1,138 @@
+:root {
+  color-scheme: light;
+  --page: #f7f3ee;
+  --surface: #fbf8f4;
+  --surface-raised: #fffdf9;
+  --surface-hover: color-mix(in srgb, var(--text) 5%, transparent);
+  --surface-pressed: color-mix(in srgb, var(--text) 9%, transparent);
+  --text: #3d352f;
+  --text-secondary: #60554c;
+  --text-tertiary: #73665b;
+  --border: #e4dcd3;
+  --border-strong: #d7cabd;
+  --pku-red: var(--custom-primary-action, #a43125);
+  --pku-red-emphasis: var(--custom-light-accent, #983125);
+  --accent: var(--custom-light-accent, #9b3226);
+  --custom-emblem: var(--custom-light-accent, transparent);
+  --active-icon: var(--accent);
+  --accent-soft: var(--tint-fill);
+  --primary-action: var(--custom-primary-action, #b33a2b);
+  --primary-action-hover: var(--custom-primary-hover, #982d22);
+  --primary-action-pressed: var(--custom-primary-pressed, #7b241c);
+  --comment-name-0: #b42345;
+  --comment-name-1: #315fb5;
+  --comment-name-2: #8a5b00;
+  --comment-name-3: #16765b;
+  --comment-name-4: #7345a8;
+  --comment-name-5: #0d718c;
+  --comment-name-6: #9a3f82;
+  --comment-name-7: #55751b;
+  --positive: #16825d;
+  --positive-soft: #dce6df;
+  --warning: #9a6700;
+  --warning-soft: #fff8df;
+  --scrim: rgba(0, 0, 0, 0.46);
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.04);
+  --shadow-md: 0 10px 30px rgba(0, 0, 0, 0.1), 0 1px 4px rgba(0, 0, 0, 0.08);
+  --focus: 0 0 0 3px color-mix(in srgb, var(--accent) 40%, transparent);
+  --body-font: QiushuiQihei, "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", system-ui, sans-serif;
+  --heading-font: QiushuiHeading, "Source Han Serif SC", "Source Han Serif CN", "Source Han Serif", var(--body-font);
+  font-family: var(--body-font);
+  --panel-shadow: 0 8px 24px color-mix(in srgb, var(--text) 5%, transparent);
+  --chrome-fill: rgba(248, 246, 240, 0.58);
+  --glass-panel-fill: rgba(255, 254, 250, 0.72);
+  --rail-fill: rgba(250, 247, 241, 0.66);
+  --popover-fill: rgba(255, 253, 249, 0.94);
+  --reading-edge: rgb(61 53 47 / 0.08);
+  --control-blur: 22px;
+  --chrome-edge: color-mix(in srgb, var(--text) 12%, transparent);
+  --chrome-shadow: 0 12px 36px -24px rgba(54, 43, 29, 0.24);
+  --glass-saturation: 0.85;
+  --chrome-hover: color-mix(in srgb, var(--text) 7%, transparent);
+  --tint-fill: color-mix(in srgb, var(--accent) 9%, transparent);
+  --tint-hover: color-mix(in srgb, var(--accent) 15%, transparent);
+  --glass-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --radius-xs: 4px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 20px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+  --sheet-radius: 24px;
+  --sheet-group-radius: 18px;
+  --sheet-control-radius: var(--radius-md);
+  --chip-radius: 999px;
+  --sheet-bg: var(--surface-raised);
+  --sheet-edge: rgba(61, 53, 47, 0.1);
+  --sheet-highlight: rgba(255, 255, 255, 0.9);
+  --sheet-divider: color-mix(in srgb, var(--text) 9%, transparent);
+  --sheet-scrim: rgba(43, 31, 22, 0.32);
+  --sheet-shadow:
+    inset 0 1px 0 var(--sheet-highlight),
+    0 0 0 1px var(--sheet-edge),
+    0 34px 84px -30px rgba(43, 31, 22, 0.42),
+    0 12px 30px -16px rgba(43, 31, 22, 0.22);
+  --sheet-blur: 18px;
+  interpolate-size: allow-keywords;
+  text-rendering: optimizeLegibility;
+}
+
+:root[data-treehole-theme="dark"] {
+  color-scheme: dark;
+  --page: #1d1917;
+  --surface: #26201d;
+  --surface-raised: #2d2522;
+  --surface-hover: color-mix(in srgb, var(--text) 7%, transparent);
+  --surface-pressed: color-mix(in srgb, var(--text) 12%, transparent);
+  --text: #f0e7de;
+  --text-secondary: #c3b3a5;
+  --text-tertiary: #ae9b8c;
+  --border: #40342e;
+  --border-strong: #57473f;
+  --pku-red: var(--custom-dark-action, #9f372b);
+  --pku-red-emphasis: var(--custom-dark-accent, #e44c47);
+  --accent: var(--custom-dark-accent, #f09c8c);
+  --custom-emblem: var(--custom-dark-accent, transparent);
+  --active-icon: var(--custom-dark-accent, #e44c47);
+  --primary-action: var(--custom-dark-action, #ad3d30);
+  --primary-action-hover: var(--custom-primary-hover, #bd4739);
+  --primary-action-pressed: var(--custom-primary-pressed, #a1161f);
+  --comment-name-0: #e27388;
+  --comment-name-1: #82a9f0;
+  --comment-name-2: #d5a54d;
+  --comment-name-3: #58b99b;
+  --comment-name-4: #b291df;
+  --comment-name-5: #55b1cc;
+  --comment-name-6: #d77cbd;
+  --comment-name-7: #9fbe69;
+  --positive: #61c59f;
+  --positive-soft: #102b21;
+  --warning: #e8bd55;
+  --warning-soft: #2d2512;
+  --scrim: rgba(0, 0, 0, 0.72);
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.28);
+  --shadow-md: 0 16px 38px rgba(0, 0, 0, 0.48), 0 0 0 1px rgba(255, 255, 255, 0.05);
+  --focus: 0 0 0 3px rgba(237, 237, 237, 0.16);
+  --chrome-fill: rgba(45, 39, 34, 0.72);
+  --glass-panel-fill: rgba(42, 35, 31, 0.88);
+  --rail-fill: rgba(45, 39, 34, 0.82);
+  --popover-fill: rgba(45, 37, 34, 0.96);
+  --reading-edge: rgb(240 231 222 / 0.09);
+  --chrome-edge: rgba(0, 0, 0, 0.36);
+  --chrome-shadow: 0 12px 36px -24px rgba(0, 0, 0, 0.46);
+  --chrome-hover: color-mix(in srgb, var(--text) 10%, transparent);
+  --sheet-edge: rgba(0, 0, 0, 0.5);
+  --sheet-highlight: rgba(255, 244, 232, 0.12);
+  --sheet-divider: color-mix(in srgb, var(--text) 12%, transparent);
+  --sheet-scrim: rgba(8, 6, 5, 0.58);
+  --sheet-shadow:
+    inset 0 1px 0 var(--sheet-highlight),
+    0 0 0 1px var(--sheet-edge),
+    0 36px 90px -28px rgba(0, 0, 0, 0.72),
+    0 14px 34px -16px rgba(0, 0, 0, 0.5);
+}

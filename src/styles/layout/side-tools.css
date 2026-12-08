@@ -1,0 +1,237 @@
+.right-rail {
+  position: sticky;
+  top: var(--desktop-rail-inset);
+  z-index: 10;
+  margin-block: var(--desktop-rail-inset) 28px;
+  border-radius: var(--radius-lg);
+}
+
+.right-rail-content {
+  min-height: calc(100dvh - var(--desktop-rail-inset) - 28px);
+  max-height: max(var(--space-12), calc(100dvh - var(--desktop-rail-inset) - 28px));
+  padding: var(--space-4) var(--space-3);
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.right-rail-content > section + section {
+  margin-top: var(--space-3);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--sheet-divider);
+}
+
+.side-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 30px;
+  padding: 0 10px;
+  color: var(--text);
+  font-size: 17px;
+  font-weight: 400;
+}
+
+.side-heading svg {
+  color: var(--text-tertiary);
+}
+
+.side-options {
+  display: grid;
+  gap: 2px;
+  margin-top: var(--space-1);
+}
+
+.side-options button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 34px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 12px;
+  text-align: left;
+}
+
+.side-options button:hover {
+  background: var(--surface-hover);
+  color: var(--text-secondary);
+}
+
+.side-options button.active,
+.side-tag-submenu button.active {
+  background-color: var(--tint-fill);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+:is(.side-bookmarks, .side-tag-groups, .side-tag-submenu) button:not(.side-bookmark-delete) {
+  position: relative;
+  padding-inline-start: 20px;
+}
+
+:is(.side-bookmarks, .side-tag-groups, .side-tag-submenu) button.active::before {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: 8px;
+  width: 2px;
+  height: 12px;
+  border-radius: var(--radius-xs);
+  background-color: currentColor;
+  translate: 0 -50%;
+  content: '';
+}
+
+.side-options button.active:hover,
+.side-tag-submenu button.active:hover {
+  background-color: var(--tint-hover);
+  color: var(--accent);
+}
+
+.side-options button.active small { color: inherit; }
+
+.side-bookmarks > button > span,
+.side-bookmark-select > span,
+.side-settings-button > span {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 7px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.side-bookmarks small,
+.side-settings-button small {
+  flex: 0 0 auto;
+  color: var(--text-tertiary);
+  font-size: 10px;
+  font-weight: 400;
+}
+
+.side-settings-button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 34px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+
+.side-settings-button:hover {
+  background: var(--surface-hover);
+  color: var(--text-secondary);
+}
+
+.side-bookmarks-section .side-options {
+  width: 100%;
+  max-height: clamp(204px, 32dvh, 264px);
+  align-content: start;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.side-bookmark-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 28px 28px;
+  align-items: center;
+  width: 100%;
+  gap: 3px;
+  padding: 3px 8px;
+}
+
+.side-bookmark-form input {
+  min-width: 0;
+  height: 28px;
+  padding: 0 9px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--sheet-control-radius);
+  outline: 0;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 11px;
+}
+
+.side-bookmark-form input:focus {
+  box-shadow: var(--focus);
+}
+
+.side-options .side-bookmark-form button {
+  justify-content: center;
+  width: 28px;
+  min-height: 28px;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+}
+
+.side-bookmark-create {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  min-height: 30px;
+  padding: 0 5px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--accent);
+  font: 600 11px var(--body-font);
+  white-space: nowrap;
+}
+
+.side-bookmark-create:hover,
+.side-bookmark-create[aria-expanded="true"] {
+  background: var(--tint-fill);
+}
+
+.side-bookmark-create svg {
+  color: currentColor;
+}
+
+.side-bookmark-row {
+  position: relative;
+}
+
+.side-options .side-bookmark-row > .side-bookmark-select {
+  padding-right: 38px;
+}
+
+.side-options .side-bookmark-row > .side-bookmark-delete {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  min-height: 26px;
+  padding: 0;
+  border-radius: 50%;
+  color: var(--text-tertiary);
+  opacity: 0;
+}
+
+.side-bookmark-row:hover > .side-bookmark-delete,
+.side-bookmark-row > .side-bookmark-delete:focus-visible {
+  opacity: 1;
+}
+
+.side-bookmark-row > .side-bookmark-delete:hover {
+  color: var(--accent);
+}
+
+.side-empty {
+  padding: 8px;
+  color: var(--text-tertiary);
+  font-size: 11px;
+}

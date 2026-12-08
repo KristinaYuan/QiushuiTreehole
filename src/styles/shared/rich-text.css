@@ -1,0 +1,67 @@
+.hole-text {
+  max-inline-size: 44ic;
+  margin-top: 5px;
+  color: var(--text);
+  font-size: 16px;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.expandable-rich-text-content {
+  position: relative;
+}
+
+.expandable-rich-text.has-overflow .expandable-rich-text-content {
+  max-height: calc(var(--collapsed-lines) * 1lh);
+  overflow: clip;
+  transition: max-height 260ms var(--glass-ease);
+}
+
+.expandable-rich-text.has-overflow.expanded .expandable-rich-text-content {
+  max-height: var(--full-text-height);
+}
+
+.expand-text-button {
+  display: block;
+  margin: 5px 0 0;
+  padding: 2px 0;
+  border: 0;
+  background: transparent;
+  color: var(--accent);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.quoted-hole .expand-text-button {
+  margin-top: 4px;
+}
+
+.search-highlight {
+  padding: 0 2px;
+  border-radius: 2px;
+  background: #ffe780;
+  color: #332700;
+}
+
+:root[data-treehole-theme="dark"] .search-highlight {
+  background: #765d00;
+  color: #fff5c2;
+}
+
+.hole-text a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--accent) 35%, transparent);
+  text-underline-offset: 3px;
+}
+
+.inline-pid {
+  display: inline;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--accent);
+  font: inherit;
+}

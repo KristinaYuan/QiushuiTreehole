@@ -1,0 +1,15 @@
+@media (max-width: 760px) {
+
+  .composer-tag-picker .tag-picker-trigger span {
+    display: none;
+  }
+
+  .composer-tag-picker .tag-picker-trigger {
+    width: 33px;
+    padding: 0 7px;
+  }
+
+  .composer-tag-picker .tag-picker-trigger::after {
+    display: none;
+  }
+}

@@ -1,0 +1,97 @@
+@media (max-width: 760px) {
+
+  .app-shell {
+    display: block;
+    width: 100%;
+    padding-bottom: 58px;
+  }
+
+  .main-column {
+    --feed-width: 100%;
+    width: 100%;
+    min-height: calc(100vh - 58px);
+    border: 0;
+    padding-inline: 12px;
+  }
+
+  .left-rail {
+    position: fixed;
+    top: 56px;
+    right: 0;
+    bottom: calc(58px + env(safe-area-inset-bottom));
+    left: 0;
+    z-index: 90;
+    display: none;
+    width: 100%;
+    height: auto;
+    max-height: none;
+    min-height: 0;
+    margin: 0;
+    padding: 10px 16px 14px;
+    border: 0;
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    border-radius: 0 0 10px 10px;
+    background: var(--surface-raised);
+    box-shadow: 0 14px 34px rgba(0, 0, 0, 0.16);
+    animation: mobile-drawer-in 170ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+
+  .left-rail.mobile-open {
+    display: flex;
+  }
+
+  .mobile-drawer-scrim {
+    position: fixed;
+    inset: 56px 0 58px;
+    z-index: 80;
+    display: block;
+    width: 100%;
+    height: auto;
+    padding: 0;
+    border: 0;
+    background: var(--sheet-scrim);
+    cursor: default;
+    animation: fade-in 200ms ease both;
+  }
+
+  @supports (backdrop-filter: blur(1px)) {
+    @media (prefers-reduced-transparency: no-preference) {
+      .mobile-drawer-scrim {
+        -webkit-backdrop-filter: blur(var(--sheet-blur)) saturate(1.08);
+        backdrop-filter: blur(var(--sheet-blur)) saturate(1.08);
+      }
+    }
+  }
+
+  @keyframes mobile-drawer-in {
+    from { transform: translateY(-10px); opacity: 0; }
+  }
+
+  .desktop-account-menu {
+    display: none;
+  }
+
+  .rail-context-tools {
+    margin-top: 10px;
+    padding-top: 10px;
+  }
+
+  .rail-context-tools .side-bookmarks-section .side-options,
+  .rail-context-tools .side-tag-groups {
+    max-height: none;
+  }
+
+  .left-rail .rail-footer {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    padding-right: 8px;
+    padding-bottom: 4px;
+  }
+
+  .side-tag-submenu {
+    width: min(280px, calc(100vw - 32px));
+  }
+}

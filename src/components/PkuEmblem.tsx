@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react';
-import pkuEmblem from '../../PKU.svg?inline';
+import pkuEmblem from '../assets/PKU.svg?inline';
 
 export function PkuEmblem({ className = '' }: { className?: string }) {
     return (

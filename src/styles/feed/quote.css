@@ -1,0 +1,81 @@
+.quoted-hole {
+  max-inline-size: 40ic;
+  position: relative;
+  --quote-rule: var(--accent);
+  margin: var(--space-2) 0 2px var(--space-1);
+  padding: 5px var(--space-2) 6px 14px;
+  --quote-fill: color-mix(in srgb, var(--quote-rule) 9%, transparent);
+  border-radius: var(--radius-sm) 0 0 var(--radius-sm);
+  background: linear-gradient(90deg, var(--quote-fill) 73%, transparent);
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+.quoted-hole::before {
+  position: absolute;
+  inset: 7px auto 7px 5px;
+  width: 3px;
+  border-radius: var(--radius-xs);
+  background-color: color-mix(in srgb, var(--quote-rule) 70%, transparent);
+  pointer-events: none;
+  content: '';
+}
+
+.quoted-hole.is-bounty {
+  --quote-rule: var(--warning);
+}
+
+.quoted-hole:hover,
+.quoted-hole:focus-visible {
+  --quote-fill: color-mix(in srgb, var(--quote-rule) 15%, transparent);
+}
+
+.quoted-hole:focus-visible {
+  outline: none;
+  box-shadow: var(--focus);
+}
+
+.quoted-hole-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 3px 8px;
+  color: var(--text-tertiary);
+  font-size: 11px;
+}
+
+.quoted-bounty-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+  color: var(--warning);
+  font-weight: 650;
+}
+
+.quoted-hole-meta button {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.quoted-hole-meta button:hover {
+  color: var(--accent);
+}
+
+.quoted-hole-text {
+  margin-top: 4px;
+  font-size: 13px;
+  line-height: 1.68;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.quoted-hole .post-image {
+  max-width: min(100%, 420px);
+  max-height: 360px;
+}

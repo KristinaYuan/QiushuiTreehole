@@ -1,13 +1,11 @@
 import type { FormEvent } from 'react';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
     createBookmark,
     deleteBookmark,
     fetchBlockingWords,
     fetchBookmarks,
     fetchComments,
-    fetchFeed,
-    fetchHole,
     fetchPostingIdentities,
     fetchTags,
     fetchUnreadNotificationCount,
@@ -17,22 +15,15 @@ import {
 } from '../api';
 import { withBookmarkState, withoutBookmarkGroup } from '../lib/bookmarks';
 import { writeClipboard } from '../lib/clipboard';
-import { createDiscussionCache } from '../lib/discussionCache';
 import { readPreference, writePreference } from '../lib/preferences';
 import { commentSender, copyTime } from '../lib/presentation';
 import { displayText } from '../normalize';
-import { matchesAdvancedQuery, parseQuery, type ParsedQuery } from '../search';
-import {
-    createFeedBranches,
-    describeFeedFailures,
-    fetchNextFeedBatch,
-    type FeedBranchState,
-    type FeedRequestPacingState,
-} from '../feedPagination';
+import { parseQuery, type ParsedQuery } from '../search';
+import { useFeed } from './useFeed';
+import { useDiscussionNavigation } from './useDiscussionNavigation';
 import type {
     BookmarkGroup,
     BlockingWordMode,
-    CommentViewMode,
     FeedMode,
     Hole,
     PostingIdentity,
@@ -41,13 +32,7 @@ import type {
     TreeholeComment,
 } from '../types';
 
-const PAGE_SIZE = 8;
 const SEARCH_HISTORY_LIMIT = 8;
-
-function containsBlockingWord(hole: Hole, words: string[]) {
-    const text = displayText(hole.text);
-    return words.some((word) => text.includes(word));
-}
 
 function loadSearchHistory() {
     try {
@@ -68,9 +53,6 @@ export function useAppController() {
         const stored = readPreference('theme');
         return stored === 'light' || stored === 'dark' || stored === 'system' ? stored : 'system';
     });
-    const [commentViewMode, setCommentViewMode] = useState<CommentViewMode>(() =>
-        readPreference('comment-view') === 'inline' ? 'inline' : 'modal',
-    );
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
     const [activeQuery, setActiveQuery] = useState<ParsedQuery>(() => parseQuery(''));
     const [recentSearches, setRecentSearches] = useState<string[]>(loadSearchHistory);
@@ -88,18 +70,6 @@ export function useAppController() {
     const [mineIdentityId, setMineIdentityId] = useState<number>();
     const mineIdentity = postingIdentities.find((identity) => identity.id === mineIdentityId) ?? postingIdentities[0];
     const feedIdentityId = mode === 'mine' ? mineIdentity?.id : undefined;
-    const [holes, setHoles] = useState<Hole[]>([]);
-    const [page, setPage] = useState(1);
-    const [hasMore, setHasMore] = useState(false);
-    const [loading, setLoading] = useState(true);
-    const [loadingMore, setLoadingMore] = useState(false);
-    const [feedError, setFeedError] = useState('');
-    const [refreshKey, setRefreshKey] = useState(0);
-    const [selectedHole, setSelectedHole] = useState<Hole | null>(null);
-    const [detailStack, setDetailStack] = useState<Hole[]>([]);
-    const [discussionCache] = useState(createDiscussionCache);
-    const [detailLoadingPid, setDetailLoadingPid] = useState<number | null>(null);
-    const [expandedCommentPids, setExpandedCommentPids] = useState<Set<number>>(() => new Set());
     const [bookmarkMenuPid, setBookmarkMenuPid] = useState<number | null>(null);
     const [copyMenuPid, setCopyMenuPid] = useState<number | null>(null);
     const [bookmarkBusy, setBookmarkBusy] = useState(false);
@@ -111,13 +81,16 @@ export function useAppController() {
     const [likingPids, setLikingPids] = useState<Set<number>>(() => new Set());
     const [toast, setToast] = useState('');
     const searchRef = useRef<HTMLInputElement>(null);
-    const feedController = useRef<AbortController | null>(null);
-    const detailRequestController = useRef<AbortController | null>(null);
-    const feedSentinelRef = useRef<HTMLDivElement>(null);
-    const loadMoreAction = useRef<() => void>(() => undefined);
-    const feedBranches = useRef<Map<string, FeedBranchState>>(new Map());
-    const feedRequestPacing = useRef<FeedRequestPacingState>({});
-    const loadingMoreRef = useRef(false);
+    const {
+        holes, setHoles, page, hasMore, loading, setLoading, feedError, setRefreshKey,
+        feedSentinelRef, visibleHoles, highlightTerms, loadFirstPage,
+    } = useFeed({ mode, selectedBookmark, selectedLabel, feedIdentityId, activeQuery,
+        blockingWords, blockingWordMode, setBookmarkMenuPid });
+    const {
+        commentViewMode, selectedHole, setSelectedHole, detailStack, discussionCache, detailLoadingPid,
+        expandedCommentPids, toggleCommentView, openComments, closeInlineComments, closeHoleDetails,
+        goBackInHoleDetails, openHoleDetails, openReferencedPid, resetDiscussions, mapOpenHoles, currentDetailHole,
+    } = useDiscussionNavigation({ holes, blockingWords, blockingWordMode, setToast });
 
     const setQueryInput = (value: string) => {
         if (searchRef.current) searchRef.current.value = value;
@@ -149,24 +122,12 @@ export function useAppController() {
     }, [themeMode, updateTheme]);
 
     useEffect(() => {
-        writePreference('comment-view', commentViewMode);
-    }, [commentViewMode]);
-
-    useEffect(() => {
         writePreference('search-history', JSON.stringify(recentSearches));
     }, [recentSearches]);
 
     useEffect(() => {
         writePreference('blocking-word-mode', blockingWordMode);
     }, [blockingWordMode]);
-
-    useEffect(() => {
-        if (blockingWordMode !== 'hide' || !blockingWords.length) return;
-        setSelectedHole((current) => (current && containsBlockingWord(current, blockingWords) ? null : current));
-        setDetailStack((current) =>
-            current.some((hole) => containsBlockingWord(hole, blockingWords)) ? [] : current,
-        );
-    }, [blockingWordMode, blockingWords]);
 
     const refreshPostingIdentities = useCallback(async () => {
         setIdentitiesLoading(true);
@@ -207,101 +168,11 @@ export function useAppController() {
         return () => document.removeEventListener('keydown', onKeyDown);
     }, []);
 
-    const fetchActiveFeedBatch = useCallback(
-        async (signal: AbortSignal) => {
-            const batch = await fetchNextFeedBatch({
-                branches: feedBranches.current,
-                pageSize: PAGE_SIZE,
-                signal,
-                pacing: feedRequestPacing.current,
-                request: (keyword, branchPage, branchSignal) =>
-                    fetchFeed({
-                        mode,
-                        page: branchPage,
-                        limit: PAGE_SIZE,
-                        keyword,
-                        label: selectedLabel,
-                        bookmarkId: selectedBookmark,
-                        exclusiveId: feedIdentityId,
-                        signal: branchSignal,
-                    }),
-            });
-            const itemsByPid = new Map<number, Hole>();
-            for (const { result } of batch.results) {
-                for (const hole of result.items) itemsByPid.set(hole.pid, hole);
-            }
-            return {
-                items: [...itemsByPid.values()].sort(
-                    (left, right) => Number(right.timestamp) - Number(left.timestamp),
-                ),
-                total: batch.total,
-                hasMore: batch.hasMore,
-                failures: batch.failures,
-                successfulBranches: batch.results.length,
-            };
-        },
-        [feedIdentityId, mode, selectedBookmark, selectedLabel],
-    );
-
-    const loadFirstPage = useCallback(async () => {
-        feedController.current?.abort();
-        const controller = new AbortController();
-        feedController.current = controller;
-        loadingMoreRef.current = false;
-        feedBranches.current = createFeedBranches(activeQuery.backendQueries);
-        setLoading(true);
-        setLoadingMore(false);
-        setFeedError('');
-        setHoles([]);
-        setPage(1);
-        setHasMore(false);
-        setBookmarkMenuPid(null);
-        if (mode === 'mine' && feedIdentityId === undefined) {
-            setLoading(false);
-            return;
-        }
-        try {
-            const result = await fetchActiveFeedBatch(controller.signal);
-            if (controller.signal.aborted) return;
-            if (!result.successfulBranches && result.failures.length) {
-                throw new Error(describeFeedFailures(result.failures, true));
-            }
-            setHoles(result.items);
-            setHasMore(result.hasMore);
-            setFeedError(describeFeedFailures(result.failures));
-            setPage(1);
-        } catch (nextError) {
-            if ((nextError as Error).name !== 'AbortError') {
-                setFeedError(nextError instanceof Error ? nextError.message : '信息流加载失败');
-            }
-        } finally {
-            if (!controller.signal.aborted) setLoading(false);
-        }
-    }, [activeQuery.backendQueries, feedIdentityId, fetchActiveFeedBatch, mode]);
-
-    useEffect(() => {
-        void loadFirstPage();
-        return () => feedController.current?.abort();
-    }, [loadFirstPage, refreshKey]);
-
     useEffect(() => {
         if (!toast) return;
         const timer = window.setTimeout(() => setToast(''), 2200);
         return () => window.clearTimeout(timer);
     }, [toast]);
-
-    const visibleHoles = useMemo(() => {
-        const matchingHoles = activeQuery.hasAdvanced
-            ? holes.filter((hole) => matchesAdvancedQuery(hole.text, activeQuery))
-            : holes;
-        if (blockingWordMode !== 'hide' || !blockingWords.length) return matchingHoles;
-        return matchingHoles.filter((hole) => !containsBlockingWord(hole, blockingWords));
-    }, [activeQuery, blockingWordMode, blockingWords, holes]);
-
-    const highlightTerms = useMemo(() => {
-        const baseTerms = activeQuery.orQueries.flatMap((query) => query.replace(/^#(?=\d+$)/, '').split(/\s+/));
-        return [...new Set([...baseTerms, ...activeQuery.includes].filter(Boolean))];
-    }, [activeQuery]);
 
     const switchMode = (nextMode: FeedMode, bookmarkId?: number) => {
         if (nextMode !== mode) setLoading(true);
@@ -310,9 +181,7 @@ export function useAppController() {
         setSelectedLabel(undefined);
         setQueryInput('');
         setActiveQuery(parseQuery(''));
-        setSelectedHole(null);
-        setDetailStack([]);
-        setExpandedCommentPids(new Set());
+        resetDiscussions();
         setCopyMenuPid(null);
         setMobileMenuOpen(false);
         window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -333,9 +202,7 @@ export function useAppController() {
         const normalizedSource = source.trim();
         if (mode === 'mine' && normalizedSource) setMode('latest');
         setActiveQuery(parseQuery(normalizedSource));
-        setSelectedHole(null);
-        setDetailStack([]);
-        setExpandedCommentPids(new Set());
+        resetDiscussions();
         setCopyMenuPid(null);
         setSelectedBookmark(undefined);
         if (normalizedSource) {
@@ -376,151 +243,9 @@ export function useAppController() {
         });
     };
 
-    const toggleCommentView = () => {
-        setCommentViewMode((current) => {
-            if (current === 'modal' && selectedHole) {
-                setExpandedCommentPids((pids) => new Set(pids).add(selectedHole.pid));
-                setSelectedHole(null);
-            }
-            return current === 'modal' ? 'inline' : 'modal';
-        });
-    };
-
-    const openComments = (hole: Hole) => {
-        if (commentViewMode === 'modal') {
-            setSelectedHole(hole);
-            return;
-        }
-        setExpandedCommentPids((current) => {
-            const next = new Set(current);
-            if (next.has(hole.pid)) next.delete(hole.pid);
-            else next.add(hole.pid);
-            return next;
-        });
-    };
-
-    const closeInlineComments = (pid: number) => {
-        setExpandedCommentPids((current) => {
-            const next = new Set(current);
-            next.delete(pid);
-            return next;
-        });
-    };
-
-    const closeHoleDetails = () => {
-        detailRequestController.current?.abort();
-        detailRequestController.current = null;
-        setDetailLoadingPid(null);
-        setDetailStack([]);
-    };
-
-    const goBackInHoleDetails = () => {
-        detailRequestController.current?.abort();
-        detailRequestController.current = null;
-        setDetailLoadingPid(null);
-        setDetailStack((current) => (current.length > 1 ? current.slice(0, -1) : current));
-    };
-
-    const openReferencedPid = async (pid: number, source: Hole) => {
-        if (!Number.isSafeInteger(pid) || pid <= 0 || pid === source.pid) return;
-        detailRequestController.current?.abort();
-        const controller = new AbortController();
-        detailRequestController.current = controller;
-        setSelectedHole(null);
-        setDetailStack((current) => (current.length ? current : [source]));
-        setDetailLoadingPid(pid);
-        try {
-            const target = holes.find((hole) => hole.pid === pid) ?? await fetchHole(pid, controller.signal);
-            if (controller.signal.aborted) return;
-            setDetailStack((current) => {
-                const base = current.length ? current : [source];
-                return base.at(-1)?.pid === target.pid ? base : [...base, target];
-            });
-        } catch (nextError) {
-            if ((nextError as Error).name !== 'AbortError') {
-                setToast(nextError instanceof Error ? nextError.message : `无法打开 #${pid}`);
-            }
-        } finally {
-            if (detailRequestController.current === controller) {
-                detailRequestController.current = null;
-                setDetailLoadingPid(null);
-            }
-        }
-    };
-
-    const openHoleDetails = async (pid: number) => {
-        if (!Number.isSafeInteger(pid) || pid <= 0) return;
-        detailRequestController.current?.abort();
-        const controller = new AbortController();
-        detailRequestController.current = controller;
-        setSelectedHole(null);
-        setDetailStack([]);
-        setDetailLoadingPid(pid);
-        try {
-            const target = await fetchHole(pid, controller.signal);
-            if (!controller.signal.aborted) setDetailStack([target]);
-        } catch (nextError) {
-            if ((nextError as Error).name !== 'AbortError') {
-                setToast(nextError instanceof Error ? nextError.message : `无法打开 #${pid}`);
-            }
-        } finally {
-            if (detailRequestController.current === controller) {
-                detailRequestController.current = null;
-                setDetailLoadingPid(null);
-            }
-        }
-    };
-
-    const loadMore = async () => {
-        if (loadingMoreRef.current || !hasMore) return;
-        loadingMoreRef.current = true;
-        feedController.current?.abort();
-        const controller = new AbortController();
-        feedController.current = controller;
-        setLoadingMore(true);
-        setFeedError('');
-        const nextPage = page + 1;
-        try {
-            const result = await fetchActiveFeedBatch(controller.signal);
-            if (controller.signal.aborted) return;
-            setHoles((current) => {
-                const known = new Set(current.map((hole) => hole.pid));
-                return [...current, ...result.items.filter((hole) => !known.has(hole.pid))].sort(
-                    (left, right) => Number(right.timestamp) - Number(left.timestamp),
-                );
-            });
-            setPage(nextPage);
-            setHasMore(result.hasMore);
-            setFeedError(describeFeedFailures(result.failures));
-        } catch (nextError) {
-            if ((nextError as Error).name !== 'AbortError') {
-                setFeedError(nextError instanceof Error ? nextError.message : '加载更多失败');
-            }
-        } finally {
-            loadingMoreRef.current = false;
-            if (!controller.signal.aborted) setLoadingMore(false);
-        }
-    };
-
-    loadMoreAction.current = () => void loadMore();
-
-    useEffect(() => {
-        const sentinel = feedSentinelRef.current;
-        if (!sentinel || loading || loadingMore || !hasMore) return;
-        const observer = new IntersectionObserver(
-            ([entry]) => {
-                if (entry.isIntersecting) loadMoreAction.current();
-            },
-            { rootMargin: '480px 0px' },
-        );
-        observer.observe(sentinel);
-        return () => observer.disconnect();
-    }, [hasMore, loading, loadingMore, page, visibleHoles.length]);
-
     const updateHole = (pid: number, updater: (hole: Hole) => Hole) => {
         setHoles((current) => current.map((hole) => (hole.pid === pid ? updater(hole) : hole)));
-        setSelectedHole((current) => (current?.pid === pid ? updater(current) : current));
-        setDetailStack((current) => current.map((hole) => (hole.pid === pid ? updater(hole) : hole)));
+        mapOpenHoles((hole) => (hole.pid === pid ? updater(hole) : hole));
     };
 
     const toggleBookmarkFor = async (hole: Hole, group: BookmarkGroup) => {
@@ -642,8 +367,7 @@ export function useAppController() {
             await deleteBookmark(group.id);
             setBookmarkGroups((current) => current.filter((item) => item.id !== group.id));
             setHoles((current) => current.map((hole) => withoutBookmarkGroup(hole, group.id)));
-            setSelectedHole((current) => (current ? withoutBookmarkGroup(current, group.id) : current));
-            setDetailStack((current) => current.map((hole) => withoutBookmarkGroup(hole, group.id)));
+            mapOpenHoles((hole) => withoutBookmarkGroup(hole, group.id));
             setBookmarkDeleteTarget(null);
             if (selectedBookmark === group.id) {
                 setSelectedBookmark(undefined);
@@ -751,7 +475,6 @@ export function useAppController() {
     };
 
     const isSearching = Boolean(activeQuery.source || selectedLabel);
-    const currentDetailHole = detailStack.at(-1) ?? null;
 
     return {
         mode,

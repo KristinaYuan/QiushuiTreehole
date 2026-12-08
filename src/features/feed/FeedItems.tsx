@@ -1,11 +1,9 @@
-import { memo, useLayoutEffect, useRef, type ComponentProps, type RefObject } from 'react';
+import { memo, type RefObject } from 'react';
 import type { AppController } from '../../app/useAppController';
 import { CommentsPanel } from '../comments/CommentsPanel';
-import { HoleRow } from './HoleRow';
+import { PostCard, usePostActions, type PostCardProps } from './PostCard';
 
-type FeedRowProps = Pick<ComponentProps<typeof HoleRow>,
-    'hole' | 'bookmarkOpen' | 'copyOpen' | 'bookmarkGroups' | 'bookmarkBusy' | 'praiseBusy' |
-    'onReport' | 'highlightTerms' | 'blockingWords' | 'blockingWordMode'> & {
+type FeedRowProps = Omit<PostCardProps, 'actions' | 'onOpenComments' | 'collapsedLines'> & {
     actions: RefObject<AppController>;
     inlineOpen: boolean;
     identities: AppController['postingIdentities'];
@@ -18,29 +16,10 @@ const FeedRow = memo(function FeedRow({ actions, inlineOpen, identities, cache, 
 
     return (
         <>
-            <HoleRow
+            <PostCard
                 {...row}
-                onOpenCopyMenu={() => {
-                    const { setBookmarkMenuPid, setCopyMenuPid } = actions.current;
-                    setBookmarkMenuPid(null);
-                    setCopyMenuPid((current) => current === hole.pid ? null : hole.pid);
-                }}
-                onCopy={(includeComments) => {
-                    actions.current.setCopyMenuPid(null);
-                    void actions.current.copyHole(hole, includeComments);
-                }}
+                actions={actions}
                 onOpenComments={() => actions.current.openComments(hole)}
-                onOpenBookmarkMenu={() => {
-                    const { setBookmarkMenuPid, setCopyMenuPid } = actions.current;
-                    setCopyMenuPid(null);
-                    setBookmarkMenuPid((current) => current === hole.pid ? null : hole.pid);
-                }}
-                onToggleBookmarkDirect={() => void actions.current.toggleBookmarkDirect(hole)}
-                onToggleBookmark={(group) => void actions.current.toggleBookmarkFor(hole, group)}
-                onCreateBookmark={(name) => void actions.current.createBookmarkFor(hole, name)}
-                onTogglePraise={() => void actions.current.togglePraiseFor(hole)}
-                onCopyPid={(pid) => void actions.current.copyPid(pid)}
-                onOpenReferencedHole={openReference}
             />
             {inlineOpen && (
                 <CommentsPanel
@@ -68,10 +47,7 @@ export const FeedItems = memo(function FeedItems({ controller, onReport }: {
     controller: AppController;
     onReport: FeedRowProps['onReport'];
 }) {
-    // Feed controls can update the controller without changing most rows.
-    // Events consult the committed controller so memoized rows retain current actions.
-    const actions = useRef(controller);
-    useLayoutEffect(() => { actions.current = controller; }, [controller]);
+    const actions = usePostActions(controller);
 
     return controller.visibleHoles.map((hole) => (
         <FeedRow

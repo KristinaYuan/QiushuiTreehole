@@ -61,3 +61,13 @@
 - 保留焦点反馈、加载与禁用状态。隐藏滚动条时，滚轮、触屏和键盘仍能滚动。检查新样式时至少走一遍桌面三栏、平板双栏和手机单栏，并在浅色、深色、自定义背景及降低透明度下检查对比度和弹窗可达性。
 
 实现入口见 [样式表](../src/styles.css)、[页面布局](../src/app/AppView.tsx)、[主题色算法](../src/lib/themeColor.ts)、[字体加载](../src/main.tsx)、[背景设置](../src/features/settings/BackgroundDialog.tsx)和[评论浮层](../src/features/comments/DiscussionSheet.tsx)。
+
+## CSS 模块
+
+[`src/styles.css`](../src/styles.css) 只负责导入顺序。Vite 在构建时展开导入，秋水仍通过同一个 `<style>` 注入样式。
+
+- `foundation/` 定义主题变量、文档基础规则和减少动态效果的回退。
+- `layout/` 管理页面外壳、侧栏、账户入口与顶栏。功能规则放在对应的 `composer/`、`feed/`、`comments/`、`settings/` 和 `overlays/`。
+- `shared/` 放共用的控件、反馈状态、材质和动效。
+- 标签选择器和侧栏标签放在 `tags/`，图片基础样式放在 `media/`，共用富文本规则放在 `shared/rich-text.css`。主题色、举报和关于窗口各有独立样式，并沿用设置窗口外壳。
+- 视口覆盖在组件基础样式之后导入。修改移动端布局时优先查对应目录里的 `*.mobile.css`，全局材质与减少动态效果规则保留在入口末段。

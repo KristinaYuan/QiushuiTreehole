@@ -1,0 +1,48 @@
+.post-image {
+  display: block;
+  max-width: min(100%, 520px);
+  max-height: 520px;
+  margin: 13px auto 0;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  object-fit: contain;
+  cursor: zoom-in;
+}
+
+.post-image:focus-visible,
+.comment-image:focus-visible {
+  outline: none;
+  box-shadow: var(--focus);
+}
+
+.post-media-list,
+.comment-media-list {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+}
+
+.post-media-list {
+  margin: 13px auto 0;
+}
+
+.post-media-list .post-image {
+  margin-top: 0;
+}
+
+.comment-media-list {
+  margin: 9px auto 0;
+}
+
+.comment-image {
+  display: block;
+  max-width: min(100%, 420px);
+  max-height: 420px;
+  margin: 0 auto;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  object-fit: contain;
+  cursor: zoom-in;
+}

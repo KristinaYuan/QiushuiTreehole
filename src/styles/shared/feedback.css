@@ -1,0 +1,135 @@
+.skeleton-list {
+  width: 100%;
+}
+
+.skeleton-row {
+  display: grid;
+  gap: 11px;
+  padding: 20px 22px;
+}
+
+.skeleton-line {
+  display: block;
+  width: 94%;
+  height: 11px;
+  border-radius: 3px;
+  background: linear-gradient(90deg, var(--surface-hover) 25%, var(--surface-pressed) 50%, var(--surface-hover) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
+}
+
+.skeleton-line.short {
+  width: 25%;
+  height: 9px;
+}
+
+.skeleton-line.medium {
+  width: 66%;
+}
+
+@keyframes shimmer {
+  to { background-position: -200% 0; }
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+.spin {
+  animation: spin 800ms linear infinite;
+}
+
+.empty-state,
+.error-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 320px;
+  padding: 40px 20px;
+  color: var(--text-tertiary);
+  text-align: center;
+}
+
+.empty-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  margin-bottom: 14px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: var(--surface-hover);
+}
+
+.empty-state strong,
+.error-state strong {
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+
+.empty-state > span {
+  margin-top: 5px;
+  font-size: 11px;
+}
+
+.error-state {
+  gap: 10px;
+}
+
+.error-state button,
+.load-comments {
+  min-height: 34px;
+  padding: 0 13px;
+  border: 1px solid var(--border-strong);
+  border-radius: 5px;
+  background: var(--surface);
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.error-state button:hover,
+.load-comments:hover {
+  border-color: var(--text-tertiary);
+  background: var(--surface-hover);
+  color: var(--text);
+}
+
+.inline-error {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 48px;
+  padding: 10px;
+  border-bottom: 1px solid var(--border);
+  color: var(--accent);
+  font-size: 12px;
+}
+
+.infinite-sentinel {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 64px;
+  color: var(--text-tertiary);
+  font-size: 11px;
+}
+
+.feed-end {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 25px 22px 34px;
+  color: var(--text-tertiary);
+  font-size: 10px;
+}
+
+.feed-end span {
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}

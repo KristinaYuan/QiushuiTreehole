@@ -1,0 +1,65 @@
+.bookmark-popover {
+  top: calc(100% + 4px);
+  left: 0;
+  width: 220px;
+  cursor: default;
+}
+
+.popover-title {
+  padding: 7px 8px 8px;
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.bookmark-options {
+  max-height: 180px;
+  overflow-y: auto;
+}
+
+.create-bookmark {
+  margin-top: 4px;
+  border-top: 1px solid var(--border);
+  border-radius: 0 0 4px 4px;
+}
+
+.new-bookmark-form {
+  display: flex;
+  gap: 5px;
+  margin-top: 5px;
+  padding: 6px 3px 2px;
+  border-top: 1px solid var(--border);
+}
+
+.new-bookmark-form input {
+  min-width: 0;
+  height: 30px;
+  padding: 0 8px;
+  border: 1px solid var(--border-strong);
+  border-radius: 4px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 11px;
+}
+
+.small-primary {
+  height: 30px;
+  padding: 0 9px;
+  border: 1px solid var(--primary-action);
+  border-radius: 4px;
+  background: var(--primary-action);
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 600;
+  transition: border-color 140ms ease, background-color 140ms ease;
+}
+
+.small-primary:hover:not(:disabled) {
+  border-color: var(--primary-action-hover);
+  background: var(--primary-action-hover);
+}
+
+.small-primary:active:not(:disabled) {
+  border-color: var(--primary-action-pressed);
+  background: var(--primary-action-pressed);
+}

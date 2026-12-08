@@ -1,0 +1,168 @@
+.drawer-header {
+  display: flex;
+  flex: 0 0 70px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 9px;
+  padding: 0 22px;
+  border-bottom: 1px solid var(--sheet-divider);
+}
+
+.drawer-header h2 {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  font-size: 18px;
+  letter-spacing: 0.01em;
+}
+
+.drawer-header h2 span {
+  margin-left: 3px;
+  color: var(--text-tertiary);
+  font-family: var(--body-font);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.comment-header-actions {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 8px;
+}
+
+.owner-filter {
+  height: 30px;
+  padding: 0 9px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--chrome-hover);
+  color: var(--text-secondary);
+  font-size: 10px;
+}
+
+.owner-filter:hover,
+.owner-filter.active {
+  background: var(--tint-hover);
+  color: var(--accent);
+}
+
+.drawer-close {
+  flex: 0 0 34px;
+  border-radius: 50%;
+  color: var(--text-secondary);
+}
+
+.drawer-close:hover {
+  background: var(--chrome-hover);
+  color: var(--text);
+}
+
+.comments-inline .drawer-header {
+  display: flex;
+  flex: 0 0 60px;
+  height: 60px;
+  gap: 9px;
+  padding: 0;
+}
+
+.comments-inline .drawer-header h2 {
+  min-width: 0;
+  margin-right: auto;
+}
+
+.comments-inline .comment-header-actions {
+  flex: 0 0 auto;
+}
+
+.comments-inline .drawer-close {
+  flex: 0 0 32px;
+  position: static;
+  color: var(--text-secondary);
+}
+
+.comments-inline .drawer-close:hover {
+  background: var(--surface-hover);
+  color: var(--text);
+}
+
+.comments-inline .drawer-close[data-tooltip]::after {
+  top: calc(100% + 7px);
+  right: auto;
+  left: 50%;
+  transform: translate(-50%, -2px);
+}
+
+.comments-inline .drawer-close[data-tooltip]:hover::after {
+  transform: translate(-50%, 0);
+}
+
+.segmented {
+  display: flex;
+  padding: 2px;
+  border-radius: 999px;
+  background: var(--chrome-hover);
+}
+
+.segmented button {
+  min-width: 45px;
+  height: 25px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-tertiary);
+  font-size: 10px;
+}
+
+.segmented button.active {
+  background: var(--chrome-fill);
+  color: var(--text);
+  box-shadow: var(--shadow-sm);
+}
+
+.comments-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.sheet-hole-summary {
+  padding: 18px var(--sheet-gutter) 4px;
+  border-bottom: 1px solid var(--sheet-divider);
+  background: color-mix(in srgb, var(--text) 3%, transparent);
+}
+
+.sheet-hole-summary .hole-row {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  cursor: default;
+}
+
+.sheet-hole-summary .hole-row:hover,
+.sheet-hole-summary .hole-row:focus-within {
+  border-color: transparent;
+  box-shadow: none;
+}
+
+.sheet-hole-summary .hole-text {
+  max-inline-size: none;
+}
+
+.comments-scroll > .empty-state {
+  min-height: 180px;
+  padding: 28px 20px;
+}
+
+.comments-anchor {
+  height: 0;
+}
+
+.comments-inline .comments-scroll {
+  flex: none;
+  overflow: visible;
+}

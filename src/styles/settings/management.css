@@ -1,0 +1,141 @@
+.blocking-mode-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+
+.blocking-mode-options label { align-items: flex-start; }
+
+.blocking-mode-options input {
+  flex: 0 0 auto;
+  margin: 2px 0 0;
+  accent-color: var(--accent);
+}
+
+.blocking-mode-options span {
+  display: grid;
+  min-width: 0;
+  gap: 3px;
+}
+
+.blocking-mode-options strong { font-weight: 600; }
+
+.blocking-mode-options small {
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+
+.blocking-word-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+}
+
+.blocking-word-form input {
+  min-width: 0;
+  height: 40px;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--sheet-divider);
+  border-radius: var(--radius-sm);
+  outline: 0;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+}
+
+.blocking-word-form input:focus {
+  border-color: var(--text-tertiary);
+  box-shadow: var(--focus);
+}
+
+.blocking-word-list {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.blocking-word-list > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 38px;
+  padding: 2px 4px 2px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text-secondary);
+}
+
+.blocking-word-list > div > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.settings-content .icon-button[data-tooltip]::after {
+  display: none;
+}
+
+.settings-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 110px;
+  color: var(--text-tertiary);
+  font-size: 11px;
+}
+
+:is(.settings-dialog, .preferences-dialog) > footer {
+  display: flex;
+  flex: 0 0 62px;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 0 22px;
+  border-top: 1px solid var(--sheet-divider);
+}
+
+.confirmation-dialog {
+  width: min(420px, calc(100vw - 48px));
+  max-height: none;
+}
+
+.confirmation-content {
+  padding: 22px 22px 26px;
+  color: var(--text-secondary);
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.danger-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 16px;
+  border: 1px solid transparent;
+  border-radius: var(--chip-radius);
+  background: var(--accent);
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.danger-button:hover {
+  background: var(--primary-action-hover);
+}
+
+.secondary-button {
+  min-height: 36px;
+  padding: 0 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--chip-radius);
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+
+.secondary-button:hover {
+  border-color: var(--border-strong);
+  background: var(--surface-hover);
+  color: var(--text);
+}

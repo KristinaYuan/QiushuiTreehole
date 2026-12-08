@@ -35,7 +35,7 @@ import { DiscussionSheet } from '../features/comments/DiscussionSheet';
 import { Composer } from '../features/composer/Composer';
 import { FeedItems } from '../features/feed/FeedItems';
 import { EmptyState, LoadingRows } from '../features/feed/FeedStates';
-import { HoleRow } from '../features/feed/HoleRow';
+import { PostCard, usePostActions } from '../features/feed/PostCard';
 import { NotificationCenter } from '../features/notifications/NotificationCenter';
 import { AboutDialog } from '../features/settings/AboutDialog';
 import { BackgroundDialog, readBackground, readBackgroundEffects } from '../features/settings/BackgroundDialog';
@@ -115,19 +115,14 @@ export function AppView({ controller }: { controller: AppController }) {
         openReferencedPid,
         loadFirstPage,
         updateHole,
-        toggleBookmarkDirect,
-        toggleBookmarkFor,
-        createBookmarkFor,
         createEmptyBookmark,
         deleteBookmarkGroup,
-        togglePraiseFor,
-        copyHole,
-        copyPid,
         saveBlockingWords,
         handlePublished,
         isSearching,
         currentDetailHole,
     } = controller;
+    const postActions = usePostActions(controller);
     const [searchHistoryOpen, setSearchHistoryOpen] = useState(false);
     const scrollEdgeRef = useRef<HTMLDivElement>(null);
     const sheetHole = currentDetailHole ?? (commentViewMode === 'modal' ? selectedHole : null);
@@ -633,20 +628,11 @@ export function AppView({ controller }: { controller: AppController }) {
                         loadingReference={detailLoadingPid ?? undefined}
                         summary={
                             <div className="sheet-hole-summary">
-                                <HoleRow
+                                <PostCard
+                                    actions={postActions}
                                     hole={sheetHole}
                                     bookmarkOpen={bookmarkMenuPid === sheetHole.pid}
                                     copyOpen={copyMenuPid === sheetHole.pid}
-                                    onOpenCopyMenu={() => {
-                                        setBookmarkMenuPid(null);
-                                        setCopyMenuPid((current) =>
-                                            current === sheetHole.pid ? null : sheetHole.pid,
-                                        );
-                                    }}
-                                    onCopy={(includeComments: boolean) => {
-                                        setCopyMenuPid(null);
-                                        void copyHole(sheetHole, includeComments);
-                                    }}
                                     bookmarkGroups={bookmarkGroups}
                                     bookmarkBusy={bookmarkBusy}
                                     praiseBusy={likingPids.has(sheetHole.pid)}
@@ -655,19 +641,7 @@ export function AppView({ controller }: { controller: AppController }) {
                                             .getElementById(`comments-anchor-${sheetHole.pid}`)
                                             ?.scrollIntoView({ behavior: 'smooth' })
                                     }
-                                    onOpenBookmarkMenu={() => {
-                                        setCopyMenuPid(null);
-                                        setBookmarkMenuPid((current) =>
-                                            current === sheetHole.pid ? null : sheetHole.pid,
-                                        );
-                                    }}
-                                    onToggleBookmarkDirect={() => void toggleBookmarkDirect(sheetHole)}
-                                    onToggleBookmark={(group) => void toggleBookmarkFor(sheetHole, group)}
-                                    onCreateBookmark={(name) => void createBookmarkFor(sheetHole, name)}
-                                    onTogglePraise={() => void togglePraiseFor(sheetHole)}
                                     onReport={setReportTarget}
-                                    onCopyPid={(pid) => void copyPid(pid)}
-                                    onOpenReferencedHole={(pid) => void openReferencedPid(pid, sheetHole)}
                                     highlightTerms={[]}
                                     blockingWords={blockingWords}
                                     blockingWordMode={blockingWordMode}

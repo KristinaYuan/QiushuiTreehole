@@ -1,0 +1,51 @@
+.theme-color-presets {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(115px, 1fr));
+  gap: var(--space-2);
+}
+
+.theme-color-presets .preference-choice { position: relative; }
+
+.theme-color-presets input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.theme-color-swatch {
+  width: 16px;
+  height: 16px;
+  flex: 0 0 16px;
+  border-radius: 50%;
+}
+
+.theme-color-field,
+.theme-color-preview {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.theme-color-field code { margin-inline-start: auto; }
+
+.theme-color-field input {
+  width: 42px;
+  height: 34px;
+  padding: 4px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  cursor: pointer;
+}
+
+.theme-color-preview > span {
+  flex: 1;
+  border: 1px solid var(--sheet-divider);
+  padding: var(--space-3);
+  border-radius: var(--radius-sm);
+  background: #fbf8f4;
+  font-weight: 600;
+}
+
+.theme-color-preview > span + span { background: #26201d; }

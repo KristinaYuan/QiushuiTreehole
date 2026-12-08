@@ -1,0 +1,147 @@
+:is(.feed-heading, .query-summary, .feed) {
+  width: var(--feed-width);
+  margin-inline: auto;
+}
+
+.feed-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 64px;
+  margin-top: var(--space-2);
+  padding-block: 10px 12px;
+}
+
+.feed-heading-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  min-width: 0;
+}
+
+.mine-identity-picker {
+  max-inline-size: min(160px, 42vw);
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid var(--sheet-divider);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: 12px;
+}
+
+.leaf-balance {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  border-radius: var(--chip-radius);
+  padding: var(--space-1) var(--space-2);
+  background: var(--positive-soft);
+  color: var(--positive);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.feed-heading h1 {
+  position: relative;
+  margin: 0;
+  color: var(--text);
+  font-size: 27px;
+  font-weight: 400;
+  line-height: 1.2;
+}
+
+.feed-heading h1::after {
+  position: absolute;
+  right: 44%;
+  bottom: -5px;
+  left: 0;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--accent);
+  content: '';
+}
+
+.feed-refresh-button {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 5px;
+  min-height: 34px;
+  padding: 0 var(--space-3);
+  border: 0;
+  border-radius: 999px;
+  background-color: color-mix(in srgb, var(--accent) 15%, transparent);
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 600;
+  transition: translate 280ms var(--glass-ease), scale 240ms var(--glass-ease),
+    background-color 240ms var(--glass-ease);
+}
+
+.feed-refresh-button:hover {
+  background-color: color-mix(in srgb, var(--accent) 22%, transparent);
+  color: var(--accent);
+}
+
+.feed-refresh-button:active {
+  scale: 0.98;
+}
+
+.feed-refresh-button:focus-visible {
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary-action) 32%, transparent);
+  outline: 0;
+}
+
+.query-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 46px;
+  padding: 7px 20px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface-hover);
+}
+
+.query-summary > span {
+  flex: 0 0 auto;
+  color: var(--text-tertiary);
+  font-size: 11px;
+}
+
+.query-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  min-width: 0;
+}
+
+.query-chip,
+.badge {
+  display: inline-flex;
+  align-items: center;
+  min-height: 21px;
+  padding: 2px 8px;
+  border: 1px solid color-mix(in srgb, var(--text) 14%, transparent);
+  border-radius: var(--chip-radius);
+  background: color-mix(in srgb, var(--text) 6%, transparent);
+  color: var(--text-secondary);
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 15px;
+}
+
+.query-chip.include {
+  border-color: color-mix(in srgb, var(--positive) 30%, transparent);
+  background: color-mix(in srgb, var(--positive) 12%, transparent);
+  color: var(--positive);
+}
+
+.query-chip.exclude {
+  border-color: color-mix(in srgb, var(--accent) 28%, transparent);
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  color: var(--accent);
+}

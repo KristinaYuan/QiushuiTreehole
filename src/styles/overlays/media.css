@@ -1,0 +1,107 @@
+.image-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  box-sizing: border-box;
+  background: rgba(0, 0, 0, 0.86);
+  backdrop-filter: blur(5px);
+  animation: fade-in 150ms ease both;
+}
+
+.image-lightbox-scroll {
+  position: absolute;
+  inset: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+.image-lightbox-stage {
+  display: grid;
+  box-sizing: border-box;
+  width: max-content;
+  min-width: 100%;
+  min-height: 100%;
+  place-items: center;
+  padding: 56px;
+  cursor: zoom-out;
+}
+
+.image-lightbox-image {
+  display: block;
+  max-width: none;
+  max-height: none;
+  border-radius: 6px;
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.55);
+  cursor: zoom-in;
+  opacity: 0;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.image-lightbox-image.is-ready {
+  opacity: 1;
+}
+
+.image-lightbox-close {
+  position: absolute;
+  top: 18px;
+  right: 18px;
+  z-index: 2;
+  display: inline-flex;
+  width: 40px;
+  height: 40px;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.44);
+  color: #fff;
+}
+
+.image-lightbox-close:hover {
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.image-lightbox-toolbar {
+  position: absolute;
+  bottom: 18px;
+  left: 50%;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  padding: 4px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: var(--chip-radius);
+  background: rgba(0, 0, 0, 0.62);
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.28);
+  color: #fff;
+  transform: translateX(-50%);
+}
+
+.image-lightbox-toolbar button {
+  display: inline-flex;
+  height: 34px;
+  min-width: 34px;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 0 7px;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: inherit;
+}
+
+.image-lightbox-toolbar button:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.image-lightbox-toolbar .image-lightbox-fit {
+  min-width: 78px;
+  border-right: 1px solid rgba(255, 255, 255, 0.14);
+  border-left: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 0;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}

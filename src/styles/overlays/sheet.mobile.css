@@ -1,0 +1,80 @@
+@media (max-width: 760px) {
+
+  :is(.comments-drawer, .discussion-sheet, .notification-dialog) {
+    --sheet-gutter: 16px;
+  }
+
+  .discussion-sheet,
+  .notification-dialog {
+    width: calc(100% - 16px);
+  }
+
+  .discussion-sheet {
+    --discussion-gap: 8px;
+    --discussion-vertical-inset: calc(max(8px, env(safe-area-inset-top)) + max(8px, env(safe-area-inset-bottom)));
+  }
+
+  .notification-dialog {
+    border-radius: var(--sheet-radius) var(--sheet-radius) 0 0;
+  }
+
+  .comments-layer,
+  .notification-layer {
+    align-items: end;
+    padding-block: max(8px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-bottom));
+  }
+
+  .drawer-header {
+    flex-basis: 60px;
+    padding: 0 10px 0 16px;
+  }
+
+  .drawer-close {
+    flex-basis: 32px;
+    width: 32px;
+    min-width: 32px;
+  }
+
+  .comment-row {
+    padding: var(--space-3) var(--space-2);
+  }
+
+  .comments-inline {
+    --inline-comment-gutter: 16px;
+    padding-bottom: 16px;
+  }
+
+  .comments-inline .drawer-header {
+    padding: 0;
+  }
+
+  .toast {
+    right: 16px;
+    bottom: 72px;
+  }
+
+  .settings-dialog {
+    top: 0;
+    bottom: 0;
+    width: 100%;
+    height: auto;
+    max-height: none;
+    border-top: 0;
+    border-right: 0;
+    border-bottom: 0;
+    border-left: 0;
+    border-radius: 0;
+    transform: translateX(-50%);
+    animation-name: sheet-rise;
+  }
+
+  .confirmation-dialog {
+    top: 50%;
+    bottom: auto;
+    width: calc(100% - 32px);
+    height: auto;
+    border-radius: var(--sheet-radius);
+    transform: translate(-50%, -50%);
+    animation-name: sheet-rise-centered;
+  }
+}

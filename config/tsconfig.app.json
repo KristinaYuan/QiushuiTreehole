@@ -14,7 +14,8 @@
     "resolveJsonModule": true,
     "isolatedModules": true,
     "noEmit": true,
+    "tsBuildInfoFile": "../node_modules/.cache/qiushui-treehole/tsconfig.app.tsbuildinfo",
     "jsx": "react-jsx"
   },
-  "include": ["src"]
+  "include": ["../src"]
 }

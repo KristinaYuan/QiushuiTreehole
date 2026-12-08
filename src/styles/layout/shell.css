@@ -1,0 +1,52 @@
+.app-shell {
+  --desktop-rail-inset: 68px;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: 238px minmax(0, 1fr) 238px;
+  align-items: start;
+  gap: var(--space-4);
+  width: min(calc(100% - 2 * var(--space-8)), 1432px);
+  min-height: 100vh;
+  margin: 0 auto;
+  color: var(--text);
+  -webkit-font-smoothing: antialiased;
+}
+
+.custom-background {
+  position: fixed;
+  z-index: -1;
+  inset: 0;
+  overflow: hidden;
+  background: var(--page);
+  pointer-events: none;
+}
+
+.custom-background img,
+.background-preview-image {
+  position: absolute;
+  inset: calc(-1.5 * var(--background-blur));
+  width: calc(100% + 3 * var(--background-blur));
+  height: calc(100% + 3 * var(--background-blur));
+  object-fit: cover;
+  opacity: var(--background-opacity);
+  filter: blur(var(--background-blur)) saturate(0.95);
+}
+
+.has-custom-background .feed-heading > div:first-child {
+  text-shadow: 0 0 3px var(--page), 0 1px 6px var(--page);
+}
+
+.left-rail {
+  position: sticky;
+  top: var(--desktop-rail-inset);
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  min-height: calc(100dvh - var(--desktop-rail-inset) - 28px);
+  margin-block: var(--desktop-rail-inset) 28px;
+  padding: var(--space-6) 13px;
+  border: 1px solid transparent;
+  border-radius: 24px;
+  background: var(--surface);
+  box-shadow: var(--panel-shadow);
+}

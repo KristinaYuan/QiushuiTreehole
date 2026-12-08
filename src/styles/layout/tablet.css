@@ -1,0 +1,56 @@
+.mobile-nav {
+  display: none;
+}
+
+@media (max-width: 1060px) {
+  .desktop-account-menu .account-popover { width: 146px; }
+
+  .app-shell {
+    grid-template-columns: 184px minmax(0, 1fr);
+    width: min(calc(100% - 40px), 940px);
+  }
+
+  .right-rail {
+    display: none;
+  }
+
+  .left-rail {
+    height: calc(100dvh - 32px);
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .rail-context-tools {
+    display: block;
+    margin-top: 18px;
+    padding-top: 14px;
+    border-top: 1px solid var(--border);
+  }
+
+  .rail-context-tools section {
+    padding-bottom: var(--space-3);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .rail-context-tools section + section {
+    padding-top: var(--space-3);
+  }
+
+  .rail-context-tools .side-heading {
+    padding: 0 8px;
+  }
+
+  .rail-context-tools .side-tag-groups {
+    max-height: min(25vh, 210px);
+  }
+
+  .rail-context-tools .side-bookmark-delete {
+    opacity: 1;
+  }
+
+  .left-rail .rail-footer {
+    margin-top: auto;
+    padding-top: 14px;
+  }
+}

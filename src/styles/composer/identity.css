@@ -1,0 +1,143 @@
+.posting-identity {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+}
+
+.identity-select {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  height: 30px;
+  border-radius: var(--sheet-control-radius);
+  color: var(--text-secondary);
+}
+
+.identity-select:hover,
+.identity-toggle:hover {
+  background: var(--surface-hover);
+  color: var(--text);
+}
+
+.identity-select-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 148px;
+  height: 30px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: var(--sheet-control-radius);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.identity-select-trigger > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.identity-select-caret {
+  flex: 0 0 auto;
+  color: var(--text-tertiary);
+}
+
+.identity-select-trigger:focus-visible {
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 32%, transparent);
+  outline: 0;
+}
+
+.identity-popover {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 30;
+  display: grid;
+  gap: 2px;
+  min-width: 148px;
+  max-height: 232px;
+  padding: 5px;
+  overflow-y: auto;
+  border: 0;
+  border-radius: var(--sheet-group-radius);
+  background: var(--surface-raised);
+  box-shadow: inset 0 0 0 1px var(--chrome-edge), var(--sheet-shadow);
+}
+
+.identity-popover button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 32px;
+  padding: 0 9px;
+  border: 0;
+  border-radius: var(--sheet-control-radius);
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 12px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.identity-popover button > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.identity-popover button:hover {
+  background-color: var(--surface-hover);
+  color: var(--text);
+}
+
+.identity-popover button.active {
+  background-color: var(--tint-fill);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.identity-toggle,
+.identity-types label {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 30px;
+  color: var(--text-secondary);
+  font-size: 11px;
+}
+
+.identity-toggle {
+  padding: 0 6px;
+  border-radius: 5px;
+}
+
+.identity-toggle input,
+.identity-types input {
+  width: 15px;
+  height: 15px;
+  margin: 0;
+  accent-color: var(--accent);
+}
+
+.identity-toggle:has(input:disabled) {
+  cursor: not-allowed;
+  opacity: 0.48;
+}
+
+.identity-types {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+  padding: 0 4px;
+}
+
+.identity-types label {
+  min-height: 24px;
+}

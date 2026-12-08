@@ -1,0 +1,134 @@
+.tag-picker {
+  position: relative;
+}
+
+.tag-picker-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 0;
+  background: transparent;
+  color: var(--text-secondary);
+}
+
+.tag-picker-trigger span {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tag-picker-trigger::after {
+  width: 6px;
+  height: 6px;
+  border-right: 1px solid currentColor;
+  border-bottom: 1px solid currentColor;
+  content: "";
+  transform: translateY(-2px) rotate(45deg);
+}
+
+.composer-tag-picker .tag-picker-trigger {
+  height: 30px;
+  max-width: 126px;
+  padding: 0 7px;
+  border-radius: 5px;
+  font-size: 11px;
+}
+
+.composer-tag-picker .tag-picker-trigger:hover {
+  background: var(--surface-hover);
+  color: var(--text);
+}
+
+.tag-picker-popover {
+  top: calc(100% + 5px);
+  left: 0;
+  width: min(360px, calc(100vw - 32px));
+  height: min(204px, calc(100vh - 130px));
+  padding: 0;
+  overflow: hidden;
+  cursor: default;
+}
+
+.tag-cascade {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: minmax(0, 1fr);
+}
+
+.tag-cascade-column {
+  display: grid;
+  align-content: start;
+  min-width: 0;
+  min-height: 0;
+  padding: 6px;
+  overflow-y: auto;
+}
+
+.tag-cascade-groups {
+  border-right: 1px solid var(--border);
+  background-color: var(--chrome-hover);
+}
+
+.tag-cascade-column button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 34px;
+  gap: 8px;
+  padding: 0 9px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 12px;
+  text-align: left;
+}
+
+.tag-cascade-column button > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tag-cascade-column button:hover {
+  background: var(--surface-hover);
+  color: var(--text);
+}
+
+.tag-cascade-column button.active {
+  background-color: var(--tint-fill);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.tag-cascade-groups button.open {
+  background-color: var(--surface-pressed);
+  color: var(--text);
+  font-weight: 600;
+}
+
+.tag-cascade-groups button.open.active {
+  background-color: var(--tint-hover);
+  color: var(--accent);
+}
+
+.tag-cascade-group i,
+.side-tag-groups button i {
+  width: 7px;
+  height: 7px;
+  flex: 0 0 7px;
+  border-top: 1px solid currentColor;
+  border-right: 1px solid currentColor;
+  opacity: 0.65;
+  transform: rotate(45deg);
+}
+
+.tag-picker-empty {
+  display: block;
+  padding: 8px 7px;
+  color: var(--text-tertiary);
+  font-size: 10px;
+}

@@ -1,0 +1,133 @@
+.about-identity {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+}
+
+.about-identity .pku-emblem {
+  width: 42px;
+  height: 42px;
+  flex: 0 0 auto;
+}
+
+.about-identity div {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.about-identity strong {
+  color: var(--text);
+  font-size: 17px;
+  font-weight: 650;
+  letter-spacing: 0.02em;
+}
+
+.about-identity small {
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+
+.about-facts {
+  display: grid;
+  gap: 0;
+  margin: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  overflow: hidden;
+}
+
+.about-facts > div {
+  display: grid;
+  grid-template-columns: 52px 1fr;
+  gap: 12px;
+  padding: 10px 13px;
+}
+
+.about-facts > div + div {
+  border-top: 1px solid var(--sheet-divider);
+}
+
+.about-facts dt {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.about-facts dd {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+
+.about-syntax {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.about-syntax h3 { margin: 0; }
+
+.about-syntax-list {
+  display: grid;
+  gap: 2px;
+}
+
+.about-syntax-list > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 30px;
+  padding: 0 10px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-hover);
+}
+
+.about-syntax-list code {
+  color: var(--accent);
+  font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  font-size: 12px;
+}
+
+.about-syntax-list span {
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+
+.about-syntax p {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.about-syntax p svg {
+  flex: 0 0 auto;
+  margin-top: 2px;
+}
+
+.about-syntax kbd {
+  padding: 0 4px;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  background: var(--surface);
+  color: var(--text-secondary);
+  font-family: inherit;
+  font-size: 10px;
+}
+
+.about-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  padding-top: 13px;
+  border-top: 1px solid var(--sheet-divider);
+}
+
+.about-links a {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.about-links p { flex-basis: 100%; }

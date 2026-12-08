@@ -1,0 +1,59 @@
+@media (max-width: 760px) {
+
+  .topbar {
+    z-index: 100;
+    height: 56px;
+    padding: 0;
+  }
+
+  .scroll-edge { height: calc(100% + 8px); }
+
+  .topbar-actions > .icon-button {
+    width: 34px;
+    min-width: 34px;
+    height: 36px;
+  }
+
+  .mobile-menu-button {
+    display: inline-flex;
+  }
+
+  .mobile-account-menu { display: block; }
+
+  .mobile-home-button {
+    display: block;
+    flex: 0 0 28px;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+  }
+
+  .mobile-pku-logo {
+    display: block;
+    flex: 0 0 28px;
+    width: 28px;
+    height: 28px;
+    object-fit: contain;
+  }
+
+  .search-submit {
+    display: none;
+  }
+
+  .search-box {
+    height: 36px;
+  }
+
+  .search-box input {
+    font-size: 12px;
+  }
+
+  .search-history {
+    position: fixed;
+    top: 53px;
+    right: 10px;
+    left: 10px;
+  }
+}

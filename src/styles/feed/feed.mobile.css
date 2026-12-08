@@ -1,0 +1,66 @@
+@media (max-width: 760px) {
+
+  .feed-heading {
+    min-height: 66px;
+    padding-block: 14px 11px;
+  }
+
+  .composer {
+    padding: 10px 16px 8px;
+  }
+
+  .composer > textarea {
+    min-height: 32px;
+    font-size: 13px;
+  }
+
+  .composer-tool span {
+    display: none;
+  }
+
+  .feed-heading h1 {
+    font-size: 23px;
+  }
+
+
+  .query-summary {
+    align-items: flex-start;
+    padding: 8px 16px;
+  }
+
+  .hole-row {
+    padding: 10px 16px 8px;
+  }
+
+  .hole-text {
+    font-size: 14px;
+    line-height: 1.72;
+  }
+
+  .hole-actions {
+    flex-wrap: wrap;
+    gap: 2px;
+  }
+
+  .hole-end-actions > .report-hole { padding-inline: 4px; }
+
+  .hole-actions > button,
+  .bookmark-anchor > button,
+  .copy-anchor > button {
+    padding: 0 6px;
+  }
+
+  .bounty-summary > span {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1px;
+  }
+
+  .bounty-summary small {
+    text-align: left;
+  }
+
+  .bookmark-popover { left: 0; }
+
+  .icon-button[data-tooltip]::after { display: none; }
+}

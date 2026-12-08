@@ -2,7 +2,7 @@
 
 秋水是北大树洞的第三方用户脚本，用 React 和 TypeScript 重做网页界面。桌面端保留三栏布局，平板和手机按屏幕宽度调整导航和信息流。使用前请在同一浏览器登录北大树洞。
 
-[安装秋水](https://github.com/Unirevora/QiushuiTreehole/releases/latest/download/QiushuiTreehole.user.js) · [发行记录](https://github.com/Unirevora/QiushuiTreehole/releases) · [界面设计规范](./reference/Qiushui-Design.md)
+[安装秋水](https://github.com/Unirevora/QiushuiTreehole/releases/latest/download/QiushuiTreehole.user.js) · [发行记录](https://github.com/Unirevora/QiushuiTreehole/releases) · [界面设计规范](./docs/Qiushui-Design.md)
 
 ## 安装
 
@@ -67,7 +67,9 @@ bun test
 bun run build:userscript
 ```
 
-构建产物为 `dist/QiushuiTreehole.user.js`。发布流程、发布演练和故障恢复见 [发版说明](./RELEASE.md)。
+构建产物为 `dist/QiushuiTreehole.user.js`。发布流程、发布演练和故障恢复见 [发版说明](./docs/RELEASE.md)。
+
+源码和界面资源在 `src/`，TypeScript 子项目配置在 `config/`，发布脚本在 `scripts/`，设计与发版文档在 `docs/`。
 
 ## 项目来源与致谢
 

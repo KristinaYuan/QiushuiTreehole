@@ -1,0 +1,14 @@
+@media (max-width: 760px) {
+  .image-lightbox-stage {
+    padding: 64px 14px 76px;
+  }
+
+  .image-lightbox-close {
+    top: 12px;
+    right: 12px;
+  }
+
+  .image-lightbox-toolbar {
+    bottom: 12px;
+  }
+}

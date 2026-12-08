@@ -7,7 +7,7 @@ const isUserscript = process.env.QIUSHUI_TREEHOLE === '1';
 const { version } = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8')) as { version: string };
 const repository = 'https://github.com/Unirevora/QiushuiTreehole';
 const updateUrl = `${repository}/releases/latest/download/QiushuiTreehole.user.js`;
-const emblem = readFileSync(new URL('./PKU.svg', import.meta.url));
+const emblem = readFileSync(new URL('./src/assets/PKU.svg', import.meta.url));
 const icon = `data:image/svg+xml;base64,${emblem.toString('base64')}`;
 
 export default defineConfig(({ command }) => ({
