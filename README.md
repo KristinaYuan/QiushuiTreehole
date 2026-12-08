@@ -1,21 +1,164 @@
-# QiushuiTreehole（秋水）
+# 秋水（QiushuiTreehole）
 
-秋水是一个北大树洞网页版用户脚本，可通过 Tampermonkey 运行。
+秋水是一个北大树洞网页版用户脚本，可通过 Tampermonkey 运行。它用 React + TypeScript 为北大树洞提供一套现代、简洁且适配多端的替代界面。
 
-[查看发行版本并安装](https://github.com/Unirevora/QiushuiTreehole/releases/latest)
+**秋水是非官方第三方项目，与北京大学及北大树洞官方没有任何关联。**
 
-**上游项目**　秋水基于 Arthals（[@zhuozhiyongde](https://github.com/zhuozhiyongde)）开发的 [Treehole-Art](https://github.com/zhuozhiyongde/Treehole-Art)。感谢原作者和上游贡献者。
+## 项目来源与致谢
 
-## 本地开发
+秋水基于 [Arthals（@zhuozhiyongde）](https://github.com/zhuozhiyongde) 开发的 [Treehole-Art](https://github.com/zhuozhiyongde/Treehole-Art) 开发，沿用上游的代码、提交历史与 [GPL-3.0 许可证](./LICENSE)。感谢原作者和上游贡献者。
 
-使用 Bun 1.2.20。
+相对上游，秋水主要改动：
+
+- 重新设计信息流、详情与评论区的排版，统一左右边缘。
+- 新增自定义背景与背景效果设置，并提供实时预览。
+- 新增「复制正文」与「复制正文和评论」。
+- 新增收藏总数显示。
+- 评论区浮层与引用详情共用一个底部回复框。
+- 精简校徽 SVG，减小脚本体积。
+
+## 功能
+
+### 界面与多端适配
+
+- 重新设计信息流、详情与评论区，适配桌面端和移动端。
+- 支持浅色、深色、跟随系统三种外观模式，偏好保存在当前浏览器中。
+- 评论区可在居中悬浮与信息流内展开两种模式间切换。
+- 自定义背景：可设置背景图，并调节控件模糊、背景模糊与背景淡化，支持实时预览。
+
+### 浏览与互动
+
+- 浏览最新树洞，按标签筛选，并自动加载后续内容。
+- 发布文字或图片树洞、回复评论，支持昵称与身份标签、悬赏树叶。
+- 点赞、收藏与收藏夹分组管理，并显示收藏总数。
+- 查看互动消息与系统通知、未读数量，并支持一键全部已读。
+
+### 内容管理
+
+- 支持关键词、洞号和排除词搜索，语法见下文。
+- 同步树洞屏蔽词；命中的主贴与引用可设为折叠显示或彻底隐藏。
+- 点击树洞号即可复制纯数字洞号。
+- 点击评论用户名可只看该用户的评论，也可单独筛选洞主回复。
+
+### 复制
+
+- 「复制正文」：洞号、时间与正文。
+- 「复制正文和评论」：在桌面端按住 Alt/Option 点击复制按钮可直接触发。
+
+## 安装
+
+秋水通过用户脚本安装，支持 Chrome、Edge、Arc 与 Safari。
+
+### 前置插件
+
+#### Chrome / Edge / Arc
+
+> [!WARNING]
+> 由于 Chrome 的权限策略更新，你可能需要先在扩展管理页面打开「开发者模式」，再在 Tampermonkey 的扩展详情中启用「允许运行用户脚本」。详见 [Tampermonkey FAQ](https://www.tampermonkey.net/faq.php?locale=zh#Q209)。
+
+请先安装浏览器扩展 [Tampermonkey](https://chrome.google.com/webstore/detail/tampermonkey/dhdgffkkebhmkfjojejmpbldmpobfkfo)，然后打开下面的安装地址，按扩展提示完成安装：
+
+**https://github.com/Unirevora/QiushuiTreehole/releases/latest/download/QiushuiTreehole.user.js**
+
+#### Safari
+
+请先安装 [Userscripts](https://apps.apple.com/cn/app/userscripts/id1463298887) 或 [Tampermonkey](https://apps.apple.com/cn/app/tampermonkey/id6738342400)，并在 Safari 的扩展设置中允许其访问树洞网站。
+
+> [!IMPORTANT]
+> 请在 Safari 的「编辑网站」权限中将所用扩展设为始终允许，否则秋水可能无法在树洞页面运行。
+
+### 自动更新
+
+脚本的 `@updateURL` 与 `@downloadURL` 均指向 GitHub Release 的 `releases/latest/download/` 稳定地址，安装后会自动检查并获取后续版本，无需重新安装。
+
+[查看全部发行版本](https://github.com/Unirevora/QiushuiTreehole/releases)
+
+## 使用须知
+
+- 秋水是非官方第三方项目，仅修改浏览器端界面，不隶属于北京大学或北大树洞官方。
+- 在真实树洞中浏览、发布或互动前，请先确保浏览器内已有有效的北大树洞登录状态。
+- 秋水接管 `https://treehole.pku.edu.cn/web/*` 页面；访问新版 `/ch/*` 地址时，会在页面界面逻辑运行前跳转至 `/web/`。页面内容和互动请求仍来自树洞服务。
+- 若秋水影响了某项官方功能，可随时在脚本管理扩展中暂时停用，恢复原始界面。
+
+### 隐私说明
+
+- **登录凭据**：秋水复用当前浏览器已有的树洞登录状态，读取本地存储中的 `token`、`pku-uuid` 或 `pku_token` Cookie，仅用于向树洞发起同源请求。脚本不记录、不导出、不上传任何登录凭据。
+- **请求范围**：所有请求均为同源请求，直接由当前浏览器发往 `treehole.pku.edu.cn`。发布、评论、点赞等操作的数据同样直接发送给树洞服务，不经过任何第三方服务器。仓库中唯一的外部链接是页脚指向上游项目的地址。
+- **本地存储**：仅在当前浏览器保存界面偏好，键名前缀为 `qiushui-treehole-`，包括外观、评论视图、搜索历史、屏蔽词与背景设置；并兼容读取旧版的 `treehole-art-` 键。
+- **脚本权限**：`@grant none`，不使用任何特权 API；`@run-at document-start`；`@noframes`。
+
+## 搜索与复制语法
+
+### 搜索语法
+
+| 写法 | 作用 |
+| --- | --- |
+| `关键词` | 普通搜索，直接交给树洞接口；多个词用空格分隔 |
+| `#洞号` | 搜索指定洞号，同时保留原洞和引用该洞的结果 |
+| `A \| B`、`A ｜ B` | 或搜索，任意一个条件匹配即可；半角与全角分隔符都支持 |
+| `-:关键词` | 从已获取的候选结果中排除包含该词的正文 |
+| `-:"完整短语"` | 排除短语；用单引号或双引号包裹含空格的短语 |
+
+组合示例：
+
+| 查询 | 含义 |
+| --- | --- |
+| `机器学习 \| 深度学习` | 分别搜索两个关键词，合并并去重 |
+| `机器学习 -:出书` | 搜索「机器学习」，排除正文中含有「出书」的结果 |
+| `AI \| LLM -:"Machine Learning"` | 或搜索与短语排除组合 |
+| `#39403877` | 搜索指定洞号 |
+
+补充说明：
+
+- 「或搜索」的每个条件会独立请求并按洞号去重；排除条件在当前已加载的候选结果上执行。
+- 只有排除词而没有搜索词时，结果范围仅限已经加载的信息流。
+- 按 `/` 可随时聚焦搜索框。
+- 最近 8 条搜索保存在当前浏览器中，点击搜索框即可重新使用。
+
+### 快速复制
+
+- 点击树洞号，复制纯数字洞号。
+- 点击复制按钮可选择「复制正文」或「复制正文和评论」。
+
+## Q&A
+
+### 支持手机或平板吗？
+
+支持。界面包含移动端导航与响应式布局；只要浏览器能够安装兼容的用户脚本扩展即可使用。
+
+### 为什么访问新版树洞会跳回旧版地址？
+
+秋水目前通过旧版 `/web/` 入口承载自定义界面，因此会主动拦截 `/ch/*` 并跳转。页面内容和互动请求仍来自树洞服务。
+
+### 秋水会记录我的登录信息吗？
+
+不会。秋水复用浏览器中已有的登录状态发起同源请求，不记录、不导出登录凭据，详见上文「隐私说明」。
+
+### 本地开发会操作我的真实树洞账号吗？
+
+不会。通过 `bun run dev` 打开的本地页面使用项目内置的演示数据；只有安装用户脚本并访问真实树洞域名时才会调用线上接口。
+
+### 遇到问题怎么反馈？
+
+请在 [GitHub Issues](https://github.com/Unirevora/QiushuiTreehole/issues) 提交，并尽量附上浏览器、扩展版本、复现步骤与截图。
+
+## 贡献
+
+本项目统一使用 Bun 1.2.20 管理依赖。
 
 ```sh
 bun install --frozen-lockfile
 bun run dev
+bun test
 bun run build:userscript
 ```
 
-本地预览使用模拟数据，脚本产物位于 `dist/`。
+本地预览使用模拟数据，访问 `http://127.0.0.1:5173/`；用户脚本产物位于 `dist/`。
 
-许可证为 [GPL-3.0](./LICENSE)。
+## 发版
+
+维护者可以用 `bun run release` 完成测试、用户脚本构建与 GitHub Release 发布。密钥配置、版本规则、发布演练和故障恢复参见 [RELEASE.md](./RELEASE.md)。
+
+## LICENSE
+
+秋水基于 [GNU General Public License v3.0](./LICENSE) 开源。

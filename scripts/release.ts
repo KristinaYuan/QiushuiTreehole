@@ -73,6 +73,7 @@ const refreshUrl =
   process.env.CDN_REFRESH_URL || "https://cdn.arthals.ink/release/";
 const githubRepository =
   process.env.GITHUB_REPOSITORY || "Unirevora/QiushuiTreehole";
+const updateUrl = `https://github.com/${githubRepository}/releases/latest/download/QiushuiTreehole.user.js`;
 
 function requireEnvironment(name: string): string {
   const value = process.env[name]?.trim();
@@ -208,8 +209,12 @@ async function validateArtifact(path: string): Promise<void> {
       `产物版本不一致：package.json=${version}，userscript=${builtVersion || "未找到"}`,
     );
   }
-  if (content.includes("// @downloadURL") || content.includes("// @updateURL")) {
-    throw new Error(`构建产物 ${path} 仍携带 CDN 更新地址`);
+  const updateUrlMatch = content.match(/^\/\/ @updateURL\s+(\S+)$/m);
+  const downloadUrlMatch = content.match(/^\/\/ @downloadURL\s+(\S+)$/m);
+  if (updateUrlMatch?.[1] !== updateUrl || downloadUrlMatch?.[1] !== updateUrl) {
+    throw new Error(
+      `产物更新地址不符合预期：应为 ${updateUrl}，实际 updateURL=${updateUrlMatch?.[1] || "未找到"}，downloadURL=${downloadUrlMatch?.[1] || "未找到"}`,
+    );
   }
   if (!content.includes("正文和评论")) {
     throw new Error(`${path} 缺少复制正文和评论功能`);
