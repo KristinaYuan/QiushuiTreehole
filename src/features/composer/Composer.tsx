@@ -7,7 +7,7 @@ import {
     SendRegular,
 } from '@mingcute/react/core-regular';
 import type { FormEvent } from 'react';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { prepareUploadImage, publishHole } from '../../api';
 import type { Hole, PostingIdentity, PublishIdentityOptions, TagNode } from '../../types';
 import { IconButton } from '../../components/IconButton';
@@ -33,8 +33,16 @@ export function Composer({
     const [bountyEnabled, setBountyEnabled] = useState(false);
     const [rewardCostInput, setRewardCostInput] = useState('1');
     const [busy, setBusy] = useState(false);
+    const textareaRef = useRef<HTMLTextAreaElement>(null);
     const inputRef = useRef<HTMLInputElement>(null);
     const previewUrl = useMemo(() => (image ? URL.createObjectURL(image) : ''), [image]);
+
+    useLayoutEffect(() => {
+        const textarea = textareaRef.current;
+        if (!textarea) return;
+        textarea.style.height = '';
+        if (text) textarea.style.height = `${textarea.scrollHeight}px`;
+    }, [text]);
 
     useEffect(
         () => () => {
@@ -80,16 +88,13 @@ export function Composer({
     return (
         <form className="composer" onSubmit={submit}>
             <textarea
+                ref={textareaRef}
                 value={text}
                 onChange={(event) => setText(event.target.value)}
-                onInput={(event) => {
-                    event.currentTarget.style.height = 'auto';
-                    event.currentTarget.style.height = `${Math.min(event.currentTarget.scrollHeight, 180)}px`;
-                }}
                 placeholder="分享此刻的想法..."
                 aria-label="树洞内容"
                 maxLength={5000}
-                rows={2}
+                rows={1}
             />
             {image && (
                 <div className="composer-attachment">

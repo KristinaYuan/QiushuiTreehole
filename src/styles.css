@@ -204,7 +204,7 @@ button:disabled {
 .app-shell {
   isolation: isolate;
   display: grid;
-  grid-template-columns: 218px minmax(0, 1fr) 258px;
+  grid-template-columns: 238px minmax(0, 1fr) 238px;
   align-items: start;
   gap: 16px;
   width: min(calc(100% - 64px), 1432px);
@@ -348,6 +348,7 @@ button:disabled {
 }
 
 .main-column {
+  --feed-width: max(80%, min(100%, 560px));
   min-width: 0;
   min-height: 100vh;
 }
@@ -706,7 +707,7 @@ button:disabled {
 }
 
 .composer {
-  padding: 16px 21px 12px;
+  padding: 12px 21px 10px;
   border: 1px solid transparent;
   border-radius: 24px;
   background: var(--surface);
@@ -716,9 +717,9 @@ button:disabled {
 .composer > textarea {
   display: block;
   width: 100%;
-  min-height: 58px;
+  min-height: 36px;
   max-height: 180px;
-  padding: 4px 1px 10px;
+  padding: 2px 1px 6px;
   resize: none;
   border: 0;
   outline: 0;
@@ -727,6 +728,10 @@ button:disabled {
   font: inherit;
   font-size: 15px;
   line-height: 1.65;
+}
+
+.composer > textarea:focus {
+  min-height: 64px;
 }
 
 .composer > textarea::placeholder,
@@ -745,7 +750,7 @@ button:disabled {
   align-items: center;
   justify-content: space-between;
   min-height: 38px;
-  padding-top: 10px;
+  padding-top: 8px;
   border-top: 1px solid var(--border);
 }
 
@@ -1147,13 +1152,18 @@ button:disabled {
   background: var(--surface);
 }
 
+:is(.feed-heading, .query-summary, .feed) {
+  width: var(--feed-width);
+  margin-inline: auto;
+}
+
 .feed-heading {
   display: flex;
   align-items: center;
   justify-content: space-between;
   min-height: 64px;
   margin-top: 8px;
-  padding: 10px 12px 12px;
+  padding-block: 10px 12px;
 }
 
 .feed-heading > div:first-child {
@@ -1161,7 +1171,6 @@ button:disabled {
   align-items: baseline;
   gap: 10px;
   min-width: 0;
-  padding-inline-start: 8px;
 }
 
 .feed-heading h1 {
@@ -1241,9 +1250,7 @@ button:disabled {
 }
 
 .feed {
-  width: max(80%, min(100%, 560px));
   min-height: calc(100vh - 143px);
-  margin-inline: auto;
 }
 
 .feed > .hole-row + .hole-row,
@@ -3871,6 +3878,7 @@ button:disabled {
   }
 
   .main-column {
+    --feed-width: 100%;
     width: 100%;
     min-height: calc(100vh - 58px);
     border: 0;
@@ -4019,17 +4027,15 @@ button:disabled {
 
   .feed-heading {
     min-height: 66px;
-    padding: 14px 16px 11px;
+    padding-block: 14px 11px;
   }
 
-  .feed { width: 100%; }
-
   .composer {
-    padding: 13px 16px 10px;
+    padding: 10px 16px 8px;
   }
 
   .composer > textarea {
-    min-height: 52px;
+    min-height: 32px;
     font-size: 13px;
   }
 
@@ -4049,10 +4055,6 @@ button:disabled {
 
   .feed-heading h1 {
     font-size: 23px;
-  }
-
-  .feed-heading > div:first-child {
-    padding-inline-start: 0;
   }
 
   .feed-heading > div > span {
