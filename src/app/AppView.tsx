@@ -17,6 +17,7 @@ import {
     NotificationRegular,
     Refresh3Regular,
     Search2Regular,
+    Settings3Regular,
     ShieldRegular,
     SunRegular,
     WindowsRegular,
@@ -198,7 +199,7 @@ export function AppView({ controller }: { controller: AppController }) {
             <section className="side-settings-section">
                 <div className="side-heading">
                     <span>偏好</span>
-                    <img className="side-heading-logo" src={pkuEmblem} alt="" />
+                    <Settings3Regular size={17} />
                 </div>
                 <div className="side-options">
                     <button
