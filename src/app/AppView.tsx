@@ -28,10 +28,10 @@ import { IconButton } from '../components/IconButton';
 import { BookmarkDeleteDialog, SideBookmarkMenu } from '../features/bookmarks/BookmarkDialogs';
 import { CommentsPanel } from '../features/comments/CommentsPanel';
 import { Composer } from '../features/composer/Composer';
-import { DocumentationPage } from '../features/docs/DocumentationPage';
 import { EmptyState, LoadingRows } from '../features/feed/FeedStates';
 import { HoleRow } from '../features/feed/HoleRow';
 import { NotificationCenter } from '../features/notifications/NotificationCenter';
+import { AboutDialog } from '../features/settings/AboutDialog';
 import { BackgroundDialog, readBackground, readBackgroundEffects } from '../features/settings/BackgroundDialog';
 import { BlockingWordsDialog } from '../features/settings/BlockingWordsDialog';
 import { SideTagMenu, TagPicker } from '../features/tags/TagMenus';
@@ -42,8 +42,6 @@ import type { AppController } from './useAppController';
 export function AppView({ controller }: { controller: AppController }) {
     const {
         mode,
-        docsOpen,
-        setDocsOpen,
         themeMode,
         commentViewMode,
         mobileMenuOpen,
@@ -92,7 +90,6 @@ export function AppView({ controller }: { controller: AppController }) {
         highlightTerms,
         switchMode,
         goHome,
-        openDocumentation,
         submitSearch,
         selectRecentSearch,
         clearRecentSearches,
@@ -131,6 +128,7 @@ export function AppView({ controller }: { controller: AppController }) {
     const [backgroundOpen, setBackgroundOpen] = useState(false);
     const [background, setBackground] = useState(readBackground);
     const [backgroundEffects, setBackgroundEffects] = useState(readBackgroundEffects);
+    const [aboutOpen, setAboutOpen] = useState(false);
 
     useLayoutEffect(() => {
         const root = document.documentElement;
@@ -174,7 +172,7 @@ export function AppView({ controller }: { controller: AppController }) {
             <section className="side-bookmarks-section">
                 <SideBookmarkMenu
                     groups={bookmarkGroups}
-                    active={!docsOpen && mode === 'bookmarks'}
+                    active={mode === 'bookmarks'}
                     selectedId={selectedBookmark}
                     onSelect={(id) => switchMode('bookmarks', id)}
                     onCreate={createEmptyBookmark}
@@ -192,38 +190,54 @@ export function AppView({ controller }: { controller: AppController }) {
                     value={selectedLabel}
                     placement={tagMenuPlacement}
                     onChange={(value) => {
-                        setDocsOpen(false);
                         setSelectedLabel(value);
                         setMobileMenuOpen(false);
                     }}
                 />
             </section>
             <section className="side-settings-section">
-                <button
-                    type="button"
-                    className="side-settings-button"
-                    aria-haspopup="dialog"
-                    onClick={() => {
-                        setBlockingWordsOpen(true);
-                        setMobileMenuOpen(false);
-                    }}>
-                    <span>
-                        <ShieldRegular size={16} />
-                        屏蔽词
-                    </span>
-                    <small>{blockingWords.length ? `${blockingWords.length} 个` : '未设置'}</small>
-                </button>
-                <button
-                    type="button"
-                    className="side-settings-button"
-                    aria-haspopup="dialog"
-                    onClick={() => {
-                        setBackgroundOpen(true);
-                        setMobileMenuOpen(false);
-                    }}>
-                    <span><PicRegular size={16} />自定义背景</span>
-                    <small>{background ? '已设置' : '默认'}</small>
-                </button>
+                <div className="side-heading">
+                    <span>偏好</span>
+                    <img className="side-heading-logo" src={pkuEmblem} alt="" />
+                </div>
+                <div className="side-options">
+                    <button
+                        type="button"
+                        className="side-settings-button"
+                        aria-haspopup="dialog"
+                        onClick={() => {
+                            setBlockingWordsOpen(true);
+                            setMobileMenuOpen(false);
+                        }}>
+                        <span>
+                            <ShieldRegular size={16} />
+                            屏蔽词
+                        </span>
+                        <small>{blockingWords.length ? `${blockingWords.length} 个` : '未设置'}</small>
+                    </button>
+                    <button
+                        type="button"
+                        className="side-settings-button"
+                        aria-haspopup="dialog"
+                        onClick={() => {
+                            setBackgroundOpen(true);
+                            setMobileMenuOpen(false);
+                        }}>
+                        <span><PicRegular size={16} />自定义背景</span>
+                        <small>{background ? '已设置' : '默认'}</small>
+                    </button>
+                    <button
+                        type="button"
+                        className="side-settings-button"
+                        aria-haspopup="dialog"
+                        onClick={() => {
+                            setAboutOpen(true);
+                            setMobileMenuOpen(false);
+                        }}>
+                        <span><InformationRegular size={16} />关于</span>
+                        <small>v{__APP_VERSION__}</small>
+                    </button>
+                </div>
             </section>
         </>
     );
@@ -262,28 +276,24 @@ export function AppView({ controller }: { controller: AppController }) {
                 <nav aria-label="主导航">
                     <button
                         type="button"
-                        className={!docsOpen && mode === 'latest' ? 'active' : ''}
+                        className={mode === 'latest' ? 'active' : ''}
                         onClick={() => switchMode('latest')}>
                         <Home4Regular size={19} />
                         <span>最新</span>
                     </button>
                     <button
                         type="button"
-                        className={!docsOpen && mode === 'bookmarks' ? 'active' : ''}
+                        className={mode === 'bookmarks' ? 'active' : ''}
                         onClick={() => switchMode('bookmarks')}>
                         <BookmarkRegular size={19} />
                         <span>关注</span>
                     </button>
                     <button
                         type="button"
-                        className={!docsOpen && mode === 'bounty' ? 'active' : ''}
+                        className={mode === 'bounty' ? 'active' : ''}
                         onClick={() => switchMode('bounty')}>
                         <CoinRegular size={19} />
                         <span>悬赏</span>
-                    </button>
-                    <button type="button" className={docsOpen ? 'active' : ''} onClick={openDocumentation}>
-                        <InformationRegular size={19} />
-                        <span>关于</span>
                     </button>
                 </nav>
                 <div className="rail-context-tools" aria-label="内容管理">
@@ -394,11 +404,7 @@ export function AppView({ controller }: { controller: AppController }) {
                     </div>
                 </header>
 
-                {docsOpen ? (
-                    <DocumentationPage />
-                ) : (
-                    <>
-                        <Composer
+                <Composer
                             tags={tags}
                             identities={postingIdentities}
                             onPublished={handlePublished}
@@ -558,9 +564,7 @@ export function AppView({ controller }: { controller: AppController }) {
                             )}
                         </>
                     )}
-                        </section>
-                    </>
-                )}
+                </section>
             </main>
 
             <aside className="right-rail">{renderSideTools('left')}</aside>
@@ -568,28 +572,24 @@ export function AppView({ controller }: { controller: AppController }) {
             <nav className="mobile-nav" aria-label="移动端导航">
                 <button
                     type="button"
-                    className={!docsOpen && mode === 'latest' ? 'active' : ''}
+                    className={mode === 'latest' ? 'active' : ''}
                     onClick={() => switchMode('latest')}>
                     <Home4Regular size={20} />
                     <span>最新</span>
                 </button>
                 <button
                     type="button"
-                    className={!docsOpen && mode === 'bookmarks' ? 'active' : ''}
+                    className={mode === 'bookmarks' ? 'active' : ''}
                     onClick={() => switchMode('bookmarks')}>
                     <BookmarkRegular size={20} />
                     <span>关注</span>
                 </button>
                 <button
                     type="button"
-                    className={!docsOpen && mode === 'bounty' ? 'active' : ''}
+                    className={mode === 'bounty' ? 'active' : ''}
                     onClick={() => switchMode('bounty')}>
                     <CoinRegular size={20} />
                     <span>悬赏</span>
-                </button>
-                <button type="button" className={docsOpen ? 'active' : ''} onClick={openDocumentation}>
-                    <InformationRegular size={20} />
-                    <span>关于</span>
                 </button>
             </nav>
 
@@ -787,6 +787,7 @@ export function AppView({ controller }: { controller: AppController }) {
                     onClose={() => setBackgroundOpen(false)}
                 />
             )}
+            {aboutOpen && <AboutDialog onClose={() => setAboutOpen(false)} />}
             <BookmarkDeleteDialog
                 target={bookmarkDeleteTarget}
                 busy={bookmarkBusy}

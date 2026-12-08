@@ -71,7 +71,6 @@ export function useAppController() {
         readPreference('comment-view') === 'inline' ? 'inline' : 'modal',
     );
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-    const [docsOpen, setDocsOpen] = useState(false);
     const [activeQuery, setActiveQuery] = useState<ParsedQuery>(() => parseQuery(''));
     const [recentSearches, setRecentSearches] = useState<string[]>(loadSearchHistory);
     const [selectedLabel, setSelectedLabel] = useState<number | undefined>();
@@ -300,7 +299,6 @@ export function useAppController() {
     }, [activeQuery]);
 
     const switchMode = (nextMode: FeedMode, bookmarkId?: number) => {
-        setDocsOpen(false);
         setMode(nextMode);
         setSelectedBookmark(bookmarkId);
         setSelectedLabel(undefined);
@@ -319,20 +317,8 @@ export function useAppController() {
         setRefreshKey((key) => key + 1);
     };
 
-    const openDocumentation = () => {
-        setDocsOpen(true);
-        setSelectedHole(null);
-        setDetailStack([]);
-        setExpandedCommentPids(new Set());
-        setBookmarkMenuPid(null);
-        setCopyMenuPid(null);
-        setMobileMenuOpen(false);
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-    };
-
     const activateSearch = (source: string) => {
         const normalizedSource = source.trim();
-        setDocsOpen(false);
         setActiveQuery(parseQuery(normalizedSource));
         setSelectedHole(null);
         setDetailStack([]);
@@ -756,8 +742,6 @@ export function useAppController() {
 
     return {
         mode,
-        docsOpen,
-        setDocsOpen,
         themeMode,
         commentViewMode,
         mobileMenuOpen,
@@ -807,7 +791,6 @@ export function useAppController() {
         highlightTerms,
         switchMode,
         goHome,
-        openDocumentation,
         submitSearch,
         selectRecentSearch,
         clearRecentSearches,
