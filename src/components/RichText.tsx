@@ -3,7 +3,9 @@ import { Fragment, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { displayText } from '../normalize';
 
 const NO_HIGHLIGHTS: readonly string[] = [];
-const highlighters = new WeakMap<readonly string[], ReturnType<typeof createHighlighter>>();
+const MAX_HIGHLIGHTERS = 32;
+const highlighters = new Map<string, ReturnType<typeof createHighlighter>>();
+const identityHighlighter = (text: string) => text;
 const heightListeners = new WeakMap<Element, (height: number) => void>();
 let textObserver: ResizeObserver | undefined;
 
@@ -43,10 +45,23 @@ function createHighlighter(terms: readonly string[]) {
 }
 
 function highlighterFor(terms: readonly string[]) {
-    let highlight = highlighters.get(terms);
-    if (!highlight) {
-        highlight = createHighlighter(terms);
-        highlighters.set(terms, highlight);
+    if (!terms.length) return identityHighlighter;
+    const normalized = [...new Set(terms.map((term) => term.trim()).filter(Boolean))].sort(
+        (left, right) => right.length - left.length || left.localeCompare(right),
+    );
+    if (!normalized.length) return identityHighlighter;
+    const cacheKey = normalized.join('\0');
+    let highlight = highlighters.get(cacheKey);
+    if (highlight) {
+        highlighters.delete(cacheKey);
+        highlighters.set(cacheKey, highlight);
+        return highlight;
+    }
+    highlight = createHighlighter(normalized);
+    highlighters.set(cacheKey, highlight);
+    if (highlighters.size > MAX_HIGHLIGHTERS) {
+        const oldest = highlighters.keys().next();
+        if (!oldest.done) highlighters.delete(oldest.value);
     }
     return highlight;
 }

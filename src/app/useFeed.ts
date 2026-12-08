@@ -118,7 +118,7 @@ export function useFeed({ mode, selectedBookmark, selectedLabel, feedIdentityId,
 
     const highlightTerms = useMemo(() => {
         const baseTerms = activeQuery.orQueries.flatMap((query) => query.replace(/^#(?=\d+$)/, '').split(/\s+/));
-        return [...new Set([...baseTerms, ...activeQuery.includes].filter(Boolean))];
+        return [...new Set(baseTerms.filter(Boolean))];
     }, [activeQuery]);
 
     const loadMore = async () => {

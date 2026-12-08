@@ -1,36 +1,27 @@
 import type { FormEvent } from 'react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
-    createBookmark,
-    deleteBookmark,
     fetchBlockingWords,
     fetchBookmarks,
     fetchComments,
     fetchPostingIdentities,
     fetchTags,
     fetchUnreadNotificationCount,
-    setBookmark,
+    holeCache,
     toggleHolePraise,
-    updateBlockingWords,
 } from '../api';
-import { withBookmarkState, withoutBookmarkGroup } from '../lib/bookmarks';
 import { writeClipboard } from '../lib/clipboard';
 import { readPreference, writePreference } from '../lib/preferences';
 import { commentSender, copyTime } from '../lib/presentation';
 import { displayText } from '../normalize';
 import { parseQuery, type ParsedQuery } from '../search';
-import { useFeed } from './useFeed';
+import type { FeedMode, Hole, PostingIdentity, TagNode, TreeholeComment } from '../types';
+import { useBlockingWords } from './useBlockingWords';
+import { useBookmarks } from './useBookmarks';
 import { useDiscussionNavigation } from './useDiscussionNavigation';
-import type {
-    BookmarkGroup,
-    BlockingWordMode,
-    FeedMode,
-    Hole,
-    PostingIdentity,
-    TagNode,
-    ThemeMode,
-    TreeholeComment,
-} from '../types';
+import { useFeed } from './useFeed';
+import { useTheme } from './useTheme';
+import { useToast } from './useToast';
 
 const SEARCH_HISTORY_LIMIT = 8;
 
@@ -49,21 +40,12 @@ function loadSearchHistory() {
 
 export function useAppController() {
     const [mode, setMode] = useState<FeedMode>('latest');
-    const [themeMode, setThemeMode] = useState<ThemeMode>(() => {
-        const stored = readPreference('theme');
-        return stored === 'light' || stored === 'dark' || stored === 'system' ? stored : 'system';
-    });
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
     const [activeQuery, setActiveQuery] = useState<ParsedQuery>(() => parseQuery(''));
     const [recentSearches, setRecentSearches] = useState<string[]>(loadSearchHistory);
     const [selectedLabel, setSelectedLabel] = useState<number | undefined>();
     const [selectedBookmark, setSelectedBookmark] = useState<number | undefined>();
     const [tags, setTags] = useState<TagNode[]>([]);
-    const [bookmarkGroups, setBookmarkGroups] = useState<BookmarkGroup[]>([]);
-    const [blockingWords, setBlockingWords] = useState<string[]>([]);
-    const [blockingWordMode, setBlockingWordMode] = useState<BlockingWordMode>(() =>
-        readPreference('blocking-word-mode') === 'hide' ? 'hide' : 'collapse',
-    );
     const [postingIdentities, setPostingIdentities] = useState<PostingIdentity[]>([]);
     const [identitiesLoading, setIdentitiesLoading] = useState(true);
     const [identitiesError, setIdentitiesError] = useState('');
@@ -72,25 +54,52 @@ export function useAppController() {
     const feedIdentityId = mode === 'mine' ? mineIdentity?.id : undefined;
     const [bookmarkMenuPid, setBookmarkMenuPid] = useState<number | null>(null);
     const [copyMenuPid, setCopyMenuPid] = useState<number | null>(null);
-    const [bookmarkBusy, setBookmarkBusy] = useState(false);
-    const [bookmarkDeleteTarget, setBookmarkDeleteTarget] = useState<BookmarkGroup | null>(null);
-    const [blockingWordsOpen, setBlockingWordsOpen] = useState(false);
-    const [blockingWordsBusy, setBlockingWordsBusy] = useState(false);
     const [notificationsOpen, setNotificationsOpen] = useState(false);
     const [unreadNotifications, setUnreadNotifications] = useState(0);
     const [likingPids, setLikingPids] = useState<Set<number>>(() => new Set());
-    const [toast, setToast] = useState('');
     const searchRef = useRef<HTMLInputElement>(null);
+
+    const { themeMode, cycleTheme } = useTheme();
+    const { toast, setToast } = useToast();
+    const {
+        blockingWords, setBlockingWords, blockingWordMode, blockingWordsOpen,
+        setBlockingWordsOpen, blockingWordsBusy, saveBlockingWords,
+    } = useBlockingWords(setToast);
+
     const {
         holes, setHoles, page, hasMore, loading, setLoading, feedError, setRefreshKey,
         feedSentinelRef, visibleHoles, highlightTerms, loadFirstPage,
     } = useFeed({ mode, selectedBookmark, selectedLabel, feedIdentityId, activeQuery,
         blockingWords, blockingWordMode, setBookmarkMenuPid });
+
     const {
         commentViewMode, selectedHole, setSelectedHole, detailStack, discussionCache, detailLoadingPid,
         expandedCommentPids, toggleCommentView, openComments, closeInlineComments, closeHoleDetails,
         goBackInHoleDetails, openHoleDetails, openReferencedPid, resetDiscussions, mapOpenHoles, currentDetailHole,
     } = useDiscussionNavigation({ holes, blockingWords, blockingWordMode, setToast });
+
+    const updateHole = useCallback((pid: number, updater: (hole: Hole) => Hole) => {
+        setHoles((current) => current.map((hole) => {
+            if (hole.pid !== pid) return hole;
+            const next = updater(hole);
+            holeCache.write(next);
+            return next;
+        }));
+        mapOpenHoles((hole) => {
+            if (hole.pid !== pid) return hole;
+            const next = updater(hole);
+            holeCache.write(next);
+            return next;
+        });
+    }, [mapOpenHoles, setHoles]);
+
+    const {
+        bookmarkGroups, setBookmarkGroups, bookmarkBusy, bookmarkDeleteTarget, setBookmarkDeleteTarget,
+        toggleBookmarkFor, toggleBookmarkDirect, createBookmarkFor, createEmptyBookmark, deleteBookmarkGroup,
+    } = useBookmarks({
+        mode, selectedBookmark, setSelectedBookmark, setBookmarkMenuPid,
+        setHoles, updateHole, mapOpenHoles, setRefreshKey, setToast,
+    });
 
     const setQueryInput = (value: string) => {
         if (searchRef.current) searchRef.current.value = value;
@@ -106,28 +115,9 @@ export function useAppController() {
         );
     }, []);
 
-    const updateTheme = useCallback((preference: ThemeMode) => {
-        const dark =
-            preference === 'dark' || (preference === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
-        document.documentElement.dataset.treeholeTheme = dark ? 'dark' : 'light';
-    }, []);
-
-    useEffect(() => {
-        updateTheme(themeMode);
-        writePreference('theme', themeMode);
-        const media = matchMedia('(prefers-color-scheme: dark)');
-        const listener = () => themeMode === 'system' && updateTheme(themeMode);
-        media.addEventListener('change', listener);
-        return () => media.removeEventListener('change', listener);
-    }, [themeMode, updateTheme]);
-
     useEffect(() => {
         writePreference('search-history', JSON.stringify(recentSearches));
     }, [recentSearches]);
-
-    useEffect(() => {
-        writePreference('blocking-word-mode', blockingWordMode);
-    }, [blockingWordMode]);
 
     const refreshPostingIdentities = useCallback(async () => {
         setIdentitiesLoading(true);
@@ -151,7 +141,7 @@ export function useAppController() {
         );
         void refreshPostingIdentities();
         void refreshUnreadCount();
-    }, [refreshPostingIdentities, refreshUnreadCount]);
+    }, [refreshPostingIdentities, refreshUnreadCount, setBlockingWords, setBookmarkGroups]);
 
     useEffect(() => {
         const onKeyDown = (event: KeyboardEvent) => {
@@ -167,12 +157,6 @@ export function useAppController() {
         document.addEventListener('keydown', onKeyDown);
         return () => document.removeEventListener('keydown', onKeyDown);
     }, []);
-
-    useEffect(() => {
-        if (!toast) return;
-        const timer = window.setTimeout(() => setToast(''), 2200);
-        return () => window.clearTimeout(timer);
-    }, [toast]);
 
     const switchMode = (nextMode: FeedMode, bookmarkId?: number) => {
         if (nextMode !== mode) setLoading(true);
@@ -232,153 +216,6 @@ export function useAppController() {
         setQueryInput('');
         setActiveQuery(parseQuery(''));
         searchRef.current?.focus();
-    };
-
-    const cycleTheme = () => {
-        const systemIsDark = matchMedia('(prefers-color-scheme: dark)').matches;
-        setThemeMode((current) => {
-            if (current === 'system') return systemIsDark ? 'light' : 'dark';
-            if (current === 'light') return systemIsDark ? 'dark' : 'system';
-            return systemIsDark ? 'system' : 'light';
-        });
-    };
-
-    const updateHole = (pid: number, updater: (hole: Hole) => Hole) => {
-        setHoles((current) => current.map((hole) => (hole.pid === pid ? updater(hole) : hole)));
-        mapOpenHoles((hole) => (hole.pid === pid ? updater(hole) : hole));
-    };
-
-    const toggleBookmarkFor = async (hole: Hole, group: BookmarkGroup) => {
-        const previousGroupId = hole.bookmark?.bookmark?.id ?? hole.attention_info?.bookmark_id;
-        const remove = hole.is_follow === 1 && previousGroupId === group.id;
-        setBookmarkBusy(true);
-        try {
-            await setBookmark(hole.pid, group.id, remove, hole.is_follow === 1, () => {
-                updateHole(hole.pid, (current) => withBookmarkState(current, true));
-            });
-            updateHole(hole.pid, (current) => withBookmarkState(current, !remove, group));
-            setBookmarkGroups((current) =>
-                current.map((item) => {
-                    if (typeof item.hole_count !== 'number') return item;
-                    if (item.id === previousGroupId && (remove || previousGroupId !== group.id)) {
-                        return { ...item, hole_count: Math.max(0, item.hole_count - 1) };
-                    }
-                    if (!remove && item.id === group.id && previousGroupId !== group.id) {
-                        return { ...item, hole_count: item.hole_count + 1 };
-                    }
-                    return item;
-                }),
-            );
-            if (mode === 'bookmarks' && (remove || (selectedBookmark && selectedBookmark !== group.id))) {
-                setHoles((current) => current.filter((item) => item.pid !== hole.pid));
-            }
-            setToast(remove ? '已移出收藏夹' : `已保存到「${group.bookmark_name}」`);
-            setBookmarkMenuPid(null);
-        } catch (nextError) {
-            setToast(nextError instanceof Error ? nextError.message : '收藏操作失败');
-        } finally {
-            setBookmarkBusy(false);
-        }
-    };
-
-    const toggleBookmarkDirect = async (hole: Hole) => {
-        const remove = hole.is_follow === 1;
-        const previousGroupId = hole.bookmark?.bookmark?.id ?? hole.attention_info?.bookmark_id;
-        setBookmarkBusy(true);
-        try {
-            await setBookmark(hole.pid, undefined, remove, hole.is_follow === 1);
-            updateHole(hole.pid, (current) => withBookmarkState(current, !remove));
-            if (remove && previousGroupId !== undefined) {
-                setBookmarkGroups((current) =>
-                    current.map((item) =>
-                        item.id === previousGroupId && typeof item.hole_count === 'number'
-                            ? { ...item, hole_count: Math.max(0, item.hole_count - 1) }
-                            : item,
-                    ),
-                );
-            }
-            if (mode === 'bookmarks' && remove) {
-                setHoles((current) => current.filter((item) => item.pid !== hole.pid));
-            }
-            setToast(remove ? '已取消收藏' : '已收藏');
-            setBookmarkMenuPid(null);
-        } catch (nextError) {
-            setToast(nextError instanceof Error ? nextError.message : '收藏操作失败');
-        } finally {
-            setBookmarkBusy(false);
-        }
-    };
-
-    const createBookmarkFor = async (hole: Hole, name: string) => {
-        setBookmarkBusy(true);
-        try {
-            const previousGroupId = hole.bookmark?.bookmark?.id ?? hole.attention_info?.bookmark_id;
-            const group = await createBookmark(name);
-            setBookmarkGroups((current) => [...current, { ...group, hole_count: 0 }]);
-            await setBookmark(hole.pid, group.id, false, hole.is_follow === 1, () => {
-                updateHole(hole.pid, (current) => withBookmarkState(current, true));
-            });
-            updateHole(hole.pid, (current) => withBookmarkState(current, true, group));
-            setBookmarkGroups((current) =>
-                current.map((item) => {
-                    if (item.id === group.id) return { ...item, hole_count: 1 };
-                    if (item.id === previousGroupId && typeof item.hole_count === 'number') {
-                        return { ...item, hole_count: Math.max(0, item.hole_count - 1) };
-                    }
-                    return item;
-                }),
-            );
-            if (mode === 'bookmarks' && selectedBookmark && selectedBookmark !== group.id) {
-                setHoles((current) => current.filter((item) => item.pid !== hole.pid));
-            }
-            setToast(`已创建并保存到「${name}」`);
-            setBookmarkMenuPid(null);
-        } catch (nextError) {
-            setToast(nextError instanceof Error ? nextError.message : '创建收藏夹失败');
-        } finally {
-            setBookmarkBusy(false);
-        }
-    };
-
-    const createEmptyBookmark = async (name: string) => {
-        setBookmarkBusy(true);
-        try {
-            const group = await createBookmark(name);
-            setBookmarkGroups((current) =>
-                current.some((item) => item.id === group.id)
-                    ? current
-                    : [...current, { ...group, hole_count: group.hole_count ?? 0 }],
-            );
-            setToast(`已创建收藏夹「${name}」`);
-            return true;
-        } catch (nextError) {
-            setToast(nextError instanceof Error ? nextError.message : '创建收藏夹失败');
-            return false;
-        } finally {
-            setBookmarkBusy(false);
-        }
-    };
-
-    const deleteBookmarkGroup = async () => {
-        const group = bookmarkDeleteTarget;
-        if (!group || bookmarkBusy) return;
-        setBookmarkBusy(true);
-        try {
-            await deleteBookmark(group.id);
-            setBookmarkGroups((current) => current.filter((item) => item.id !== group.id));
-            setHoles((current) => current.map((hole) => withoutBookmarkGroup(hole, group.id)));
-            mapOpenHoles((hole) => withoutBookmarkGroup(hole, group.id));
-            setBookmarkDeleteTarget(null);
-            if (selectedBookmark === group.id) {
-                setSelectedBookmark(undefined);
-                setRefreshKey((key) => key + 1);
-            }
-            setToast(`已删除收藏夹「${group.bookmark_name}」`);
-        } catch (nextError) {
-            setToast(nextError instanceof Error ? nextError.message : '删除收藏夹失败');
-        } finally {
-            setBookmarkBusy(false);
-        }
     };
 
     const togglePraiseFor = async (hole: Hole) => {
@@ -446,22 +283,6 @@ export function useAppController() {
             setToast(`${pid} 洞号已复制`);
         } catch {
             setToast('复制洞号失败');
-        }
-    };
-
-    const saveBlockingWords = async (words: string[], nextMode: BlockingWordMode) => {
-        setBlockingWordsBusy(true);
-        try {
-            const normalizedWords = [...new Set(words.map((word) => word.trim()).filter(Boolean))];
-            await updateBlockingWords(normalizedWords);
-            setBlockingWords(normalizedWords);
-            setBlockingWordMode(nextMode);
-            setBlockingWordsOpen(false);
-            setToast(nextMode === 'hide' ? '屏蔽词已更新，将彻底隐藏匹配内容' : '屏蔽词已更新，将折叠匹配内容');
-        } catch (nextError) {
-            setToast(nextError instanceof Error ? nextError.message : '屏蔽词更新失败');
-        } finally {
-            setBlockingWordsBusy(false);
         }
     };
 

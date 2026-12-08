@@ -1,12 +1,12 @@
 import { CloseRegular, Delete2Regular, Loading3Regular, PicRegular, SendRegular } from '@mingcute/react/core-regular';
-import { type FormEvent, useRef, useState } from 'react';
-import { prepareUploadImage, publishComment } from '../../api';
+import { type FormEvent } from 'react';
+import { publishComment } from '../../api';
 import { IconButton } from '../../components/IconButton';
-import { usePreviewUrl } from '../../lib/mediaResource';
 import { commentSender } from '../../lib/presentation';
 import type { PostingIdentity, TreeholeComment } from '../../types';
 import { ComposerInput } from '../composer/ComposerInput';
 import { PostingIdentityControls } from '../composer/PostingIdentityControls';
+import { useComposerDraft } from '../composer/useComposerDraft';
 
 export function CommentComposer({
     id,
@@ -25,13 +25,11 @@ export function CommentComposer({
     onClearReply: () => void;
     onNotice: (message: string) => void;
 }) {
-    const [text, setText] = useState('');
-    const [image, setImage] = useState<File>();
-    const [exclusiveId, setExclusiveId] = useState<number>();
-    const [identityTypes, setIdentityTypes] = useState<number[]>([]);
-    const [publishing, setPublishing] = useState(false);
-    const imageInputRef = useRef<HTMLInputElement>(null);
-    const previewUrl = usePreviewUrl(image);
+    const {
+        text, setText, image, setImage, previewUrl, exclusiveId, setExclusiveId,
+        identityTypes, setIdentityTypes, busy: publishing, setBusy: setPublishing,
+        imageInputRef, buildIdentity, prepareImage, resetDraft,
+    } = useComposerDraft(identities);
     const replyLabel = replyTo ? `回复 ${commentSender(replyTo)}` : undefined;
 
     const submit = async (event: FormEvent) => {
@@ -40,16 +38,9 @@ export function CommentComposer({
         if ((!trimmed && !image) || publishing) return;
         setPublishing(true);
         try {
-            const upload = image ? await prepareUploadImage(image, 1024 * 1024) : undefined;
-            const comment = await publishComment(pid, trimmed, replyTo, upload, {
-                exclusiveId,
-                exclusiveName: identities.find((item) => item.id === exclusiveId)?.exclusive_id,
-                identityTypes,
-            });
-            setText('');
-            setImage(undefined);
-            setExclusiveId(undefined);
-            setIdentityTypes([]);
+            const upload = await prepareImage();
+            const comment = await publishComment(pid, trimmed, replyTo, upload, buildIdentity());
+            resetDraft();
             onPublished(comment, replyTo?.cid);
             onNotice('评论已发布');
         } catch (nextError) {

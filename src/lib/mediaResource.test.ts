@@ -39,3 +39,30 @@ test('aborts an abandoned request and releases its late URL without affecting a 
     retry.release();
     expect(revoke.mock.calls).toEqual([['blob:late'], ['blob:retry']]);
 });
+
+test('retains recently released object URLs up to maxCached and evicts oldest', async () => {
+    const revoke = vi.fn();
+    let count = 0;
+    const load = vi.fn(async () => `blob:item-${++count}`);
+    const acquire = createMediaPool(revoke, 2);
+
+    const a = acquire('a', load);
+    expect(await a.url).toBe('blob:item-1');
+    a.release();
+    expect(revoke).not.toHaveBeenCalled();
+
+    const aAgain = acquire('a', load);
+    expect(await aAgain.url).toBe('blob:item-1');
+    expect(load).toHaveBeenCalledTimes(1);
+    aAgain.release();
+
+    const b = acquire('b', load);
+    expect(await b.url).toBe('blob:item-2');
+    b.release();
+
+    const c = acquire('c', load);
+    expect(await c.url).toBe('blob:item-3');
+    c.release();
+
+    expect(revoke.mock.calls).toEqual([['blob:item-1']]);
+});

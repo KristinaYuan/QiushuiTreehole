@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { fetchHole } from '../api';
+import { holeCache } from '../api';
 import { createDiscussionCache } from '../lib/discussionCache';
 import { readPreference, writePreference } from '../lib/preferences';
 import type { BlockingWordMode, CommentViewMode, Hole } from '../types';
@@ -87,7 +87,7 @@ export function useDiscussionNavigation({ holes, blockingWords, blockingWordMode
         setDetailStack((current) => (current.length ? current : [source]));
         setDetailLoadingPid(pid);
         try {
-            const target = holes.find((hole) => hole.pid === pid) ?? await fetchHole(pid, controller.signal);
+            const target = holes.find((hole) => hole.pid === pid) ?? await holeCache.load(pid, controller.signal);
             if (controller.signal.aborted) return;
             setDetailStack((current) => {
                 const base = current.length ? current : [source];
@@ -114,7 +114,7 @@ export function useDiscussionNavigation({ holes, blockingWords, blockingWordMode
         setDetailStack([]);
         setDetailLoadingPid(pid);
         try {
-            const target = await fetchHole(pid, controller.signal);
+            const target = holes.find((hole) => hole.pid === pid) ?? await holeCache.load(pid, controller.signal);
             if (!controller.signal.aborted) setDetailStack([target]);
         } catch (nextError) {
             if ((nextError as Error).name !== 'AbortError') {

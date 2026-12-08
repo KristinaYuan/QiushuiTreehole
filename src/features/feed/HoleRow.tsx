@@ -10,12 +10,13 @@ import {
 } from '@mingcute/react/core-regular';
 import { BookmarkFilled, HeartFilled, Message3Filled } from '@mingcute/react/core-filled';
 import type { CSSProperties, MouseEvent as ReactMouseEvent } from 'react';
-import { useEffect, useState } from 'react';
+import { memo, useEffect, useState } from 'react';
 import type { ReportTarget } from '../../api';
 import { IdentityBadges, NamedIdentity } from '../../components/IdentityBadges';
 import { commentColorIndex, commentColorToken } from '../../commentColors';
 import { ExpandableRichText } from '../../components/RichText';
 import { MediaImages, PostImage } from '../../components/MediaImages';
+import { findBlockingWord } from '../../lib/blockingWords';
 import { displayText } from '../../normalize';
 import { formatTime, fullTime } from '../../lib/presentation';
 import type { BlockingWordMode, BookmarkGroup, Hole } from '../../types';
@@ -37,7 +38,7 @@ function referencedPidFor(hole: Hole) {
     return Number.isSafeInteger(inferredPid) && inferredPid !== hole.pid ? inferredPid : undefined;
 }
 
-export function HoleRow({
+export const HoleRow = memo(function HoleRow({
     hole,
     bookmarkOpen,
     copyOpen,
@@ -77,13 +78,12 @@ export function HoleRow({
     onReport: (target: ReportTarget) => void;
     onCopyPid: (pid: number) => void;
     onOpenReferencedHole: (pid: number) => void;
-    highlightTerms: string[];
+    highlightTerms?: readonly string[];
     blockingWords: string[];
     blockingWordMode: BlockingWordMode;
     collapsedLines?: number;
 }) {
-    const safeText = displayText(hole.text);
-    const blockedWord = blockingWords.find((word) => safeText.includes(word));
+    const blockedWord = findBlockingWord(hole.text, blockingWords);
     const nickname = displayText(hole.exclusive_id_info?.exclusive_id).trim();
     const anonymous = nickname && (displayText(hole.name_tag || hole.name) || '洞主');
     const [showBlockedContent, setShowBlockedContent] = useState(false);
@@ -288,4 +288,4 @@ export function HoleRow({
             </div>
         </article>
     );
-}
+});

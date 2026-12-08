@@ -7,6 +7,7 @@ export function useSheetHeight(
     ref: RefObject<HTMLElement | null>,
     active: boolean,
     contentRef?: RefObject<HTMLElement | null>,
+    measureKey?: unknown,
 ) {
     const naturalHeight = useRef<number | undefined>(undefined);
     const animation = useRef<Animation | undefined>(undefined);
@@ -45,7 +46,7 @@ export function useSheetHeight(
 
     useLayoutEffect(() => {
         const sheet = ref.current;
-        if (!active || !sheet || contentRef) return;
+        if (!active || !sheet || contentRef || measureKey === undefined) return;
         if (animation.current?.playState === 'running') {
             // Measure the intrinsic height without losing the current point in the transition.
             const current = animation.current;
@@ -58,5 +59,5 @@ export function useSheetHeight(
         } else {
             resize(sheet.offsetHeight);
         }
-    });
+    }, [active, contentRef, measureKey, ref, resize]);
 }

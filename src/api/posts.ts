@@ -1,5 +1,5 @@
 import { mockHoles } from '../mock';
-import { withBookmarkState } from '../lib/bookmarks';
+import { createHoleCache } from '../lib/holeCache';
 import type { FeedMode, Hole, PageResult } from '../types';
 import { isDemo, waitForDemo } from './demo';
 import { unwrapPage, type ApiPage } from './pagination';
@@ -130,3 +130,5 @@ export async function toggleHolePraise(pid: number) {
         body: JSON.stringify({ pid }),
     });
 }
+
+export const holeCache = createHoleCache(fetchHole);

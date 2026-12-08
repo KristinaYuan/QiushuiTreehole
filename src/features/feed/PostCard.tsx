@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, type ComponentProps, type RefObject } from 'react';
+import { useLayoutEffect, useMemo, useRef, type ComponentProps, type RefObject } from 'react';
 import type { AppController } from '../../app/useAppController';
 import { HoleRow } from './HoleRow';
 
@@ -23,30 +23,29 @@ export function usePostActions<T extends PostActions>(controller: T) {
 
 export function PostCard({ actions, ...row }: PostCardProps) {
     const { hole } = row;
+    const handlers = useMemo(() => ({
+        onOpenCopyMenu: () => {
+            const { setBookmarkMenuPid, setCopyMenuPid } = actions.current;
+            setBookmarkMenuPid(null);
+            setCopyMenuPid((current) => current === hole.pid ? null : hole.pid);
+        },
+        onCopy: (includeComments: boolean) => {
+            actions.current.setCopyMenuPid(null);
+            void actions.current.copyHole(hole, includeComments);
+        },
+        onOpenBookmarkMenu: () => {
+            const { setBookmarkMenuPid, setCopyMenuPid } = actions.current;
+            setCopyMenuPid(null);
+            setBookmarkMenuPid((current) => current === hole.pid ? null : hole.pid);
+        },
+        onToggleBookmarkDirect: () => void actions.current.toggleBookmarkDirect(hole),
+        onToggleBookmark: (group: Parameters<PostActions['toggleBookmarkFor']>[1]) =>
+            void actions.current.toggleBookmarkFor(hole, group),
+        onCreateBookmark: (name: string) => void actions.current.createBookmarkFor(hole, name),
+        onTogglePraise: () => void actions.current.togglePraiseFor(hole),
+        onCopyPid: (pid: number) => void actions.current.copyPid(pid),
+        onOpenReferencedHole: (pid: number) => void actions.current.openReferencedPid(pid, hole),
+    }), [actions, hole]);
 
-    return (
-        <HoleRow
-            {...row}
-            onOpenCopyMenu={() => {
-                const { setBookmarkMenuPid, setCopyMenuPid } = actions.current;
-                setBookmarkMenuPid(null);
-                setCopyMenuPid((current) => current === hole.pid ? null : hole.pid);
-            }}
-            onCopy={(includeComments) => {
-                actions.current.setCopyMenuPid(null);
-                void actions.current.copyHole(hole, includeComments);
-            }}
-            onOpenBookmarkMenu={() => {
-                const { setBookmarkMenuPid, setCopyMenuPid } = actions.current;
-                setCopyMenuPid(null);
-                setBookmarkMenuPid((current) => current === hole.pid ? null : hole.pid);
-            }}
-            onToggleBookmarkDirect={() => void actions.current.toggleBookmarkDirect(hole)}
-            onToggleBookmark={(group) => void actions.current.toggleBookmarkFor(hole, group)}
-            onCreateBookmark={(name) => void actions.current.createBookmarkFor(hole, name)}
-            onTogglePraise={() => void actions.current.togglePraiseFor(hole)}
-            onCopyPid={(pid) => void actions.current.copyPid(pid)}
-            onOpenReferencedHole={(pid) => void actions.current.openReferencedPid(pid, hole)}
-        />
-    );
+    return <HoleRow {...row} {...handlers} />;
 }

@@ -1,8 +1,8 @@
 import { Search2Regular } from '@mingcute/react/core-regular';
 import { type CSSProperties, useRef, useState } from 'react';
+import { saveCustomBackgroundBlob } from '../../lib/backgroundStore';
 import { SettingsDialog } from './SettingsDialog';
 
-const backgroundKey = 'qiushui-custom-background';
 const backgroundEffectsKey = 'qiushui-background-effects';
 const supportedImages = ['image/jpeg', 'image/png', 'image/webp', 'image/avif'];
 const maxFileSize = 24 * 1024 * 1024;
@@ -31,16 +31,13 @@ export function readBackgroundEffects(): BackgroundEffects {
     }
 }
 
-export function readBackground() {
-    try {
-        const stored = localStorage.getItem(backgroundKey);
-        return stored && /^data:image\/(webp|jpeg);base64,/.test(stored) ? stored : null;
-    } catch {
-        return null;
-    }
+function canvasToBlob(canvas: HTMLCanvasElement, type: string, quality: number) {
+    return new Promise<Blob | null>((resolve) => {
+        canvas.toBlob((blob) => resolve(blob), type, quality);
+    });
 }
 
-async function resizeBackground(file: File) {
+async function resizeBackground(file: File): Promise<Blob> {
     const image = await createImageBitmap(file);
     try {
         const scale = Math.min(1, 1600 / Math.max(image.width, image.height));
@@ -52,8 +49,11 @@ async function resizeBackground(file: File) {
         context.fillStyle = '#f7f3ee';
         context.fillRect(0, 0, canvas.width, canvas.height);
         context.drawImage(image, 0, 0, canvas.width, canvas.height);
-        const webp = canvas.toDataURL('image/webp', 0.78);
-        return webp.startsWith('data:image/webp;') ? webp : canvas.toDataURL('image/jpeg', 0.76);
+        const webp = await canvasToBlob(canvas, 'image/webp', 0.78);
+        if (webp && webp.type === 'image/webp') return webp;
+        const jpeg = await canvasToBlob(canvas, 'image/jpeg', 0.76);
+        if (jpeg) return jpeg;
+        throw new Error('Failed to encode background');
     } finally {
         image.close();
     }
@@ -70,12 +70,11 @@ export function BackgroundDialog({ background, effects, onChange, onEffectsChang
     const [busy, setBusy] = useState(false);
     const [error, setError] = useState('');
 
-    const saveBackground = (value: string | null) => {
+    const saveBackground = async (blob: Blob | null) => {
         try {
-            if (value === null) localStorage.removeItem(backgroundKey);
-            else localStorage.setItem(backgroundKey, value);
+            const nextUrl = await saveCustomBackgroundBlob(blob);
             setError('');
-            onChange(value);
+            onChange(nextUrl);
         } catch {
             setError('保存失败，请检查浏览器存储空间或选择较小的图片。');
         }
@@ -101,7 +100,7 @@ export function BackgroundDialog({ background, effects, onChange, onEffectsChang
         setBusy(true);
         try {
             const resized = await resizeBackground(file);
-            if (dialog.current?.open) saveBackground(resized);
+            if (dialog.current?.open) await saveBackground(resized);
         } catch {
             setError('无法读取这张图片，请尝试其他文件。');
         } finally {
@@ -118,7 +117,7 @@ export function BackgroundDialog({ background, effects, onChange, onEffectsChang
             onClose={onClose}
             footer={<>
                 {background && <button className="secondary-button" type="button" disabled={busy}
-                    onClick={() => saveBackground(null)}>移除背景</button>}
+                    onClick={() => void saveBackground(null)}>移除背景</button>}
                 <label className="background-file secondary-button">
                     <span>{background ? '更换图片' : '选择图片'}</span>
                     <input

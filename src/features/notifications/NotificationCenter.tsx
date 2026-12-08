@@ -32,7 +32,8 @@ export function NotificationCenter({
     const closeRef = useRef<HTMLButtonElement>(null);
     const layerRef = useRef<HTMLDivElement>(null);
     const dialogRef = useRef<HTMLElement>(null);
-    useSheetHeight(dialogRef, open);
+    const measureKey = `${tab}:${loading ? 1 : 0}:${error}:${messages.length}`;
+    useSheetHeight(dialogRef, open, undefined, measureKey);
     const tabRefs = useRef<Record<NotificationType, HTMLButtonElement | null>>({ int_msg: null, sys_msg: null });
 
     const loadMessages = useCallback(

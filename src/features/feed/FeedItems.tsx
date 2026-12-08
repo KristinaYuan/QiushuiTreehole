@@ -1,7 +1,7 @@
 import { memo, type RefObject } from 'react';
 import type { AppController } from '../../app/useAppController';
 import { CommentsPanel } from '../comments/CommentsPanel';
-import { PostCard, usePostActions, type PostCardProps } from './PostCard';
+import { PostCard, type PostCardProps } from './PostCard';
 
 type FeedRowProps = Omit<PostCardProps, 'actions' | 'onOpenComments' | 'collapsedLines'> & {
     actions: RefObject<AppController>;
@@ -43,29 +43,58 @@ const FeedRow = memo(function FeedRow({ actions, inlineOpen, identities, cache, 
     );
 });
 
-export const FeedItems = memo(function FeedItems({ controller, onReport }: {
-    controller: AppController;
+export interface FeedItemsProps {
+    actions: RefObject<AppController>;
+    visibleHoles: AppController['visibleHoles'];
+    bookmarkMenuPid: AppController['bookmarkMenuPid'];
+    copyMenuPid: AppController['copyMenuPid'];
+    bookmarkGroups: AppController['bookmarkGroups'];
+    bookmarkBusy: AppController['bookmarkBusy'];
+    likingPids: AppController['likingPids'];
+    commentViewMode: AppController['commentViewMode'];
+    expandedCommentPids: AppController['expandedCommentPids'];
+    postingIdentities: AppController['postingIdentities'];
+    discussionCache: AppController['discussionCache'];
+    highlightTerms: AppController['highlightTerms'];
+    blockingWords: AppController['blockingWords'];
+    blockingWordMode: AppController['blockingWordMode'];
     onReport: FeedRowProps['onReport'];
-}) {
-    const actions = usePostActions(controller);
+}
 
-    return controller.visibleHoles.map((hole) => (
+export const FeedItems = memo(function FeedItems({
+    actions,
+    visibleHoles,
+    bookmarkMenuPid,
+    copyMenuPid,
+    bookmarkGroups,
+    bookmarkBusy,
+    likingPids,
+    commentViewMode,
+    expandedCommentPids,
+    postingIdentities,
+    discussionCache,
+    highlightTerms,
+    blockingWords,
+    blockingWordMode,
+    onReport,
+}: FeedItemsProps) {
+    return visibleHoles.map((hole) => (
         <FeedRow
             key={hole.pid}
             actions={actions}
             hole={hole}
             onReport={onReport}
-            bookmarkOpen={controller.bookmarkMenuPid === hole.pid}
-            copyOpen={controller.copyMenuPid === hole.pid}
-            bookmarkGroups={controller.bookmarkGroups}
-            bookmarkBusy={controller.bookmarkBusy}
-            praiseBusy={controller.likingPids.has(hole.pid)}
-            inlineOpen={controller.commentViewMode === 'inline' && controller.expandedCommentPids.has(hole.pid)}
-            identities={controller.postingIdentities}
-            cache={controller.discussionCache}
-            highlightTerms={controller.highlightTerms}
-            blockingWords={controller.blockingWords}
-            blockingWordMode={controller.blockingWordMode}
+            bookmarkOpen={bookmarkMenuPid === hole.pid}
+            copyOpen={copyMenuPid === hole.pid}
+            bookmarkGroups={bookmarkGroups}
+            bookmarkBusy={bookmarkBusy}
+            praiseBusy={likingPids.has(hole.pid)}
+            inlineOpen={commentViewMode === 'inline' && expandedCommentPids.has(hole.pid)}
+            identities={postingIdentities}
+            cache={discussionCache}
+            highlightTerms={highlightTerms}
+            blockingWords={blockingWords}
+            blockingWordMode={blockingWordMode}
         />
     ));
 });

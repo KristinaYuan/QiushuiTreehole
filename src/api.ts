@@ -2,7 +2,7 @@ export { isDemo } from './api/demo';
 export { getDeviceUuid } from './api/transport';
 export { authorizeIdentityLabels, fetchPostingIdentities, fetchTreeholeAccount, logoutTreehole } from './api/account';
 export type { TreeholeAccount } from './api/account';
-export { fetchFeed, fetchHole, toggleHolePraise } from './api/posts';
+export { fetchFeed, fetchHole, holeCache, toggleHolePraise } from './api/posts';
 export type { FeedRequest } from './api/posts';
 export { fetchComments, setBestAnswer } from './api/comments';
 export { fetchReportReasons, reportContent } from './api/reporting';

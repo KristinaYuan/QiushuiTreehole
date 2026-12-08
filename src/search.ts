@@ -3,9 +3,7 @@ export interface ParsedQuery {
   hasAdvanced: boolean;
   baseQuery: string;
   orQueries: string[];
-  includes: string[];
   excludes: string[];
-  normalizedIncludes: string[];
   normalizedExcludes: string[];
   backendQuery: string;
   backendQueries: string[];
@@ -72,9 +70,7 @@ export function parseQuery(source: string): ParsedQuery {
     hasAdvanced: foundOperator || orQueries.length > 1,
     baseQuery,
     orQueries,
-    includes: [],
     excludes: excludedTerms,
-    normalizedIncludes: [],
     normalizedExcludes: excludedTerms.map(normalizeSearchText),
     // A typed PID remains a keyword search so the API can return both the
     // original hole and holes that reference it. Exact navigation is handled
@@ -86,10 +82,7 @@ export function parseQuery(source: string): ParsedQuery {
 }
 
 export function matchesAdvancedQuery(text: string, query: ParsedQuery) {
-  if (!query.normalizedIncludes.length && !query.normalizedExcludes.length) return true;
+  if (!query.normalizedExcludes.length) return true;
   const normalized = normalizeSearchText(text);
-  return (
-    query.normalizedIncludes.every((term) => normalized.includes(term)) &&
-    !query.normalizedExcludes.some((term) => normalized.includes(term))
-  );
+  return !query.normalizedExcludes.some((term) => normalized.includes(term));
 }

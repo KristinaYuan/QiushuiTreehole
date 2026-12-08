@@ -20,6 +20,28 @@ export function getDeviceUuid() {
     return uuid;
 }
 
+export function buildAuthHeaders(
+    channel: 'api' | 'chapi',
+    initHeaders?: HeadersInit,
+    body?: BodyInit | null,
+) {
+    const headers = new Headers(initHeaders);
+    const token = channel === 'chapi'
+        ? (localStorage.getItem('token') || readCookie('pku_token'))
+        : readCookie('pku_token');
+    if (token) headers.set('Authorization', `Bearer ${token}`);
+    headers.set('Uuid', getDeviceUuid());
+    if (channel === 'chapi') {
+        const xsrfToken = readCookie('XSRF-TOKEN');
+        if (xsrfToken) headers.set('X-XSRF-TOKEN', xsrfToken);
+        headers.set('userAgent', 'pku_web');
+    }
+    if (body && !(body instanceof FormData) && !headers.has('Content-Type')) {
+        headers.set('Content-Type', 'application/json');
+    }
+    return headers;
+}
+
 function handleBusinessRedirect(code?: number) {
     const routes: Record<number, string> = {
         40002: '/verification',
@@ -35,16 +57,10 @@ function handleBusinessRedirect(code?: number) {
     }
 }
 
-export async function request<T>(path: string, init: RequestInit = {}) {
-    const headers = new Headers(init.headers);
-    const token = readCookie('pku_token');
-    if (token) headers.set('Authorization', `Bearer ${token}`);
-    headers.set('Uuid', getDeviceUuid());
-    if (init.body && !(init.body instanceof FormData)) headers.set('Content-Type', 'application/json');
-
-    const response = await fetch(`/api${path}`, {
+async function fetchEnvelope<T>(channel: 'api' | 'chapi', path: string, init: RequestInit = {}) {
+    const response = await fetch(`/${channel}${path}`, {
         ...init,
-        headers,
+        headers: buildAuthHeaders(channel, init.headers, init.body),
         credentials: 'same-origin',
     });
 
@@ -55,38 +71,24 @@ export async function request<T>(path: string, init: RequestInit = {}) {
     }
     if (!response.ok) throw new Error(`请求失败 (${response.status})`);
 
-    const result = (await response.json()) as ApiEnvelope<T>;
-    handleBusinessRedirect(result.code);
-    if (result.success === false) throw new Error(result.message || '请求未成功');
-    return result.data;
-}
-
-export async function chapiRequest<T>(path: string, init: RequestInit = {}) {
-    const headers = new Headers(init.headers);
-    const token = localStorage.getItem('token') || readCookie('pku_token');
-    const xsrfToken = readCookie('XSRF-TOKEN');
-    if (token) headers.set('Authorization', `Bearer ${token}`);
-    if (xsrfToken) headers.set('X-XSRF-TOKEN', xsrfToken);
-    headers.set('Uuid', getDeviceUuid());
-    headers.set('userAgent', 'pku_web');
-    if (init.body && !(init.body instanceof FormData)) headers.set('Content-Type', 'application/json');
-
-    const response = await fetch(`/chapi${path}`, {
-        ...init,
-        headers,
-        credentials: 'same-origin',
-    });
-    if (response.status === 401) {
-        const error = new Error('登录状态已失效');
-        error.name = 'AuthError';
-        throw error;
+    let result: ApiEnvelope<T>;
+    try {
+        result = (await response.json()) as ApiEnvelope<T>;
+    } catch {
+        throw new Error('服务器返回了无效响应');
     }
-    if (!response.ok) throw new Error(`请求失败 (${response.status})`);
 
-    const result = (await response.json()) as ApiEnvelope<T>;
     handleBusinessRedirect(result.code);
-    if (result.success === false || (result.code && result.code !== 20000)) {
+    if (result.success === false || (channel === 'chapi' && result.code && result.code !== 20000)) {
         throw new Error(result.message || '请求未成功');
     }
     return result.data;
+}
+
+export function request<T>(path: string, init: RequestInit = {}) {
+    return fetchEnvelope<T>('api', path, init);
+}
+
+export function chapiRequest<T>(path: string, init: RequestInit = {}) {
+    return fetchEnvelope<T>('chapi', path, init);
 }

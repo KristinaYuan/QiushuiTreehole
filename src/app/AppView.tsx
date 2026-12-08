@@ -1,35 +1,20 @@
 import {
     BookmarkRegular,
     CheckRegular,
-    CloseRegular,
-    ComputerRegular,
     CoinRegular,
-    HashtagRegular,
     Home4Regular,
     InformationRegular,
-    LayoutBottomOpenRegular,
     LeafRegular,
-    PicRegular,
-    PaletteRegular,
     Loading3Regular,
-    MenuRegular,
-    MoonRegular,
-    NotificationRegular,
     Refresh3Regular,
-    Search2Regular,
-    Settings3Regular,
-    ShieldRegular,
-    SunRegular,
     User4Regular,
-    WindowsRegular,
 } from '@mingcute/react/core-regular';
-import { type CSSProperties, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { type CSSProperties, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { getDeviceUuid, isDemo, type ReportTarget } from '../api';
-import { IconButton } from '../components/IconButton';
 import { AccountMenu } from '../features/account/AccountMenu';
 import { useTreeholeAccount } from '../features/account/useTreeholeAccount';
-import { BookmarkDeleteDialog, SideBookmarkMenu } from '../features/bookmarks/BookmarkDialogs';
+import { BookmarkDeleteDialog } from '../features/bookmarks/BookmarkDialogs';
 import { CommentsPanel } from '../features/comments/CommentsPanel';
 import { DiscussionSheet } from '../features/comments/DiscussionSheet';
 import { Composer } from '../features/composer/Composer';
@@ -38,13 +23,17 @@ import { EmptyState, LoadingRows } from '../features/feed/FeedStates';
 import { PostCard, usePostActions } from '../features/feed/PostCard';
 import { NotificationCenter } from '../features/notifications/NotificationCenter';
 import { AboutDialog } from '../features/settings/AboutDialog';
-import { BackgroundDialog, readBackground, readBackgroundEffects } from '../features/settings/BackgroundDialog';
+import { BackgroundDialog, readBackgroundEffects } from '../features/settings/BackgroundDialog';
 import { BlockingWordsDialog } from '../features/settings/BlockingWordsDialog';
 import { ReportDialog } from '../features/settings/ReportDialog';
 import { ThemeColorDialog } from '../features/settings/ThemeColorDialog';
-import { normalizeThemeColor, themeColorPalette, themeColorPresets } from '../lib/themeColor';
-import { readPreference, writePreference } from '../lib/preferences';
-import { SideTagMenu } from '../features/tags/TagMenus';
+import { loadCustomBackgroundUrl } from '../lib/backgroundStore';
+import { writePreference, readPreference } from '../lib/preferences';
+import { normalizeThemeColor, themeColorPalette } from '../lib/themeColor';
+import { useMediaQuery } from '../lib/useMediaQuery';
+import { MobileNav } from './MobileNav';
+import { SideTools } from './SideTools';
+import { TopBar } from './TopBar';
 import type { AppController } from './useAppController';
 
 export function AppView({ controller }: { controller: AppController }) {
@@ -79,6 +68,7 @@ export function AppView({ controller }: { controller: AppController }) {
         detailStack,
         discussionCache,
         detailLoadingPid,
+        expandedCommentPids,
         bookmarkMenuPid,
         setBookmarkMenuPid,
         copyMenuPid,
@@ -108,7 +98,6 @@ export function AppView({ controller }: { controller: AppController }) {
         clearSearch,
         cycleTheme,
         toggleCommentView,
-        openComments,
         closeHoleDetails,
         goBackInHoleDetails,
         openHoleDetails,
@@ -123,12 +112,12 @@ export function AppView({ controller }: { controller: AppController }) {
         currentDetailHole,
     } = controller;
     const postActions = usePostActions(controller);
-    const [searchHistoryOpen, setSearchHistoryOpen] = useState(false);
-    const scrollEdgeRef = useRef<HTMLDivElement>(null);
+    const compactSideTools = useMediaQuery('(max-width: 1060px)');
     const sheetHole = currentDetailHole ?? (commentViewMode === 'modal' ? selectedHole : null);
     const closeDiscussion = currentDetailHole ? closeHoleDetails : () => setSelectedHole(null);
     const [backgroundOpen, setBackgroundOpen] = useState(false);
-    const [background, setBackground] = useState(readBackground);
+    const [background, setBackground] = useState<string | null>(null);
+    const backgroundUrlRef = useRef<string | null>(null);
     const [backgroundEffects, setBackgroundEffects] = useState(readBackgroundEffects);
     const [aboutOpen, setAboutOpen] = useState(false);
     const [themeColorOpen, setThemeColorOpen] = useState(false);
@@ -137,6 +126,32 @@ export function AppView({ controller }: { controller: AppController }) {
     const [accountMenu, setAccountMenu] = useState<'desktop' | 'mobile' | null>(null);
     const accountState = useTreeholeAccount();
     const { refresh: refreshAccount } = accountState;
+
+    const applyBackground = useCallback((nextUrl: string | null) => {
+        const previous = backgroundUrlRef.current;
+        if (previous && previous !== nextUrl && previous.startsWith('blob:')) {
+            URL.revokeObjectURL(previous);
+        }
+        backgroundUrlRef.current = nextUrl;
+        setBackground(nextUrl);
+    }, []);
+
+    useEffect(() => {
+        let active = true;
+        void loadCustomBackgroundUrl().then((url) => {
+            if (!active) {
+                if (url && url.startsWith('blob:')) URL.revokeObjectURL(url);
+                return;
+            }
+            applyBackground(url);
+        });
+        return () => {
+            active = false;
+            const current = backgroundUrlRef.current;
+            if (current && current.startsWith('blob:')) URL.revokeObjectURL(current);
+            backgroundUrlRef.current = null;
+        };
+    }, [applyBackground]);
 
     useEffect(() => {
         if (mode === 'bounty') refreshAccount();
@@ -172,113 +187,41 @@ export function AppView({ controller }: { controller: AppController }) {
         };
     }, [backgroundEffects.controlBlur]);
 
-    useEffect(() => {
-        const edge = scrollEdgeRef.current;
-        if (!edge) return;
-        const updateScrolled = () => edge.toggleAttribute('data-scrolled', window.scrollY > 4);
-        updateScrolled();
-        window.addEventListener('scroll', updateScrolled, { passive: true });
-        return () => window.removeEventListener('scroll', updateScrolled);
-    }, []);
-
-    const themeIcon =
-        themeMode === 'light' ? (
-            <SunRegular size={18} />
-        ) : themeMode === 'dark' ? (
-            <MoonRegular size={18} />
-        ) : (
-            <ComputerRegular size={18} />
-        );
-    const themeLabel = themeMode === 'light' ? '浅色' : themeMode === 'dark' ? '深色' : '跟随系统';
-    const commentViewLabel = commentViewMode === 'modal' ? '悬浮' : '展开';
-
-    const renderSideTools = (tagMenuPlacement: 'left' | 'right') => (
-        <>
-            <section className="side-bookmarks-section">
-                <SideBookmarkMenu
-                    groups={bookmarkGroups}
-                    active={mode === 'bookmarks'}
-                    selectedId={selectedBookmark}
-                    onSelect={(id) => switchMode('bookmarks', id)}
-                    onCreate={createEmptyBookmark}
-                    onRequestDelete={setBookmarkDeleteTarget}
-                    busy={bookmarkBusy}
-                />
-            </section>
-            <section className="side-tags-section">
-                <div className="side-heading">
-                    <span>标签</span>
-                    <HashtagRegular size={17} />
-                </div>
-                <SideTagMenu
-                    tags={tags}
-                    value={selectedLabel}
-                    placement={tagMenuPlacement}
-                    onChange={(value) => {
-                        if (mode === 'mine') switchMode('latest');
-                        setSelectedLabel(value);
-                        setMobileMenuOpen(false);
-                    }}
-                />
-            </section>
-            <section className="side-settings-section">
-                <div className="side-heading">
-                    <span>偏好</span>
-                    <Settings3Regular size={17} />
-                </div>
-                <div className="side-options">
-                    <button
-                        type="button"
-                        className="side-settings-button"
-                        aria-haspopup="dialog"
-                        onClick={() => {
-                            setBlockingWordsOpen(true);
-                            setMobileMenuOpen(false);
-                        }}>
-                        <span>
-                            <ShieldRegular size={16} />
-                            屏蔽词
-                        </span>
-                        <small>{blockingWords.length ? `${blockingWords.length} 个` : '未设置'}</small>
-                    </button>
-                    <button
-                        type="button"
-                        className="side-settings-button"
-                        aria-haspopup="dialog"
-                        onClick={() => {
-                            setBackgroundOpen(true);
-                            setMobileMenuOpen(false);
-                        }}>
-                        <span><PicRegular size={16} />自定义背景</span>
-                        <small>{background ? '已设置' : '默认'}</small>
-                    </button>
-                    <button
-                        type="button"
-                        className="side-settings-button"
-                        aria-haspopup="dialog"
-                        onClick={() => {
-                            setThemeColorOpen(true);
-                            setMobileMenuOpen(false);
-                        }}>
-                        <span><PaletteRegular size={16} />主题色</span>
-                        <small>{themeColorPresets.find((preset) =>
-                            preset.color === (themeColor ?? themeColorPresets[0].color))?.name ?? '自定义'}</small>
-                    </button>
-                    <button
-                        type="button"
-                        className="side-settings-button"
-                        aria-haspopup="dialog"
-                        onClick={() => {
-                            setAboutOpen(true);
-                            setMobileMenuOpen(false);
-                        }}>
-                        <span><InformationRegular size={16} />关于</span>
-                        <small>v{__APP_VERSION__}</small>
-                    </button>
-                </div>
-            </section>
-        </>
-    );
+    const sideToolsProps = {
+        mode,
+        bookmarkGroups,
+        selectedBookmark,
+        bookmarkBusy,
+        tags,
+        selectedLabel,
+        blockingWordsCount: blockingWords.length,
+        hasBackground: Boolean(background),
+        themeColor,
+        onSwitchBookmarks: (id?: number) => switchMode('bookmarks', id),
+        onCreateBookmark: createEmptyBookmark,
+        onRequestDeleteBookmark: setBookmarkDeleteTarget,
+        onSelectTag: (value?: number) => {
+            if (mode === 'mine') switchMode('latest');
+            setSelectedLabel(value);
+            setMobileMenuOpen(false);
+        },
+        onOpenBlockingWords: () => {
+            setBlockingWordsOpen(true);
+            setMobileMenuOpen(false);
+        },
+        onOpenBackground: () => {
+            setBackgroundOpen(true);
+            setMobileMenuOpen(false);
+        },
+        onOpenThemeColor: () => {
+            setThemeColorOpen(true);
+            setMobileMenuOpen(false);
+        },
+        onOpenAbout: () => {
+            setAboutOpen(true);
+            setMobileMenuOpen(false);
+        },
+    };
 
     return (
         <div
@@ -341,9 +284,11 @@ export function AppView({ controller }: { controller: AppController }) {
                         <span>我的</span>
                     </button>
                 </nav>
-                <div className="rail-context-tools" aria-label="内容管理">
-                    {renderSideTools('right')}
-                </div>
+                {compactSideTools && (
+                    <div className="rail-context-tools" aria-label="内容管理">
+                        <SideTools {...sideToolsProps} tagMenuPlacement="right" />
+                    </div>
+                )}
                 <div className="rail-footer">
                     <span className="rail-connection">
                         <span className="status-dot" />
@@ -354,100 +299,32 @@ export function AppView({ controller }: { controller: AppController }) {
             </aside>
 
             <main className="main-column">
-                <header className="topbar">
-                    <div ref={scrollEdgeRef} className="scroll-edge" aria-hidden="true" />
-                    <AccountMenu mobile open={accountMenu === 'mobile'} state={accountState} onNotice={setToast}
-                        identities={postingIdentities} identitiesLoading={identitiesLoading} identitiesError={identitiesError}
-                        onOpenChange={(open) => {
-                            setAccountMenu(open ? 'mobile' : null);
-                            if (open) setMobileMenuOpen(false);
-                        }} />
-                    <IconButton
-                        label={mobileMenuOpen ? '关闭导航' : '打开导航'}
-                        className="mobile-menu-button"
-                        aria-expanded={mobileMenuOpen}
-                        onClick={(event) => {
-                            event.stopPropagation();
-                            setMobileMenuOpen((open) => !open);
-                        }}>
-                        {mobileMenuOpen ? <CloseRegular size={20} /> : <MenuRegular size={20} />}
-                    </IconButton>
-                    <form
-                        className="search-box"
-                        onSubmit={(event) => {
-                            submitSearch(event);
-                            setSearchHistoryOpen(false);
-                        }}
-                        onFocus={() => setSearchHistoryOpen(true)}
-                        onBlur={(event) => {
-                            if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
-                                setSearchHistoryOpen(false);
-                            }
-                        }}>
-                        <Search2Regular size={18} />
-                        <input
-                            ref={searchRef}
-                            onClick={() => setSearchHistoryOpen(true)}
-                            placeholder="搜索内容或 #洞号"
-                            aria-label="搜索树洞"
-                            aria-expanded={searchHistoryOpen && recentSearches.length > 0}
-                            aria-controls="recent-searches"
-                            title="使用 | 或 ｜ 分隔或搜索，使用 -:关键字 排除包含该词的结果"
-                        />
-                        <IconButton label="清空搜索" className="search-clear" onClick={clearSearch}>
-                            <CloseRegular size={15} />
-                        </IconButton>
-                        <button type="submit" className="search-submit">
-                            搜索
-                        </button>
-                        {searchHistoryOpen && recentSearches.length > 0 && (
-                            <div id="recent-searches" className="search-history" aria-label="最近搜索">
-                                <div className="search-history-heading">
-                                    <span>最近搜索</span>
-                                    <button type="button" onClick={clearRecentSearches}>
-                                        清除
-                                    </button>
-                                </div>
-                                <div className="search-history-list">
-                                    {recentSearches.map((query) => (
-                                        <button
-                                            type="button"
-                                            key={query}
-                                            title={query}
-                                            onClick={() => {
-                                                selectRecentSearch(query);
-                                                setSearchHistoryOpen(false);
-                                            }}>
-                                            <Search2Regular size={14} />
-                                            <span>{query}</span>
-                                        </button>
-                                    ))}
-                                </div>
-                            </div>
-                        )}
-                    </form>
-                    <div className="topbar-actions">
-                        <IconButton
-                            label={unreadNotifications ? `${unreadNotifications} 条未读消息` : '消息通知'}
-                            className={`notification-button ${unreadNotifications ? 'has-unread' : ''}`}
-                            onClick={() => setNotificationsOpen(true)}>
-                            <NotificationRegular size={18} />
-                            {unreadNotifications > 0 && (
-                                <span className="notification-badge">{Math.min(unreadNotifications, 99)}</span>
-                            )}
-                        </IconButton>
-                        <IconButton label={`评论展示：${commentViewLabel}，点击切换`} onClick={toggleCommentView}>
-                            {commentViewMode === 'modal' ? (
-                                <WindowsRegular size={18} />
-                            ) : (
-                                <LayoutBottomOpenRegular size={18} />
-                            )}
-                        </IconButton>
-                        <IconButton label={`外观：${themeLabel}，点击切换`} onClick={cycleTheme}>
-                            {themeIcon}
-                        </IconButton>
-                    </div>
-                </header>
+                <TopBar
+                    mobileMenuOpen={mobileMenuOpen}
+                    onToggleMobileMenu={() => setMobileMenuOpen((open) => !open)}
+                    accountMenuOpen={accountMenu === 'mobile'}
+                    onAccountMenuOpenChange={(open) => {
+                        setAccountMenu(open ? 'mobile' : null);
+                        if (open) setMobileMenuOpen(false);
+                    }}
+                    accountState={accountState}
+                    postingIdentities={postingIdentities}
+                    identitiesLoading={identitiesLoading}
+                    identitiesError={identitiesError}
+                    onNotice={setToast}
+                    searchRef={searchRef}
+                    recentSearches={recentSearches}
+                    onSubmitSearch={submitSearch}
+                    onSelectRecentSearch={selectRecentSearch}
+                    onClearRecentSearches={clearRecentSearches}
+                    onClearSearch={clearSearch}
+                    unreadNotifications={unreadNotifications}
+                    onOpenNotifications={() => setNotificationsOpen(true)}
+                    commentViewMode={commentViewMode}
+                    onToggleCommentView={toggleCommentView}
+                    themeMode={themeMode}
+                    onCycleTheme={cycleTheme}
+                />
 
                 <Composer
                     tags={tags}
@@ -505,11 +382,6 @@ export function AppView({ controller }: { controller: AppController }) {
                                         或 · {term}
                                     </span>
                                 ))}
-                            {activeQuery.includes.map((term) => (
-                                <span className="query-chip include" key={`i-${term}`}>
-                                    + {term}
-                                </span>
-                            ))}
                             {activeQuery.excludes.map((term) => (
                                 <span className="query-chip exclude" key={`e-${term}`}>
                                     排除 · {term}
@@ -547,7 +419,23 @@ export function AppView({ controller }: { controller: AppController }) {
                         </div>
                     ) : visibleHoles.length ? (
                         <>
-                            <FeedItems controller={controller} onReport={setReportTarget} />
+                            <FeedItems
+                                actions={postActions}
+                                visibleHoles={visibleHoles}
+                                bookmarkMenuPid={bookmarkMenuPid}
+                                copyMenuPid={copyMenuPid}
+                                bookmarkGroups={bookmarkGroups}
+                                bookmarkBusy={bookmarkBusy}
+                                likingPids={likingPids}
+                                commentViewMode={commentViewMode}
+                                expandedCommentPids={expandedCommentPids}
+                                postingIdentities={postingIdentities}
+                                discussionCache={discussionCache}
+                                highlightTerms={highlightTerms}
+                                blockingWords={blockingWords}
+                                blockingWordMode={blockingWordMode}
+                                onReport={setReportTarget}
+                            />
                             {feedError && (
                                 <div className="inline-error">
                                     <InformationRegular size={18} />
@@ -582,40 +470,15 @@ export function AppView({ controller }: { controller: AppController }) {
                 </section>
             </main>
 
-            <aside className="right-rail" aria-label="收藏夹、标签与偏好">
-                <div className="right-rail-content">{renderSideTools('left')}</div>
-            </aside>
+            {!compactSideTools && (
+                <aside className="right-rail" aria-label="收藏夹、标签与偏好">
+                    <div className="right-rail-content">
+                        <SideTools {...sideToolsProps} tagMenuPlacement="left" />
+                    </div>
+                </aside>
+            )}
 
-            <nav className="mobile-nav" aria-label="移动端导航">
-                <button
-                    type="button"
-                    className={mode === 'latest' ? 'active' : ''}
-                    onClick={() => switchMode('latest')}>
-                    <Home4Regular size={20} />
-                    <span>最新</span>
-                </button>
-                <button
-                    type="button"
-                    className={mode === 'bookmarks' ? 'active' : ''}
-                    onClick={() => switchMode('bookmarks')}>
-                    <BookmarkRegular size={20} />
-                    <span>关注</span>
-                </button>
-                <button
-                    type="button"
-                    className={mode === 'bounty' ? 'active' : ''}
-                    onClick={() => switchMode('bounty')}>
-                    <CoinRegular size={20} />
-                    <span>悬赏</span>
-                </button>
-                <button
-                    type="button"
-                    className={mode === 'mine' ? 'active' : ''}
-                    onClick={() => switchMode('mine')}>
-                    <User4Regular size={20} />
-                    <span>我的</span>
-                </button>
-            </nav>
+            <MobileNav mode={mode} onSwitchMode={switchMode} />
 
             {sheetHole && (
                 <DiscussionSheet pid={sheetHole.pid} onClose={closeDiscussion}>
@@ -644,7 +507,6 @@ export function AppView({ controller }: { controller: AppController }) {
                                             ?.scrollIntoView({ behavior: 'smooth' })
                                     }
                                     onReport={setReportTarget}
-                                    highlightTerms={[]}
                                     blockingWords={blockingWords}
                                     blockingWordMode={blockingWordMode}
                                     collapsedLines={6}
@@ -682,7 +544,7 @@ export function AppView({ controller }: { controller: AppController }) {
                 <BackgroundDialog
                     background={background}
                     effects={backgroundEffects}
-                    onChange={setBackground}
+                    onChange={applyBackground}
                     onEffectsChange={setBackgroundEffects}
                     onClose={() => setBackgroundOpen(false)}
                 />

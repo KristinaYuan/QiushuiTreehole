@@ -29,26 +29,27 @@ function startQiushuiTreehole() {
   const isLocal = /^(localhost|127\.0\.0\.1)$/.test(window.location.hostname);
   const isTreeholeWeb = window.location.hostname === "treehole.pku.edu.cn"
     && /^\/web\/?$/.test(window.location.pathname);
+  const officialSelector =
+    'script, style:not(#qiushui-treehole-styles), link[rel="stylesheet"], link[rel="preload"], link[rel="prefetch"], body > #app';
   let officialPageObserver: MutationObserver | null = null;
 
-  function removeOfficialPage() {
-    const selector = 'script, style:not(#qiushui-treehole-styles), link[rel="stylesheet"], link[rel="preload"], link[rel="prefetch"], body > #app';
-    const removeMatches = (scope: ParentNode) => {
-      scope.querySelectorAll(selector).forEach((node) => node.remove());
-    };
+  function removeMatches(scope: ParentNode) {
+    scope.querySelectorAll(officialSelector).forEach((node) => node.remove());
+  }
 
+  function removeOfficialPage() {
     removeMatches(document);
     const observer = new MutationObserver((records) => {
-      records.forEach((record) => {
-        record.addedNodes.forEach((node) => {
-          if (!(node instanceof Element)) return;
-          if (node.matches(selector)) node.remove();
-          else removeMatches(node);
-        });
-      });
+      for (const record of records) {
+        for (const node of record.addedNodes) {
+          if (!(node instanceof Element)) continue;
+          if (node.matches(officialSelector)) node.remove();
+          else if (node.firstElementChild) removeMatches(node);
+        }
+      }
     });
     officialPageObserver = observer;
-    observer.observe(document, { childList: true, subtree: true });
+    observer.observe(document.documentElement ?? document, { childList: true, subtree: true });
     window.addEventListener("pagehide", () => observer.disconnect(), { once: true });
   }
 
@@ -59,9 +60,7 @@ function startQiushuiTreehole() {
 
     if (isTreeholeWeb) {
       officialPageObserver?.disconnect();
-      document
-        .querySelectorAll('script, style, link[rel="stylesheet"], link[rel="preload"], link[rel="prefetch"], body > #app')
-        .forEach((node) => node.remove());
+      removeMatches(document);
     }
     document.documentElement.classList.add("qiushui-treehole-active");
     document.querySelectorAll('link[rel~="icon"]').forEach((icon) => icon.remove());
@@ -83,7 +82,7 @@ function startQiushuiTreehole() {
     if (!root) {
       root = document.createElement("div");
       root.id = "qiushui-treehole-root";
-      document.body.appendChild(root);
+      (document.body ?? document.documentElement).appendChild(root);
     }
     createRoot(root).render(
       <StrictMode>

@@ -7,14 +7,14 @@ import {
     SendRegular,
 } from '@mingcute/react/core-regular';
 import type { FormEvent } from 'react';
-import { useRef, useState } from 'react';
-import { prepareUploadImage, publishHole } from '../../api';
-import type { Hole, PostingIdentity, PublishIdentityOptions, TagNode } from '../../types';
+import { useState } from 'react';
+import { publishHole } from '../../api';
+import type { Hole, PostingIdentity, TagNode } from '../../types';
 import { IconButton } from '../../components/IconButton';
-import { usePreviewUrl } from '../../lib/mediaResource';
 import { TagPicker } from '../tags/TagMenus';
 import { ComposerInput } from './ComposerInput';
 import { PostingIdentityControls } from './PostingIdentityControls';
+import { useComposerDraft } from './useComposerDraft';
 
 export function Composer({
     tags,
@@ -27,16 +27,14 @@ export function Composer({
     onPublished: (hole: Hole) => void;
     onNotice: (message: string) => void;
 }) {
-    const [text, setText] = useState('');
+    const {
+        text, setText, image, setImage, previewUrl, exclusiveId, setExclusiveId,
+        identityTypes, setIdentityTypes, busy, setBusy, imageInputRef: inputRef,
+        buildIdentity, prepareImage, resetDraft,
+    } = useComposerDraft(identities);
     const [label, setLabel] = useState<number | undefined>();
-    const [image, setImage] = useState<File | undefined>();
-    const [exclusiveId, setExclusiveId] = useState<number | undefined>();
-    const [identityTypes, setIdentityTypes] = useState<number[]>([]);
     const [bountyEnabled, setBountyEnabled] = useState(false);
     const [rewardCostInput, setRewardCostInput] = useState('1');
-    const [busy, setBusy] = useState(false);
-    const inputRef = useRef<HTMLInputElement>(null);
-    const previewUrl = usePreviewUrl(image);
 
     const submit = async (event: FormEvent) => {
         event.preventDefault();
@@ -49,19 +47,11 @@ export function Composer({
         }
         setBusy(true);
         try {
-            const upload = image ? await prepareUploadImage(image, 1024 * 1024) : undefined;
-            const identity: PublishIdentityOptions = {
-                exclusiveId,
-                exclusiveName: identities.find((item) => item.id === exclusiveId)?.exclusive_id,
-                identityTypes,
-            };
-            const hole = await publishHole(trimmed, label, upload, identity, rewardCost);
+            const upload = await prepareImage();
+            const hole = await publishHole(trimmed, label, upload, buildIdentity(), rewardCost);
             onPublished(hole);
-            setText('');
+            resetDraft();
             setLabel(undefined);
-            setImage(undefined);
-            setExclusiveId(undefined);
-            setIdentityTypes([]);
             setBountyEnabled(false);
             setRewardCostInput('1');
             onNotice('发布成功');

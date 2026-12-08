@@ -5,7 +5,6 @@ describe("parseQuery", () => {
   it("keeps space-separated keywords for the API and parses excluded terms", () => {
     const query = parseQuery('人工智能 machine learning 北大 -:广告');
     expect(query.baseQuery).toBe("人工智能 machine learning 北大");
-    expect(query.includes).toEqual([]);
     expect(query.excludes).toEqual(["广告"]);
     expect(query.backendQuery).toBe("人工智能 machine learning 北大");
   });

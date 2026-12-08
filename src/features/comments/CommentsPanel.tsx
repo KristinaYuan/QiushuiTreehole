@@ -49,7 +49,6 @@ export function CommentsPanel({
     const [replyTarget, setReplyTarget] = useState<TreeholeComment | null>(null);
     const composerId = useId();
     const inlineRef = useRef<HTMLElement>(null);
-    useSheetHeight(inlineRef, displayMode === 'inline');
 
     useEffect(() => {
         setAuthorFilter(null);
@@ -60,6 +59,9 @@ export function CommentsPanel({
         if (!authorFilter) return comments;
         return comments.filter((comment) => commentAuthorKey(comment) === authorFilter);
     }, [authorFilter, comments]);
+
+    const inlineMeasureKey = `${hole.pid}:${loading ? 1 : 0}:${error}:${sort}:${authorFilter ?? ''}:${visibleComments.length}:${replyTarget?.cid ?? ''}`;
+    useSheetHeight(inlineRef, displayMode === 'inline', undefined, inlineMeasureKey);
 
     const handleAuthorClick = (comment: TreeholeComment) => {
         const author = commentAuthorKey(comment);
