@@ -309,6 +309,7 @@ export function AppView({ controller }: { controller: AppController }) {
                 className={`left-rail ${mobileMenuOpen ? 'mobile-open' : ''}`}
                 onClick={(event) => event.stopPropagation()}>
                 <AccountMenu open={accountMenu === 'desktop'} state={accountState} onNotice={setToast}
+                    identities={postingIdentities} identitiesLoading={identitiesLoading} identitiesError={identitiesError}
                     onOpenChange={(open) => setAccountMenu(open ? 'desktop' : null)} />
                 <nav aria-label="主导航">
                     <button
@@ -356,6 +357,7 @@ export function AppView({ controller }: { controller: AppController }) {
                 <header className="topbar">
                     <div ref={scrollEdgeRef} className="scroll-edge" aria-hidden="true" />
                     <AccountMenu mobile open={accountMenu === 'mobile'} state={accountState} onNotice={setToast}
+                        identities={postingIdentities} identitiesLoading={identitiesLoading} identitiesError={identitiesError}
                         onOpenChange={(open) => {
                             setAccountMenu(open ? 'mobile' : null);
                             if (open) setMobileMenuOpen(false);
@@ -460,7 +462,7 @@ export function AppView({ controller }: { controller: AppController }) {
                 <div className="feed-heading">
                     <div className="feed-heading-title">
                         <h1>
-                            {mode === 'mine' ? (mineIdentity ? `（${mineIdentity.exclusive_id}）发布的` : '我的') :
+                            {mode === 'mine' ? (mineIdentity ? `${mineIdentity.exclusive_id}发布的` : '我的') :
                                 mode === 'latest' ? '最新树洞' : mode === 'bounty' ? '悬赏树洞' : '我的关注'}
                         </h1>
                         {mode === 'bounty' && (

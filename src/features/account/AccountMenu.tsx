@@ -2,13 +2,17 @@ import { ExitRegular } from '@mingcute/react/core-regular';
 import { useEffect, useId, useRef, useState } from 'react';
 import { isDemo, logoutTreehole } from '../../api';
 import { PkuEmblem } from '../../components/PkuEmblem';
+import type { PostingIdentity } from '../../types';
 import type { useTreeholeAccount } from './useTreeholeAccount';
 
-export function AccountMenu({ mobile = false, open, onOpenChange, state, onNotice }: {
+export function AccountMenu({ mobile = false, open, onOpenChange, state, identities, identitiesLoading, identitiesError, onNotice }: {
     mobile?: boolean;
     open: boolean;
     onOpenChange: (open: boolean) => void;
     state: ReturnType<typeof useTreeholeAccount>;
+    identities: PostingIdentity[];
+    identitiesLoading: boolean;
+    identitiesError: string;
     onNotice: (message: string) => void;
 }) {
     const root = useRef<HTMLDivElement>(null);
@@ -60,8 +64,24 @@ export function AccountMenu({ mobile = false, open, onOpenChange, state, onNotic
             </button>
             <div id={panelId} className="popover account-popover" data-open={open || undefined} inert={!open}>
                 <div className="account-summary" aria-live="polite">
-                    <span>当前北大账户</span>
-                    <strong>{account?.uid ?? (loading ? '正在读取…' : '账户暂不可用')}</strong>
+                    <dl className="account-details">
+                        <div>
+                            <dt>当前北大账户</dt>
+                            <dd>{account?.uid ?? (loading ? '正在读取…' : '账户暂不可用')}</dd>
+                        </div>
+                        <div>
+                            <dt>昵称</dt>
+                            {identities.length > 0 ? identities.map((identity) => (
+                                <dd key={identity.id}>{identity.exclusive_id}</dd>
+                            )) : (
+                                <dd>{identitiesLoading ? '正在读取…' : identitiesError ? '昵称暂不可用' : '暂无昵称'}</dd>
+                            )}
+                        </div>
+                        <div>
+                            <dt>树叶数量</dt>
+                            <dd className="account-leaf-balance">{account?.leafBalance ?? (loading ? '正在读取…' : '—')}</dd>
+                        </div>
+                    </dl>
                     {error && <button type="button" className="account-retry" onClick={refresh}>重新读取</button>}
                     {error && <small>{error}</small>}
                 </div>
