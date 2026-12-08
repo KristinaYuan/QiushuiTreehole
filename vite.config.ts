@@ -10,9 +10,10 @@ const updateUrl = `${repository}/releases/latest/download/QiushuiTreehole.user.j
 const emblem = readFileSync(new URL('./PKU.svg', import.meta.url));
 const icon = `data:image/svg+xml;base64,${emblem.toString('base64')}`;
 
-export default defineConfig({
+export default defineConfig(({ command }) => ({
     define: {
         __APP_VERSION__: JSON.stringify(version),
+        __PUBLIC_USERSCRIPT__: JSON.stringify(isUserscript && command === 'build'),
     },
     build: {
         assetsInlineLimit: (filePath) => isUserscript && filePath.endsWith('/qihei-lenovo.woff2') ? true : undefined,
@@ -51,4 +52,4 @@ export default defineConfig({
         host: '127.0.0.1',
         port: 5173,
     },
-});
+}));

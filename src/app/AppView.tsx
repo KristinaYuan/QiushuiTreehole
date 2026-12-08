@@ -28,6 +28,7 @@ import { PkuEmblem } from '../components/PkuEmblem';
 import { IconButton } from '../components/IconButton';
 import { BookmarkDeleteDialog, SideBookmarkMenu } from '../features/bookmarks/BookmarkDialogs';
 import { CommentsPanel } from '../features/comments/CommentsPanel';
+import { DiscussionSheet } from '../features/comments/DiscussionSheet';
 import { Composer } from '../features/composer/Composer';
 import { FeedItems } from '../features/feed/FeedItems';
 import { EmptyState, LoadingRows } from '../features/feed/FeedStates';
@@ -68,6 +69,7 @@ export function AppView({ controller }: { controller: AppController }) {
         selectedHole,
         setSelectedHole,
         detailStack,
+        discussionCache,
         detailLoadingPid,
         bookmarkMenuPid,
         setBookmarkMenuPid,
@@ -121,6 +123,7 @@ export function AppView({ controller }: { controller: AppController }) {
     const [searchHistoryOpen, setSearchHistoryOpen] = useState(false);
     const scrollEdgeRef = useRef<HTMLDivElement>(null);
     const sheetHole = currentDetailHole ?? (commentViewMode === 'modal' ? selectedHole : null);
+    const closeDiscussion = currentDetailHole ? closeHoleDetails : () => setSelectedHole(null);
     const [backgroundOpen, setBackgroundOpen] = useState(false);
     const [background, setBackground] = useState(readBackground);
     const [backgroundEffects, setBackgroundEffects] = useState(readBackgroundEffects);
@@ -562,68 +565,71 @@ export function AppView({ controller }: { controller: AppController }) {
             </nav>
 
             {sheetHole && (
-                <CommentsPanel
-                    key={sheetHole.pid}
-                    hole={sheetHole}
-                    displayMode="modal"
-                    identities={postingIdentities}
-                    onClose={currentDetailHole ? closeHoleDetails : () => setSelectedHole(null)}
-                    onBack={detailStack.length > 1 ? goBackInHoleDetails : undefined}
-                    loadingReference={detailLoadingPid ?? undefined}
-                    summary={
-                        <div className="sheet-hole-summary">
-                            <HoleRow
-                                hole={sheetHole}
-                                bookmarkOpen={bookmarkMenuPid === sheetHole.pid}
-                                copyOpen={copyMenuPid === sheetHole.pid}
-                                onOpenCopyMenu={() => {
-                                    setBookmarkMenuPid(null);
-                                    setCopyMenuPid((current) =>
-                                        current === sheetHole.pid ? null : sheetHole.pid,
-                                    );
-                                }}
-                                onCopy={(includeComments: boolean) => {
-                                    setCopyMenuPid(null);
-                                    void copyHole(sheetHole, includeComments);
-                                }}
-                                bookmarkGroups={bookmarkGroups}
-                                bookmarkBusy={bookmarkBusy}
-                                praiseBusy={likingPids.has(sheetHole.pid)}
-                                onOpenComments={() =>
-                                    document
-                                        .getElementById(`comments-anchor-${sheetHole.pid}`)
-                                        ?.scrollIntoView({ behavior: 'smooth' })
-                                }
-                                onOpenBookmarkMenu={() => {
-                                    setCopyMenuPid(null);
-                                    setBookmarkMenuPid((current) =>
-                                        current === sheetHole.pid ? null : sheetHole.pid,
-                                    );
-                                }}
-                                onToggleBookmarkDirect={() => void toggleBookmarkDirect(sheetHole)}
-                                onToggleBookmark={(group) => void toggleBookmarkFor(sheetHole, group)}
-                                onCreateBookmark={(name) => void createBookmarkFor(sheetHole, name)}
-                                onTogglePraise={() => void togglePraiseFor(sheetHole)}
-                                onReport={setReportTarget}
-                                onCopyPid={(pid) => void copyPid(pid)}
-                                onOpenReferencedHole={(pid) => void openReferencedPid(pid, sheetHole)}
-                                highlightTerms={[]}
-                                blockingWords={blockingWords}
-                                blockingWordMode={blockingWordMode}
-                                collapsedLines={6}
-                            />
-                        </div>
-                    }
-                    onCommentPublished={() =>
-                        updateHole(sheetHole.pid, (hole) => ({ ...hole, reply: hole.reply + 1 }))
-                    }
-                    onBestAnswerSelected={() =>
-                        updateHole(sheetHole.pid, (hole) => ({ ...hole, has_reward_good: 1 }))
-                    }
-                    onNotice={setToast}
-                    onReport={setReportTarget}
-                    onPid={(pid) => void openReferencedPid(pid, sheetHole)}
-                />
+                <DiscussionSheet pid={sheetHole.pid} onClose={closeDiscussion}>
+                    <CommentsPanel
+                        key={sheetHole.pid}
+                        hole={sheetHole}
+                        displayMode="modal"
+                        identities={postingIdentities}
+                        onClose={closeDiscussion}
+                        cache={discussionCache}
+                        onBack={detailStack.length > 1 ? goBackInHoleDetails : undefined}
+                        loadingReference={detailLoadingPid ?? undefined}
+                        summary={
+                            <div className="sheet-hole-summary">
+                                <HoleRow
+                                    hole={sheetHole}
+                                    bookmarkOpen={bookmarkMenuPid === sheetHole.pid}
+                                    copyOpen={copyMenuPid === sheetHole.pid}
+                                    onOpenCopyMenu={() => {
+                                        setBookmarkMenuPid(null);
+                                        setCopyMenuPid((current) =>
+                                            current === sheetHole.pid ? null : sheetHole.pid,
+                                        );
+                                    }}
+                                    onCopy={(includeComments: boolean) => {
+                                        setCopyMenuPid(null);
+                                        void copyHole(sheetHole, includeComments);
+                                    }}
+                                    bookmarkGroups={bookmarkGroups}
+                                    bookmarkBusy={bookmarkBusy}
+                                    praiseBusy={likingPids.has(sheetHole.pid)}
+                                    onOpenComments={() =>
+                                        document
+                                            .getElementById(`comments-anchor-${sheetHole.pid}`)
+                                            ?.scrollIntoView({ behavior: 'smooth' })
+                                    }
+                                    onOpenBookmarkMenu={() => {
+                                        setCopyMenuPid(null);
+                                        setBookmarkMenuPid((current) =>
+                                            current === sheetHole.pid ? null : sheetHole.pid,
+                                        );
+                                    }}
+                                    onToggleBookmarkDirect={() => void toggleBookmarkDirect(sheetHole)}
+                                    onToggleBookmark={(group) => void toggleBookmarkFor(sheetHole, group)}
+                                    onCreateBookmark={(name) => void createBookmarkFor(sheetHole, name)}
+                                    onTogglePraise={() => void togglePraiseFor(sheetHole)}
+                                    onReport={setReportTarget}
+                                    onCopyPid={(pid) => void copyPid(pid)}
+                                    onOpenReferencedHole={(pid) => void openReferencedPid(pid, sheetHole)}
+                                    highlightTerms={[]}
+                                    blockingWords={blockingWords}
+                                    blockingWordMode={blockingWordMode}
+                                    collapsedLines={6}
+                                />
+                            </div>
+                        }
+                        onCommentPublished={() =>
+                            updateHole(sheetHole.pid, (hole) => ({ ...hole, reply: hole.reply + 1 }))
+                        }
+                        onBestAnswerSelected={() =>
+                            updateHole(sheetHole.pid, (hole) => ({ ...hole, has_reward_good: 1 }))
+                        }
+                        onNotice={setToast}
+                        onReport={setReportTarget}
+                        onPid={(pid) => void openReferencedPid(pid, sheetHole)}
+                    />
+                </DiscussionSheet>
             )}
             <NotificationCenter
                 open={notificationsOpen}

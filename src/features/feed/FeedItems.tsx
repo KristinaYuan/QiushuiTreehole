@@ -9,9 +9,10 @@ type FeedRowProps = Pick<ComponentProps<typeof HoleRow>,
     actions: RefObject<AppController>;
     inlineOpen: boolean;
     identities: AppController['postingIdentities'];
+    cache: AppController['discussionCache'];
 };
 
-const FeedRow = memo(function FeedRow({ actions, inlineOpen, identities, ...row }: FeedRowProps) {
+const FeedRow = memo(function FeedRow({ actions, inlineOpen, identities, cache, ...row }: FeedRowProps) {
     const { hole, onReport } = row;
     const openReference = (pid: number) => void actions.current.openReferencedPid(pid, hole);
 
@@ -46,6 +47,7 @@ const FeedRow = memo(function FeedRow({ actions, inlineOpen, identities, ...row 
                     hole={hole}
                     displayMode="inline"
                     identities={identities}
+                    cache={cache}
                     onClose={() => actions.current.closeInlineComments(hole.pid)}
                     onCommentPublished={() =>
                         actions.current.updateHole(hole.pid, (item) => ({ ...item, reply: item.reply + 1 }))
@@ -84,6 +86,7 @@ export const FeedItems = memo(function FeedItems({ controller, onReport }: {
             praiseBusy={controller.likingPids.has(hole.pid)}
             inlineOpen={controller.commentViewMode === 'inline' && controller.expandedCommentPids.has(hole.pid)}
             identities={controller.postingIdentities}
+            cache={controller.discussionCache}
             highlightTerms={controller.highlightTerms}
             blockingWords={controller.blockingWords}
             blockingWordMode={controller.blockingWordMode}

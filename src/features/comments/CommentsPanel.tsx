@@ -15,8 +15,7 @@ import { IdentityBadges, NamedIdentity } from '../../components/IdentityBadges';
 import { MediaImages } from '../../components/MediaImages';
 import { RichText } from '../../components/RichText';
 import { commentSender, formatTime, fullTime } from '../../lib/presentation';
-import { useFocusTrap } from '../../lib/focusTrap';
-import { useSheetHeight } from '../../lib/useSheetHeight';
+import type { DiscussionCache } from '../../lib/discussionCache';
 import { displayText } from '../../normalize';
 import type { CommentViewMode, Hole, PostingIdentity, TreeholeComment } from '../../types';
 import { EmptyState, LoadingRows } from '../feed/FeedStates';
@@ -147,6 +146,7 @@ export function CommentsPanel({
     summary,
     onBack,
     loadingReference,
+    cache,
     onCommentPublished,
     onBestAnswerSelected,
     onNotice,
@@ -160,6 +160,7 @@ export function CommentsPanel({
     summary?: ReactNode;
     onBack?: () => void;
     loadingReference?: number;
+    cache?: DiscussionCache;
     onCommentPublished: () => void;
     onBestAnswerSelected: () => void;
     onNotice: (message: string) => void;
@@ -167,11 +168,12 @@ export function CommentsPanel({
     onPid: (pid: number) => void;
 }) {
     const [sort, setSort] = useState<'asc' | 'desc'>('asc');
-    const [comments, setComments] = useState<TreeholeComment[]>([]);
+    const [initial] = useState(() => cache?.read(hole.pid, 'asc'));
+    const [comments, setComments] = useState<TreeholeComment[]>(() => initial?.items ?? []);
     const [page, setPage] = useState(1);
-    const [lastPage, setLastPage] = useState(1);
-    const [total, setTotal] = useState(hole.reply);
-    const [loading, setLoading] = useState(true);
+    const [lastPage, setLastPage] = useState(initial?.lastPage ?? 1);
+    const [total, setTotal] = useState(initial?.total ?? hole.reply);
+    const [loading, setLoading] = useState(!initial);
     const [loadingMore, setLoadingMore] = useState(false);
     const [error, setError] = useState('');
     const [settingBestCid, setSettingBestCid] = useState<number | null>(null);
@@ -181,54 +183,43 @@ export function CommentsPanel({
     const sortRef = useRef(sort);
     sortRef.current = sort;
     const requestController = useRef<AbortController | null>(null);
-    const layerRef = useRef<HTMLDivElement>(null);
-    const sheetRef = useRef<HTMLDivElement>(null);
-    useFocusTrap(layerRef, displayMode === 'modal');
-    useSheetHeight(sheetRef, displayMode === 'modal');
-    const onCloseRef = useRef(onClose);
-    onCloseRef.current = onClose;
     const parsedRewardCost = Number(hole.reward_cost);
     const rewardCost = Number.isFinite(parsedRewardCost) && parsedRewardCost > 0 ? parsedRewardCost : undefined;
     const canSelectBest =
         Number(hole.kind) === 1 && Number(hole.islz) === 1 && Number(hole.has_reward_good) !== 1;
 
     useEffect(() => {
-        if (displayMode !== 'modal') return;
-        document.body.classList.add('drawer-open');
-        const onKeyDown = (event: KeyboardEvent) => {
-            if (event.key === 'Escape' && !(event.target instanceof Element && event.target.closest('dialog[open]'))) {
-                onCloseRef.current();
-            }
-        };
-        document.addEventListener('keydown', onKeyDown);
-        return () => {
-            requestController.current?.abort();
-            document.body.classList.remove('drawer-open');
-            document.removeEventListener('keydown', onKeyDown);
-        };
-    }, [displayMode]);
-
-    useEffect(() => {
         requestController.current?.abort();
+        setError('');
+        setPage(1);
+        setLoadingMore(false);
+        const remembered = cache?.read(hole.pid, sort);
+        if (remembered) {
+            setComments(remembered.items);
+            setTotal(remembered.total);
+            setLastPage(remembered.lastPage);
+            setLoading(false);
+            return;
+        }
         const controller = new AbortController();
         requestController.current = controller;
         setLoading(true);
-        setError('');
-        setPage(1);
         fetchComments(hole, 1, sort, controller.signal)
             .then((result) => {
+                if (controller.signal.aborted) return;
+                cache?.write(hole.pid, sort, result);
                 setComments(result.items);
                 setTotal(result.total);
                 setLastPage(result.lastPage);
             })
             .catch((nextError: Error) => {
-                if (nextError.name !== 'AbortError') setError(nextError.message);
+                if (!controller.signal.aborted && nextError.name !== 'AbortError') setError(nextError.message);
             })
             .finally(() => {
                 if (!controller.signal.aborted) setLoading(false);
             });
         return () => controller.abort();
-    }, [hole.pid, sort]);
+    }, [cache, hole.pid, sort]);
 
     useEffect(() => {
         setAuthorFilter(null);
@@ -256,6 +247,7 @@ export function CommentsPanel({
         setSettingBestCid(comment.cid);
         try {
             await setBestAnswer(comment.cid);
+            cache?.invalidate(hole.pid);
             setComments((current) =>
                 current.map((item) => ({ ...item, reward_good: item.cid === comment.cid ? 1 : 0 })),
             );
@@ -292,6 +284,7 @@ export function CommentsPanel({
     };
 
     const handlePublished = (comment: TreeholeComment, replyCid?: number) => {
+        cache?.invalidate(hole.pid);
         setComments((current) => (sortRef.current === 'asc' ? [...current, comment] : [comment, ...current]));
         setTotal((current) => current + 1);
         setReplyTarget((current) => (current?.cid === replyCid ? null : current));
@@ -349,8 +342,7 @@ export function CommentsPanel({
                 <IconButton
                     label="关闭评论"
                     className="drawer-close"
-                    onClick={onClose}
-                    autoFocus={displayMode === 'modal'}>
+                    onClick={onClose}>
                     <CloseRegular size={20} />
                 </IconButton>
             </header>
@@ -435,12 +427,9 @@ export function CommentsPanel({
     }
 
     return (
-        <div ref={layerRef} className="drawer-layer comments-layer" role="dialog" aria-modal="true" aria-labelledby={`comments-title-${hole.pid}`}>
-            <button type="button" className="drawer-scrim" aria-label="关闭评论" onClick={onClose} />
-            <div className="discussion-sheet" ref={sheetRef}>
-                <aside className="comments-drawer">{discussion}</aside>
-                {composer}
-            </div>
-        </div>
+        <>
+            <aside className="comments-drawer">{discussion}</aside>
+            {composer}
+        </>
     );
 }

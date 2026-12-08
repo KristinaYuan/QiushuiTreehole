@@ -17,6 +17,7 @@ import {
 } from '../api';
 import { withBookmarkState, withoutBookmarkGroup } from '../lib/bookmarks';
 import { writeClipboard } from '../lib/clipboard';
+import { createDiscussionCache } from '../lib/discussionCache';
 import { readPreference, writePreference } from '../lib/preferences';
 import { commentSender, copyTime } from '../lib/presentation';
 import { displayText } from '../normalize';
@@ -91,6 +92,7 @@ export function useAppController() {
     const [refreshKey, setRefreshKey] = useState(0);
     const [selectedHole, setSelectedHole] = useState<Hole | null>(null);
     const [detailStack, setDetailStack] = useState<Hole[]>([]);
+    const [discussionCache] = useState(createDiscussionCache);
     const [detailLoadingPid, setDetailLoadingPid] = useState<number | null>(null);
     const [expandedCommentPids, setExpandedCommentPids] = useState<Set<number>>(() => new Set());
     const [bookmarkMenuPid, setBookmarkMenuPid] = useState<number | null>(null);
@@ -397,7 +399,16 @@ export function useAppController() {
         setDetailStack((current) => (current.length ? current : [source]));
         setDetailLoadingPid(pid);
         try {
-            const target = await fetchHole(pid, controller.signal);
+            const target = holes.find((hole) => hole.pid === pid) ?? await fetchHole(pid, controller.signal);
+            if (controller.signal.aborted) return;
+            if (!discussionCache.read(pid, 'asc')) {
+                try {
+                    const comments = await fetchComments(target, 1, 'asc', controller.signal);
+                    if (!controller.signal.aborted) discussionCache.write(pid, 'asc', comments);
+                } catch {
+                    // Open the post even when its comments are temporarily unavailable.
+                }
+            }
             if (controller.signal.aborted) return;
             setDetailStack((current) => {
                 const base = current.length ? current : [source];
@@ -744,6 +755,7 @@ export function useAppController() {
         selectedHole,
         setSelectedHole,
         detailStack,
+        discussionCache,
         detailLoadingPid,
         expandedCommentPids,
         bookmarkMenuPid,

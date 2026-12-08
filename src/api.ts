@@ -16,7 +16,7 @@ import type {
     TreeholeComment,
 } from './types';
 
-export const isDemo = /^(localhost|127\.0\.0\.1)$/.test(window.location.hostname);
+export const isDemo = !__PUBLIC_USERSCRIPT__ && /^(localhost|127\.0\.0\.1)$/.test(window.location.hostname);
 const mockImageFiles = new Map<number, File>();
 const mockMediaFiles = new Map<number, File>();
 
