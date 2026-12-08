@@ -86,6 +86,7 @@ export function parseQuery(source: string): ParsedQuery {
 }
 
 export function matchesAdvancedQuery(text: string, query: ParsedQuery) {
+  if (!query.normalizedIncludes.length && !query.normalizedExcludes.length) return true;
   const normalized = normalizeSearchText(text);
   return (
     query.normalizedIncludes.every((term) => normalized.includes(term)) &&

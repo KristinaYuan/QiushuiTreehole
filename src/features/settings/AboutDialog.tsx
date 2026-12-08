@@ -13,7 +13,7 @@ const searchSyntax = [
 export function AboutDialog({ onClose }: { onClose: () => void }) {
     return (
         <SettingsDialog title="关于" titleId="about-title" closeLabel="关闭关于" onClose={onClose}>
-            <div className="about-settings">
+            <div className="preference-stack">
                 <header className="about-identity">
                     <PkuEmblem />
                     <div>
@@ -22,7 +22,7 @@ export function AboutDialog({ onClose }: { onClose: () => void }) {
                     </div>
                 </header>
 
-                <p>北大树洞的第三方界面，只替换浏览器里的页面外观。</p>
+                <p className="preference-help">北大树洞的第三方界面，只替换浏览器里的页面外观。</p>
 
                 <dl className="about-facts">
                     <div>
@@ -40,7 +40,7 @@ export function AboutDialog({ onClose }: { onClose: () => void }) {
                 </dl>
 
                 <section className="about-syntax">
-                    <h3>搜索语法</h3>
+                    <h3 className="preference-label">搜索语法</h3>
                     <div className="about-syntax-list">
                         {searchSyntax.map((item) => (
                             <div key={item.query}>
@@ -49,23 +49,23 @@ export function AboutDialog({ onClose }: { onClose: () => void }) {
                             </div>
                         ))}
                     </div>
-                    <p>
+                    <p className="preference-help">
                         <InformationRegular size={14} />
                         语法可以组合使用；按 <kbd>/</kbd> 聚焦搜索框，最近 8 条搜索保存在本地。
                     </p>
                 </section>
 
                 <div className="about-links">
-                    <a href="https://github.com/Unirevora/QiushuiTreehole" target="_blank" rel="noreferrer">
+                    <a className="secondary-button" href="https://github.com/Unirevora/QiushuiTreehole" target="_blank" rel="noreferrer">
                         <GithubRegular size={15} />
                         源码
                         <ArrowRightUpRegular size={12} />
                     </a>
-                    <a href="https://github.com/Unirevora/QiushuiTreehole/issues" target="_blank" rel="noreferrer">
+                    <a className="secondary-button" href="https://github.com/Unirevora/QiushuiTreehole/issues" target="_blank" rel="noreferrer">
                         问题反馈
                         <ArrowRightUpRegular size={12} />
                     </a>
-                    <span>基于 Treehole-Art · GNU GPL v3.0</span>
+                    <p className="preference-help">基于 Treehole-Art · GNU GPL v3.0</p>
                 </div>
             </div>
         </SettingsDialog>

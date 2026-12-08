@@ -69,7 +69,7 @@ export function ReportDialog({ target, onClose, onReported }: {
                     <textarea rows={3} value={other} disabled={busy} onChange={(event) => setOther(event.currentTarget.value)} />
                 </label>
                 {error && <p role="alert">{error}</p>}
-                {!loading && !reasons.length && <button type="button" className="background-reset" onClick={() => {
+                {!loading && !reasons.length && <button type="button" className="secondary-button" onClick={() => {
                     setError('');
                     setLoading(true);
                     setAttempt((value) => value + 1);

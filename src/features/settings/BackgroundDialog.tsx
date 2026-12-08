@@ -115,9 +115,26 @@ export function BackgroundDialog({ background, effects, onChange, onEffectsChang
             titleId="background-title"
             closeLabel="关闭背景设置"
             dialogRef={dialog}
-            onClose={onClose}>
-            <div className="background-settings">
-                <p>选择本机图片，设置保存在此浏览器。</p>
+            onClose={onClose}
+            footer={<>
+                {background && <button className="secondary-button" type="button" disabled={busy}
+                    onClick={() => saveBackground(null)}>移除背景</button>}
+                <label className="background-file secondary-button">
+                    <span>{background ? '更换图片' : '选择图片'}</span>
+                    <input
+                        type="file"
+                        accept={supportedImages.join(',')}
+                        disabled={busy}
+                        onChange={(event) => {
+                            const file = event.currentTarget.files?.[0];
+                            event.currentTarget.value = '';
+                            if (file) void selectImage(file);
+                        }}
+                    />
+                </label>
+            </>}>
+            <div className="preference-stack">
+                <p className="preference-help">背景图片和效果设置保存在此浏览器。</p>
                 <div
                     className="background-preview"
                     role="img"
@@ -138,21 +155,21 @@ export function BackgroundDialog({ background, effects, onChange, onEffectsChang
                     </div>
                 </div>
                 <div className="background-sliders">
-                    <div className="background-slider">
+                    <div className="background-slider preference-choice">
                         <label htmlFor="control-blur">控件模糊</label>
                         <output htmlFor="control-blur">{effects.controlBlur} px</output>
                         <input id="control-blur" type="range" min={0} max={maxControlBlur}
                             value={effects.controlBlur} aria-valuetext={`${effects.controlBlur} 像素`}
                             onChange={(event) => updateEffect('controlBlur', event.currentTarget.valueAsNumber)} />
                     </div>
-                    <div className="background-slider">
+                    <div className="background-slider preference-choice">
                         <label htmlFor="background-blur">背景模糊</label>
                         <output htmlFor="background-blur">{effects.backgroundBlur} px</output>
                         <input id="background-blur" type="range" min={0} max={maxBackgroundBlur}
                             value={effects.backgroundBlur} aria-valuetext={`${effects.backgroundBlur} 像素`}
                             onChange={(event) => updateEffect('backgroundBlur', event.currentTarget.valueAsNumber)} />
                     </div>
-                    <div className="background-slider">
+                    <div className="background-slider preference-choice">
                         <label htmlFor="background-transparency">背景淡化</label>
                         <output htmlFor="background-transparency">{effects.transparency}%</output>
                         <input id="background-transparency" type="range" min={0} max={100}
@@ -160,26 +177,8 @@ export function BackgroundDialog({ background, effects, onChange, onEffectsChang
                             onChange={(event) => updateEffect('transparency', event.currentTarget.valueAsNumber)} />
                     </div>
                 </div>
-                <label className="background-file">
-                    <span>{background ? '更换图片' : '选择图片'}</span>
-                    <input
-                        type="file"
-                        accept={supportedImages.join(',')}
-                        disabled={busy}
-                        onChange={(event) => {
-                            const file = event.currentTarget.files?.[0];
-                            event.currentTarget.value = '';
-                            if (file) void selectImage(file);
-                        }}
-                    />
-                </label>
-                {background && (
-                    <button className="background-reset" type="button" disabled={busy} onClick={() => saveBackground(null)}>
-                        移除背景
-                    </button>
-                )}
-                {busy && <p role="status">正在处理图片…</p>}
-                {error && <p className="background-error" role="alert">{error}</p>}
+                {busy && <p className="preference-help" role="status">正在处理图片…</p>}
+                {error && <p className="preference-help preference-error" role="alert">{error}</p>}
             </div>
         </SettingsDialog>
     );

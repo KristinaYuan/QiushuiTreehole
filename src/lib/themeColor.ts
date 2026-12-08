@@ -1,5 +1,14 @@
 type Rgb = [number, number, number];
 
+export const themeColorPresets = [
+    { name: '北大红', color: '#a43125' },
+    { name: '未名蓝', color: '#426489' },
+    { name: '燕园绿', color: '#487052' },
+    { name: '秋水青', color: '#397777' },
+    { name: '博雅紫', color: '#735584' },
+    { name: '银杏金', color: '#a47c34' },
+] as const;
+
 export function normalizeThemeColor(value: string | null) {
     return value && /^#[0-9a-f]{6}$/i.test(value) ? value.toLowerCase() : null;
 }
@@ -29,11 +38,17 @@ export function themeContrast(first: string, second: string) {
 
 function readableColor(seed: string, background: string, endpoint: number, minimum: number) {
     const rgb = toRgb(seed);
-    for (let percent = 0; percent <= 100; percent++) {
-        const color = toHex(rgb.map((value) => Math.round(value + (endpoint - value) * percent / 100)) as Rgb);
-        if (themeContrast(color, background) >= minimum) return color;
+    if (themeContrast(seed, background) >= minimum) return seed;
+    const colorAt = (percent: number) =>
+        toHex(rgb.map((value) => Math.round(value + (endpoint - value) * percent / 100)) as Rgb);
+    let low = 1;
+    let high = 100;
+    while (low < high) {
+        const middle = Math.floor((low + high) / 2);
+        if (themeContrast(colorAt(middle), background) >= minimum) high = middle;
+        else low = middle + 1;
     }
-    return endpoint ? '#ffffff' : '#000000';
+    return colorAt(low);
 }
 
 export function themeColorPalette(seed: string) {

@@ -22,7 +22,7 @@ import {
     SunRegular,
     WindowsRegular,
 } from '@mingcute/react/core-regular';
-import { type CSSProperties, Fragment, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { type CSSProperties, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { getDeviceUuid, isDemo, type ReportTarget } from '../api';
 import { PkuEmblem } from '../components/PkuEmblem';
@@ -30,6 +30,7 @@ import { IconButton } from '../components/IconButton';
 import { BookmarkDeleteDialog, SideBookmarkMenu } from '../features/bookmarks/BookmarkDialogs';
 import { CommentsPanel } from '../features/comments/CommentsPanel';
 import { Composer } from '../features/composer/Composer';
+import { FeedItems } from '../features/feed/FeedItems';
 import { EmptyState, LoadingRows } from '../features/feed/FeedStates';
 import { HoleRow } from '../features/feed/HoleRow';
 import { NotificationCenter } from '../features/notifications/NotificationCenter';
@@ -38,7 +39,7 @@ import { BackgroundDialog, readBackground, readBackgroundEffects } from '../feat
 import { BlockingWordsDialog } from '../features/settings/BlockingWordsDialog';
 import { ReportDialog } from '../features/settings/ReportDialog';
 import { ThemeColorDialog } from '../features/settings/ThemeColorDialog';
-import { normalizeThemeColor, themeColorPalette } from '../lib/themeColor';
+import { normalizeThemeColor, themeColorPalette, themeColorPresets } from '../lib/themeColor';
 import { readPreference, writePreference } from '../lib/preferences';
 import { SideTagMenu } from '../features/tags/TagMenus';
 import { useFocusTrap } from '../lib/focusTrap';
@@ -71,7 +72,6 @@ export function AppView({ controller }: { controller: AppController }) {
         setSelectedHole,
         detailStack,
         detailLoadingPid,
-        expandedCommentPids,
         bookmarkMenuPid,
         setBookmarkMenuPid,
         copyMenuPid,
@@ -102,7 +102,6 @@ export function AppView({ controller }: { controller: AppController }) {
         cycleTheme,
         toggleCommentView,
         openComments,
-        closeInlineComments,
         closeHoleDetails,
         goBackInHoleDetails,
         openHoleDetails,
@@ -265,7 +264,8 @@ export function AppView({ controller }: { controller: AppController }) {
                             setMobileMenuOpen(false);
                         }}>
                         <span><PaletteRegular size={16} />主题色</span>
-                        <small>{themeColor ? '自定义' : '默认'}</small>
+                        <small>{themeColorPresets.find((preset) =>
+                            preset.color === (themeColor ?? themeColorPresets[0].color))?.name ?? '自定义'}</small>
                     </button>
                     <button
                         type="button"
@@ -515,60 +515,7 @@ export function AppView({ controller }: { controller: AppController }) {
                         </div>
                     ) : visibleHoles.length ? (
                         <>
-                            {visibleHoles.map((hole) => (
-                                <Fragment key={hole.pid}>
-                                    <HoleRow
-                                        hole={hole}
-                                        bookmarkOpen={bookmarkMenuPid === hole.pid}
-                                        copyOpen={copyMenuPid === hole.pid}
-                                        onOpenCopyMenu={() => {
-                                            setBookmarkMenuPid(null);
-                                            setCopyMenuPid((current) =>
-                                                current === hole.pid ? null : hole.pid,
-                                            );
-                                        }}
-                                        onCopy={(includeComments: boolean) => {
-                                            setCopyMenuPid(null);
-                                            void copyHole(hole, includeComments);
-                                        }}
-                                        bookmarkGroups={bookmarkGroups}
-                                        bookmarkBusy={bookmarkBusy}
-                                        praiseBusy={likingPids.has(hole.pid)}
-                                        onOpenComments={() => openComments(hole)}
-                                        onOpenBookmarkMenu={() => {
-                                            setCopyMenuPid(null);
-                                            setBookmarkMenuPid((current) => (current === hole.pid ? null : hole.pid));
-                                        }}
-                                        onToggleBookmarkDirect={() => void toggleBookmarkDirect(hole)}
-                                        onToggleBookmark={(group) => void toggleBookmarkFor(hole, group)}
-                                        onCreateBookmark={(name) => void createBookmarkFor(hole, name)}
-                                        onTogglePraise={() => void togglePraiseFor(hole)}
-                                        onReport={setReportTarget}
-                                        onCopyPid={(pid) => void copyPid(pid)}
-                                        onOpenReferencedHole={(pid) => void openReferencedPid(pid, hole)}
-                                        highlightTerms={highlightTerms}
-                                        blockingWords={blockingWords}
-                                        blockingWordMode={blockingWordMode}
-                                    />
-                                    {commentViewMode === 'inline' && expandedCommentPids.has(hole.pid) && (
-                                        <CommentsPanel
-                                            hole={hole}
-                                            displayMode="inline"
-                                            identities={postingIdentities}
-                                            onClose={() => closeInlineComments(hole.pid)}
-                                            onCommentPublished={() =>
-                                                updateHole(hole.pid, (item) => ({ ...item, reply: item.reply + 1 }))
-                                            }
-                                            onBestAnswerSelected={() =>
-                                                updateHole(hole.pid, (item) => ({ ...item, has_reward_good: 1 }))
-                                            }
-                                            onNotice={setToast}
-                                            onReport={setReportTarget}
-                                            onPid={(pid) => void openReferencedPid(pid, hole)}
-                                        />
-                                    )}
-                                </Fragment>
-                            ))}
+                            <FeedItems controller={controller} onReport={setReportTarget} />
                             {feedError && (
                                 <div className="inline-error">
                                     <InformationRegular size={18} />

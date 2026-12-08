@@ -60,61 +60,63 @@ export function BlockingWordsDialog({
                     </button>
                 </>
             }>
-            <fieldset className="blocking-mode-setting" aria-label="屏蔽词匹配方式">
-                <div className="blocking-mode-options">
-                    <label className={draftMode === 'collapse' ? 'active' : ''}>
-                        <input
-                            type="radio"
-                            name="blocking-word-mode"
-                            value="collapse"
-                            checked={draftMode === 'collapse'}
-                            onChange={() => setDraftMode('collapse')}
-                        />
-                        <span>
-                            <strong>折叠显示</strong>
-                            <small>显示提示，并允许手动展开原文</small>
-                        </span>
-                    </label>
-                    <label className={draftMode === 'hide' ? 'active' : ''}>
-                        <input
-                            type="radio"
-                            name="blocking-word-mode"
-                            value="hide"
-                            checked={draftMode === 'hide'}
-                            onChange={() => setDraftMode('hide')}
-                        />
-                        <span>
-                            <strong>彻底隐藏</strong>
-                            <small>匹配的树洞不会出现在信息流中</small>
-                        </span>
-                    </label>
-                </div>
-            </fieldset>
-            <form className="blocking-word-form" onSubmit={addWord}>
-                <input
-                    value={input}
-                    onChange={(event) => setInput(event.target.value)}
-                    placeholder="输入新的屏蔽词"
-                    aria-label="新的屏蔽词"
-                    maxLength={80}
-                    autoFocus
-                />
-                <button type="submit" className="primary-button" disabled={!input.trim()}>
-                    添加
-                </button>
-            </form>
-            <div className="blocking-word-list">
-                {draft.map((word) => (
-                    <div key={word}>
-                        <span>{word}</span>
-                        <IconButton
-                            label={`删除屏蔽词 ${word}`}
-                            onClick={() => setDraft((current) => current.filter((item) => item !== word))}>
-                            <Delete2Regular size={16} />
-                        </IconButton>
+            <div className="preference-stack">
+                <fieldset className="preference-fieldset">
+                    <legend>匹配方式</legend>
+                    <div className="blocking-mode-options">
+                        <label className="preference-choice">
+                            <input
+                                type="radio"
+                                name="blocking-word-mode"
+                                value="collapse"
+                                checked={draftMode === 'collapse'}
+                                onChange={() => setDraftMode('collapse')}
+                            />
+                            <span>
+                                <strong>折叠显示</strong>
+                                <small>显示提示，并允许手动展开原文</small>
+                            </span>
+                        </label>
+                        <label className="preference-choice">
+                            <input
+                                type="radio"
+                                name="blocking-word-mode"
+                                value="hide"
+                                checked={draftMode === 'hide'}
+                                onChange={() => setDraftMode('hide')}
+                            />
+                            <span>
+                                <strong>彻底隐藏</strong>
+                                <small>匹配的树洞不会出现在信息流中</small>
+                            </span>
+                        </label>
                     </div>
-                ))}
-                {!draft.length && <div className="settings-empty">还没有屏蔽词</div>}
+                </fieldset>
+                <form className="blocking-word-form" onSubmit={addWord}>
+                    <input
+                        value={input}
+                        onChange={(event) => setInput(event.target.value)}
+                        placeholder="输入新的屏蔽词"
+                        aria-label="新的屏蔽词"
+                        maxLength={80}
+                    />
+                    <button type="submit" className="secondary-button" disabled={!input.trim()}>
+                        添加
+                    </button>
+                </form>
+                <div className="blocking-word-list">
+                    {draft.map((word) => (
+                        <div key={word}>
+                            <span>{word}</span>
+                            <IconButton
+                                label={`删除屏蔽词 ${word}`}
+                                onClick={() => setDraft((current) => current.filter((item) => item !== word))}>
+                                <Delete2Regular size={16} />
+                            </IconButton>
+                        </div>
+                    ))}
+                    {!draft.length && <p className="preference-help">还没有屏蔽词</p>}
+                </div>
             </div>
         </SettingsDialog>
     );

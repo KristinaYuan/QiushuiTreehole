@@ -3,6 +3,22 @@ import { Fragment, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { displayText } from '../normalize';
 
 const NO_HIGHLIGHTS: readonly string[] = [];
+const highlighters = new WeakMap<readonly string[], ReturnType<typeof createHighlighter>>();
+const heightListeners = new WeakMap<Element, (height: number) => void>();
+let textObserver: ResizeObserver | undefined;
+
+function observeTextHeight(element: HTMLElement, listener: (height: number) => void) {
+    textObserver ??= new ResizeObserver((entries) => {
+        for (const entry of entries) heightListeners.get(entry.target)?.(entry.contentRect.height);
+    });
+    const observer = textObserver;
+    heightListeners.set(element, listener);
+    observer.observe(element);
+    return () => {
+        heightListeners.delete(element);
+        observer.unobserve(element);
+    };
+}
 
 function escapeRegExp(value: string) {
     return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -26,6 +42,15 @@ function createHighlighter(terms: readonly string[]) {
     );
 }
 
+function highlighterFor(terms: readonly string[]) {
+    let highlight = highlighters.get(terms);
+    if (!highlight) {
+        highlight = createHighlighter(terms);
+        highlighters.set(terms, highlight);
+    }
+    return highlight;
+}
+
 export function RichText({
     text,
     onPid,
@@ -35,16 +60,21 @@ export function RichText({
     onPid?: (pid: number) => void;
     highlightTerms?: readonly string[];
 }) {
-    const highlight = useMemo(() => createHighlighter(highlightTerms), [highlightTerms]);
+    const highlight = highlighterFor(highlightTerms);
     const raw = displayText(text);
     const pieces = useMemo(
-        () => raw.split(/(https?:\/\/[^\s]+|#?\d{5,})/g).map((piece) => ({ piece, content: highlight(piece) })),
+        () => raw.split(/(https?:\/\/[^\s]+|#?\d{5,})/g).map((piece, index) => ({
+            piece,
+            content: highlight(piece),
+            isLink: index % 2 === 1 && piece.startsWith('http'),
+            pid: index % 2 === 1 && !piece.startsWith('http') ? Number(piece.replace(/^#/, '')) : undefined,
+        })),
         [raw, highlight],
     );
     return (
         <>
-            {pieces.map(({ piece, content }, index) => {
-                if (/^https?:\/\//.test(piece)) {
+            {pieces.map(({ piece, content, isLink, pid }, index) => {
+                if (isLink) {
                     return (
                         <a
                             key={index}
@@ -56,8 +86,7 @@ export function RichText({
                         </a>
                     );
                 }
-                const pidMatch = piece.match(/^#?(\d{5,})$/);
-                if (pidMatch) {
+                if (pid !== undefined) {
                     return (
                         <button
                             type="button"
@@ -65,7 +94,7 @@ export function RichText({
                             key={index}
                             onClick={(event) => {
                                 event.stopPropagation();
-                                onPid?.(Number(pidMatch[1]));
+                                onPid?.(pid);
                             }}>
                             {content}
                         </button>
@@ -99,23 +128,18 @@ export function ExpandableRichText({
         setExpanded(false);
         const content = contentRef.current;
         if (!content) return;
-        const measure = () => {
+        return observeTextHeight(content, (height) => {
             const lineHeight = Number.parseFloat(getComputedStyle(content).lineHeight);
-            setOverflowing(Number.isFinite(lineHeight) && content.scrollHeight > lineHeight * collapsedLines + 1);
-        };
-        measure();
-        const observer = new ResizeObserver(measure);
-        observer.observe(content);
-        return () => observer.disconnect();
+            setOverflowing(Number.isFinite(lineHeight) && height > lineHeight * collapsedLines + 1);
+        });
     }, [collapsedLines, safeText]);
 
     return (
         <div className={`expandable-rich-text ${overflowing ? 'has-overflow' : ''} ${expanded ? 'expanded' : ''}`}>
             <div
-                ref={contentRef}
                 className={`${className} expandable-rich-text-content`}
                 style={{ '--collapsed-lines': collapsedLines } as CSSProperties}>
-                <RichText text={safeText} onPid={onPid} highlightTerms={highlightTerms} />
+                <div ref={contentRef}><RichText text={safeText} onPid={onPid} highlightTerms={highlightTerms} /></div>
             </div>
             {overflowing && (
                 <button
