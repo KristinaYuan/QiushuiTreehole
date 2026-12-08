@@ -27,7 +27,7 @@ export function DocumentationPage() {
                     <Book2Regular size={16} />
                     使用文档
                 </span>
-                <h1>Treehole Art</h1>
+                <h1>秋水（QiushuiTreehole）</h1>
                 <p>一个现代、简洁且适配多端的北大树洞第三方界面，基于 React 和 TypeScript 构建。</p>
             </header>
 
@@ -94,29 +94,30 @@ export function DocumentationPage() {
                 </div>
                 <div className="documentation-about">
                     <p>
-                        Treehole Art 是使用 React 与 TypeScript 构建的开源用户脚本。它只替换浏览器中的页面界面，
+                        秋水 v{__APP_VERSION__} 由 Unirevora 维护。脚本只替换浏览器中的页面界面，
                         直接复用当前浏览器已有的树洞登录状态与接口，不记录或导出登录 Token。
                     </p>
                     <p>
                         本项目并非北京大学或北大树洞官方产品。涉及发布、评论、点赞等操作时，数据会直接发送给树洞服务，不会经过第三方服务器。
                     </p>
                     <p>
-                        对项目有任何疑问或建议，欢迎在 GitHub 上提交 Issue 或 Pull Request。也可以通过邮件联系作者：
-                        <a
-                            href="mailto:zhuozhiyongde@126.com"
-                            target="_blank"
-                            rel="noreferrer"
-                            className="documentation-email">
-                            zhuozhiyongde@126.com
+                        秋水基于{' '}
+                        <a href="https://github.com/zhuozhiyongde/Treehole-Art" target="_blank" rel="noreferrer">
+                            Treehole-Art
                         </a>
+                        {' '}开发。感谢原作者{' '}
+                        <a href="https://github.com/zhuozhiyongde" target="_blank" rel="noreferrer">
+                            Arthals
+                        </a>
+                        {' '}和上游贡献者。
                     </p>
                     <div className="documentation-links">
-                        <a href="https://github.com/zhuozhiyongde/Treehole-Art" target="_blank" rel="noreferrer">
+                        <a href="https://github.com/Unirevora/QiushuiTreehole" target="_blank" rel="noreferrer">
                             GitHub 源码
                         </a>
 
-                        <a href="https://arthals.ink" target="_blank" rel="noreferrer">
-                            Arthals' ink
+                        <a href="https://github.com/Unirevora/QiushuiTreehole/issues" target="_blank" rel="noreferrer">
+                            问题反馈
                         </a>
                         <span>GNU GPL v3.0</span>
                     </div>

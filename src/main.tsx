@@ -22,17 +22,17 @@ const isNewTreeholePage = window.location.hostname === "treehole.pku.edu.cn"
 if (isNewTreeholePage) {
   window.location.replace("https://treehole.pku.edu.cn/web/");
 } else {
-  startTreeholeArt();
+  startQiushuiTreehole();
 }
 
-function startTreeholeArt() {
+function startQiushuiTreehole() {
   const isLocal = /^(localhost|127\.0\.0\.1)$/.test(window.location.hostname);
   const isTreeholeWeb = window.location.hostname === "treehole.pku.edu.cn"
     && /^\/web\/?$/.test(window.location.pathname);
   let officialPageObserver: MutationObserver | null = null;
 
   function removeOfficialPage() {
-    const selector = 'script, style:not(#treehole-art-styles), link[rel="stylesheet"], link[rel="preload"], link[rel="prefetch"], body > #app';
+    const selector = 'script, style:not(#qiushui-treehole-styles), link[rel="stylesheet"], link[rel="preload"], link[rel="prefetch"], body > #app';
     const removeMatches = (scope: ParentNode) => {
       scope.querySelectorAll(selector).forEach((node) => node.remove());
     };
@@ -63,26 +63,26 @@ function startTreeholeArt() {
         .querySelectorAll('script, style, link[rel="stylesheet"], link[rel="preload"], link[rel="prefetch"], body > #app')
         .forEach((node) => node.remove());
     }
-    document.documentElement.classList.add("treehole-art-active");
+    document.documentElement.classList.add("qiushui-treehole-active");
     document.querySelectorAll('link[rel~="icon"]').forEach((icon) => icon.remove());
     const icon = document.createElement("link");
     icon.rel = "icon";
     icon.type = "image/svg+xml";
     icon.href = faviconUrl;
     document.head.appendChild(icon);
-    if (!document.getElementById("treehole-art-styles")) {
+    if (!document.getElementById("qiushui-treehole-styles")) {
       const style = document.createElement("style");
-      style.id = "treehole-art-styles";
+      style.id = "qiushui-treehole-styles";
       const interfaceFontStyles = interfaceFont
         ? `@font-face{font-family:QiushuiQihei;src:url("${interfaceFont}") format("woff2");font-display:swap;}`
         : "";
       style.textContent = [headingFontStyles, interfaceFontStyles, styles].join("\n");
       document.head.appendChild(style);
     }
-    let root = document.getElementById("treehole-art-root") ?? document.getElementById("root");
+    let root = document.getElementById("qiushui-treehole-root") ?? document.getElementById("root");
     if (!root) {
       root = document.createElement("div");
-      root.id = "treehole-art-root";
+      root.id = "qiushui-treehole-root";
       document.body.appendChild(root);
     }
     createRoot(root).render(

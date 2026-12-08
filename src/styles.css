@@ -119,52 +119,52 @@
     0 14px 34px -16px rgba(0, 0, 0, 0.5);
 }
 
-html.treehole-art-active body > #app {
+html.qiushui-treehole-active body > #app {
   display: none !important;
 }
 
-html.treehole-art-active :is(h1, h2, h3, .side-heading, .hole-detail-heading > strong) {
+html.qiushui-treehole-active :is(h1, h2, h3, .side-heading, .hole-detail-heading > strong) {
   font-family: var(--heading-font);
   font-weight: 600;
 }
 
-html.treehole-art-active,
-html.treehole-art-active body {
+html.qiushui-treehole-active,
+html.qiushui-treehole-active body {
   min-height: 100%;
   margin: 0;
   background: var(--page);
 }
 
-html.treehole-art-active body {
+html.qiushui-treehole-active body {
   overflow-x: hidden;
 }
 
-html.treehole-art-active body.drawer-open {
+html.qiushui-treehole-active body.drawer-open {
   overflow: hidden;
 }
 
-html.treehole-art-active body.image-lightbox-open {
+html.qiushui-treehole-active body.image-lightbox-open {
   overflow: hidden;
 }
 
 #root,
-#treehole-art-root {
+#qiushui-treehole-root {
   min-height: 100vh;
 }
 
-#treehole-art-root *,
+#qiushui-treehole-root *,
 #root * {
   box-sizing: border-box;
   letter-spacing: 0;
 }
 
-html.treehole-art-active,
-html.treehole-art-active * {
+html.qiushui-treehole-active,
+html.qiushui-treehole-active * {
   scrollbar-width: none;
 }
 
-html.treehole-art-active::-webkit-scrollbar,
-html.treehole-art-active *::-webkit-scrollbar {
+html.qiushui-treehole-active::-webkit-scrollbar,
+html.qiushui-treehole-active *::-webkit-scrollbar {
   display: none;
   width: 0;
   height: 0;
@@ -1444,8 +1444,7 @@ button:disabled {
   gap: 11px;
 }
 
-.documentation-email {
-  margin-left: 0.35em;
+.documentation-about p a {
   color: var(--accent);
   font-weight: 650;
   overflow-wrap: anywhere;
@@ -1456,7 +1455,7 @@ button:disabled {
   transition: color 140ms ease, text-decoration-color 140ms ease;
 }
 
-.documentation-email:hover {
+.documentation-about p a:hover {
   color: var(--pku-red-emphasis);
   text-decoration-color: currentColor;
 }
@@ -4318,18 +4317,18 @@ button:disabled {
   position: relative;
 }
 
-html.treehole-art-active :is(.left-rail, .composer, .right-rail > section) {
+html.qiushui-treehole-active :is(.left-rail, .composer, .right-rail > section) {
   box-shadow: none;
 }
 
-html.treehole-art-active :is(.search-box, .topbar-actions, .feed-tag-picker .tag-picker-trigger,
+html.qiushui-treehole-active :is(.search-box, .topbar-actions, .feed-tag-picker .tag-picker-trigger,
     .left-rail, .composer, .right-rail > section, .feed > .hole-row, .feed > .comments-inline,
     .mobile-nav, .search-history, .popover) {
   isolation: isolate;
   background-color: transparent;
 }
 
-html.treehole-art-active :is(.search-box, .topbar-actions, .feed-tag-picker .tag-picker-trigger,
+html.qiushui-treehole-active :is(.search-box, .topbar-actions, .feed-tag-picker .tag-picker-trigger,
     .left-rail, .composer, .right-rail > section, .feed > .hole-row, .feed > .comments-inline,
     .mobile-nav, .search-history, .popover)::before {
   position: absolute;
@@ -4355,12 +4354,12 @@ html.treehole-art-active :is(.search-box, .topbar-actions, .feed-tag-picker .tag
 
 @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   @media not (prefers-reduced-transparency: reduce) {
-    html.treehole-art-active {
+    html.qiushui-treehole-active {
       --frosted-fill: var(--glass-panel-fill);
       --frosted-filter: blur(var(--control-blur)) saturate(var(--glass-saturation));
     }
 
-    html.treehole-art-active :is(.search-box, .topbar-actions, .feed-tag-picker .tag-picker-trigger)::before {
+    html.qiushui-treehole-active :is(.search-box, .topbar-actions, .feed-tag-picker .tag-picker-trigger)::before {
       --frosted-fill: var(--chrome-fill);
     }
   }

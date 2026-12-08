@@ -17,6 +17,7 @@ import {
 } from '../api';
 import { withoutBookmarkGroup } from '../lib/bookmarks';
 import { writeClipboard } from '../lib/clipboard';
+import { readPreference, writePreference } from '../lib/preferences';
 import { commentSender, copyTime } from '../lib/presentation';
 import { displayText } from '../normalize';
 import { matchesAdvancedQuery, parseQuery, type ParsedQuery } from '../search';
@@ -40,9 +41,7 @@ import type {
 } from '../types';
 
 const PAGE_SIZE = 8;
-const SEARCH_HISTORY_KEY = 'treehole-art-search-history';
 const SEARCH_HISTORY_LIMIT = 8;
-const BLOCKING_WORD_MODE_KEY = 'treehole-art-blocking-word-mode';
 
 function containsBlockingWord(hole: Hole, words: string[]) {
     const text = displayText(hole.text);
@@ -51,7 +50,7 @@ function containsBlockingWord(hole: Hole, words: string[]) {
 
 function loadSearchHistory() {
     try {
-        const stored = JSON.parse(localStorage.getItem(SEARCH_HISTORY_KEY) ?? '[]');
+        const stored = JSON.parse(readPreference('search-history') ?? '[]');
         return Array.isArray(stored)
             ? stored
                   .filter((item): item is string => typeof item === 'string' && Boolean(item.trim()))
@@ -65,11 +64,11 @@ function loadSearchHistory() {
 export function useAppController() {
     const [mode, setMode] = useState<FeedMode>('latest');
     const [themeMode, setThemeMode] = useState<ThemeMode>(() => {
-        const stored = localStorage.getItem('treehole-art-theme');
+        const stored = readPreference('theme');
         return stored === 'light' || stored === 'dark' || stored === 'system' ? stored : 'system';
     });
     const [commentViewMode, setCommentViewMode] = useState<CommentViewMode>(() =>
-        localStorage.getItem('treehole-art-comment-view') === 'inline' ? 'inline' : 'modal',
+        readPreference('comment-view') === 'inline' ? 'inline' : 'modal',
     );
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
     const [docsOpen, setDocsOpen] = useState(false);
@@ -82,7 +81,7 @@ export function useAppController() {
     const [bookmarkGroups, setBookmarkGroups] = useState<BookmarkGroup[]>([]);
     const [blockingWords, setBlockingWords] = useState<string[]>([]);
     const [blockingWordMode, setBlockingWordMode] = useState<BlockingWordMode>(() =>
-        localStorage.getItem(BLOCKING_WORD_MODE_KEY) === 'hide' ? 'hide' : 'collapse',
+        readPreference('blocking-word-mode') === 'hide' ? 'hide' : 'collapse',
     );
     const [postingIdentities, setPostingIdentities] = useState<PostingIdentity[]>([]);
     const [holes, setHoles] = useState<Hole[]>([]);
@@ -134,7 +133,7 @@ export function useAppController() {
 
     useEffect(() => {
         updateTheme(themeMode);
-        localStorage.setItem('treehole-art-theme', themeMode);
+        writePreference('theme', themeMode);
         const media = matchMedia('(prefers-color-scheme: dark)');
         const listener = () => themeMode === 'system' && updateTheme(themeMode);
         media.addEventListener('change', listener);
@@ -142,15 +141,15 @@ export function useAppController() {
     }, [themeMode, updateTheme]);
 
     useEffect(() => {
-        localStorage.setItem('treehole-art-comment-view', commentViewMode);
+        writePreference('comment-view', commentViewMode);
     }, [commentViewMode]);
 
     useEffect(() => {
-        localStorage.setItem(SEARCH_HISTORY_KEY, JSON.stringify(recentSearches));
+        writePreference('search-history', JSON.stringify(recentSearches));
     }, [recentSearches]);
 
     useEffect(() => {
-        localStorage.setItem(BLOCKING_WORD_MODE_KEY, blockingWordMode);
+        writePreference('blocking-word-mode', blockingWordMode);
     }, [blockingWordMode]);
 
     useEffect(() => {

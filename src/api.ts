@@ -1,5 +1,6 @@
 import { addMockComment, commentsForHole, mockBookmarks, mockHoles, mockTags, setMockBestAnswer } from './mock';
 import { normalizeComment, resolveCommentTotal } from './normalize';
+import { readPreference, writePreference } from './lib/preferences';
 import type {
     BookmarkGroup,
     FeedMode,
@@ -337,7 +338,7 @@ export async function fetchBookmarks(): Promise<BookmarkGroup[]> {
 
 export async function fetchBlockingWords(): Promise<string[]> {
     if (isDemo) {
-        const stored = localStorage.getItem('treehole-art-blocking-words') ?? '';
+        const stored = readPreference('blocking-words') ?? '';
         return stored
             .split('|')
             .map((word) => word.trim())
@@ -353,7 +354,7 @@ export async function fetchBlockingWords(): Promise<string[]> {
 export async function updateBlockingWords(words: string[]) {
     const normalized = [...new Set(words.map((word) => word.trim()).filter(Boolean))];
     if (isDemo) {
-        localStorage.setItem('treehole-art-blocking-words', normalized.join('|'));
+        writePreference('blocking-words', normalized.join('|'));
         await waitForDemo();
         return;
     }
@@ -383,7 +384,7 @@ const demoNotifications: Record<NotificationType, NotificationMessage[]> = {
             id: 2,
             type: 1,
             timestamp: Math.floor(Date.now() / 1000) - 2 * 3600,
-            content: '欢迎使用Treehole-Art。',
+            content: '欢迎使用秋水（QiushuiTreehole）。',
             is_read: 0,
         },
     ],

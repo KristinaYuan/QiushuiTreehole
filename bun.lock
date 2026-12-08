@@ -2,7 +2,7 @@
   "lockfileVersion": 1,
   "workspaces": {
     "": {
-      "name": "treehole-art",
+      "name": "qiushui-treehole",
       "dependencies": {
         "@mingcute/react": "^3.0.2",
         "react": "^19.1.1",

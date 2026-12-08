@@ -65,7 +65,7 @@ if (args.size > 0) {
 }
 
 const version = packageJson.version;
-const tag = `v${version}`;
+const tag = `qiushui-v${version}`;
 const region = process.env.CDN_REGION || "ap-beijing";
 const objectKey =
   process.env.CDN_OBJECT_KEY || "release/QiushuiTreehole.user.js";
@@ -296,7 +296,7 @@ async function publishGitHubDraft(
     "--repo",
     githubRepository,
     "--title",
-    `秋水 ${tag}`,
+    `秋水 v${version}`,
     "--notes",
     notes,
     "--draft",
@@ -384,7 +384,7 @@ async function main(): Promise<void> {
     }
   }
 
-  console.log(`[Release] 秋水 ${tag}`);
+  console.log(`[Release] 秋水 v${version}（${tag}）`);
   console.log("[检查] 运行测试");
   await run(["bun", "test"]);
   console.log("[构建] 生成用户脚本");

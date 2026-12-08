@@ -1,15 +1,15 @@
 {
-  "name": "treehole-art",
+  "name": "qiushui-treehole",
   "private": true,
-  "version": "1.2.3",
+  "version": "1.0.0",
   "license": "GPL-3.0 license",
   "packageManager": "bun@1.2.20",
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "dev:userscript": "TREEHOLE_ART=1 vite",
+    "dev:userscript": "QIUSHUI_TREEHOLE=1 vite",
     "build": "tsc -b && vite build",
-    "build:userscript": "tsc -b && TREEHOLE_ART=1 ENABLE_COPY=0 vite build && TREEHOLE_ART=1 ENABLE_COPY=1 vite build",
+    "build:userscript": "tsc -b && QIUSHUI_TREEHOLE=1 ENABLE_COPY=0 vite build && QIUSHUI_TREEHOLE=1 ENABLE_COPY=1 vite build",
     "release": "bun scripts/release.ts",
     "test": "vitest run",
     "preview": "vite preview"

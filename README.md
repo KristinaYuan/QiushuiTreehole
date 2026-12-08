@@ -2,6 +2,8 @@
 
 秋水是一个北大树洞网页版用户脚本，可通过 Tampermonkey 运行。
 
+[查看发行版本并安装](https://github.com/Unirevora/QiushuiTreehole/releases/latest)
+
 **上游项目**　秋水基于 Arthals（[@zhuozhiyongde](https://github.com/zhuozhiyongde)）开发的 [Treehole-Art](https://github.com/zhuozhiyongde/Treehole-Art)。感谢原作者和上游贡献者。
 
 ## 本地开发

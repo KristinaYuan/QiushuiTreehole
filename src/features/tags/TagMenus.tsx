@@ -226,7 +226,7 @@ export function SideTagMenu({
         setOpenGroupId(undefined);
     };
 
-    const portalHost = document.getElementById('treehole-art-root') ?? document.getElementById('root') ?? document.body;
+    const portalHost = document.getElementById('qiushui-treehole-root') ?? document.getElementById('root') ?? document.body;
 
     return (
         <div className="side-tag-menu" ref={rootRef}>

@@ -48,7 +48,7 @@
 1. 为 changelog 和已有暂存改动创建 GPG 签名提交。
 2. 运行全部测试并构建发布产物。
 3. 校验产物中的 `@version`、确认未残留 CDN 更新地址，并核对复制功能开关。
-4. 创建或更新 `v<版本号>` GitHub Release 草稿，并上传公开发布附件。
+4. 创建或更新 `qiushui-v<版本号>` GitHub Release 草稿，并上传普通版用户脚本。原有 `v<版本号>` 标签用于保留上游版本记录。
 5. 将发布产物上传到配置的 CDN。
 6. 刷新 `https://cdn.arthals.ink/release/` 目录的 CDN 缓存。
 7. 将 GitHub Release 从草稿发布为正式版本。

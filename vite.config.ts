@@ -3,7 +3,7 @@ import react from '@vitejs/plugin-react';
 import monkey from 'vite-plugin-monkey';
 import { readFileSync } from 'node:fs';
 
-const isUserscript = process.env.TREEHOLE_ART === '1';
+const isUserscript = process.env.QIUSHUI_TREEHOLE === '1';
 const enableCopy = process.env.ENABLE_COPY === '1';
 const { version } = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8')) as { version: string };
 const repository = 'https://github.com/Unirevora/QiushuiTreehole';
@@ -13,6 +13,7 @@ const fileName = enableCopy ? 'QiushuiTreehole-copy.user.js' : 'QiushuiTreehole.
 
 export default defineConfig({
     define: {
+        __APP_VERSION__: JSON.stringify(version),
         __ENABLE_COPY__: JSON.stringify(enableCopy),
     },
     build: {
