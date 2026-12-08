@@ -56,12 +56,13 @@ function CommentRow({
     const sender = commentSender(comment);
     const nickname = displayText(comment.exclusive_id_info?.exclusive_id).trim();
     const anonymous = displayText(comment.name_tag) || sender;
-    const color = commentColor(nickname ? anonymous : sender);
+    const isThreadOwner = Number(comment.is_lz) === 1 || sender === '洞主' || anonymous === '洞主';
+    const color = commentColor(isThreadOwner ? '洞主' : nickname ? anonymous : sender);
     const quoteColor = comment.quote ? commentColor(comment.quote.name_tag) : color;
     const isBestAnswer = Number(comment.reward_good) === 1;
     return (
         <article
-            className={`comment-row ${isBestAnswer ? 'is-best-answer' : ''}`}
+            className={`comment-row${isThreadOwner ? ' is-thread-owner' : ''}${isBestAnswer ? ' is-best-answer' : ''}`}
             style={{ '--comment-color': color, '--quote-color': quoteColor } as CSSProperties}
             onClick={() => onReply(comment)}>
             {isBestAnswer && (

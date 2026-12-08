@@ -10,7 +10,8 @@ package-lock.json
 pnpm-lock.yaml
 yarn.lock
 
-reference/
+/reference/*
+!/reference/Qiushui-Design.md
 dist/
 dist-web/
 /src/font/

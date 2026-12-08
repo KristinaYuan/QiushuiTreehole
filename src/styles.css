@@ -2419,9 +2419,10 @@ button:disabled {
 }
 
 .comments-inline {
+  --inline-comment-gutter: 22px;
   display: flex;
   flex-direction: column;
-  padding: 0 22px 20px;
+  padding: 0 var(--inline-comment-gutter) 20px;
   border: 1px solid var(--border);
   border-top: 0;
   border-radius: 0 0 var(--radius-md) var(--radius-md);
@@ -2735,6 +2736,33 @@ button:disabled {
   border-block-start: 1px solid var(--sheet-divider);
   pointer-events: none;
   content: '';
+}
+
+.comment-row.is-thread-owner {
+  --owner-fill-gutter: var(--space-2);
+  isolation: isolate;
+}
+
+.comments-inline .comment-row.is-thread-owner {
+  --owner-fill-gutter: calc(var(--inline-comment-gutter) - var(--space-2));
+}
+
+.comment-row.is-thread-owner::after {
+  position: absolute;
+  z-index: -1;
+  inset-block: 0;
+  inset-inline: calc(-1 * var(--owner-fill-gutter));
+  background-color: color-mix(in srgb, var(--comment-color) 8%, transparent);
+  pointer-events: none;
+  content: '';
+}
+
+.comment-row + .comment-row.is-thread-owner::after {
+  inset-block-start: calc(-1 * var(--space-1));
+}
+
+.comment-row.is-thread-owner:has(+ .comment-row)::after {
+  inset-block-end: calc(-1 * var(--space-1));
 }
 
 .comment-row:hover {
@@ -4264,7 +4292,8 @@ button:disabled {
   }
 
   .comments-inline {
-    padding: 0 16px 16px;
+    --inline-comment-gutter: 16px;
+    padding-bottom: 16px;
   }
 
   .comments-inline .drawer-header {
