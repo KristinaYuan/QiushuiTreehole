@@ -95,6 +95,7 @@ export function AppView({ controller }: { controller: AppController }) {
         goHome,
         submitSearch,
         selectRecentSearch,
+        removeRecentSearch,
         clearRecentSearches,
         clearSearch,
         cycleTheme,
@@ -335,6 +336,7 @@ export function AppView({ controller }: { controller: AppController }) {
                     recentSearches={recentSearches}
                     onSubmitSearch={submitSearch}
                     onSelectRecentSearch={selectRecentSearch}
+                    onRemoveRecentSearch={removeRecentSearch}
                     onClearRecentSearches={clearRecentSearches}
                     onClearSearch={clearSearch}
                     unreadNotifications={unreadNotifications}

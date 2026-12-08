@@ -29,6 +29,7 @@ export function TopBar({
     recentSearches,
     onSubmitSearch,
     onSelectRecentSearch,
+    onRemoveRecentSearch,
     onClearRecentSearches,
     onClearSearch,
     unreadNotifications,
@@ -51,6 +52,7 @@ export function TopBar({
     recentSearches: string[];
     onSubmitSearch: (event: FormEvent) => void;
     onSelectRecentSearch: (source: string) => void;
+    onRemoveRecentSearch: (source: string) => void;
     onClearRecentSearches: () => void;
     onClearSearch: () => void;
     unreadNotifications: number;
@@ -137,27 +139,54 @@ export function TopBar({
                     搜索
                 </button>
                 {searchHistoryOpen && recentSearches.length > 0 && (
-                    <div id="recent-searches" className="search-history" aria-label="最近搜索">
+                    <div
+                        id="recent-searches"
+                        className="search-history"
+                        aria-label="最近搜索"
+                        onMouseDown={(event) => {
+                            // Safari can blur the input and close the menu before a button's click.
+                            if (event.button === 0) event.preventDefault();
+                        }}
+                    >
                         <div className="search-history-heading">
                             <span>最近搜索</span>
-                            <button type="button" onClick={onClearRecentSearches}>
+                            <button
+                                type="button"
+                                onClick={() => {
+                                    searchRef.current?.focus({ preventScroll: true });
+                                    onClearRecentSearches();
+                                }}
+                            >
                                 清除
                             </button>
                         </div>
                         <div className="search-history-list">
                             {recentSearches.map((query) => (
-                                <button
-                                    type="button"
-                                    key={query}
-                                    title={query}
-                                    onClick={() => {
-                                        onSelectRecentSearch(query);
-                                        setSearchHistoryOpen(false);
-                                    }}
-                                >
-                                    <Search2Regular size={14} />
-                                    <span>{query}</span>
-                                </button>
+                                <div key={query} className="search-history-row">
+                                    <button
+                                        type="button"
+                                        className="search-history-query"
+                                        title={query}
+                                        onClick={() => {
+                                            onSelectRecentSearch(query);
+                                            setSearchHistoryOpen(false);
+                                        }}
+                                    >
+                                        <Search2Regular size={14} />
+                                        <span>{query}</span>
+                                    </button>
+                                    <IconButton
+                                        label={`删除搜索记录：${query}`}
+                                        title="删除这条记录"
+                                        data-tooltip={undefined}
+                                        onClick={() => {
+                                            searchRef.current?.focus({ preventScroll: true });
+                                            onRemoveRecentSearch(query);
+                                        }}
+                                    >
+                                        <CloseRegular size={14} />
+                                    </IconButton>
+                                </div>
                             ))}
                         </div>
                     </div>

@@ -274,6 +274,9 @@ export function useAppController() {
         activateSearch(source);
     };
 
+    const removeRecentSearch = (source: string) =>
+        setRecentSearches((current) => current.filter((item) => item !== source));
+
     const clearRecentSearches = () => setRecentSearches([]);
 
     const clearSearch = () => {
@@ -419,6 +422,7 @@ export function useAppController() {
         goHome,
         submitSearch,
         selectRecentSearch,
+        removeRecentSearch,
         clearRecentSearches,
         clearSearch,
         cycleTheme,

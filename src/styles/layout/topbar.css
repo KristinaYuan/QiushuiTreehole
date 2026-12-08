@@ -191,11 +191,22 @@
   gap: 2px;
 }
 
-.search-history-list > button {
+.search-history-row {
   display: flex;
+  gap: 2px;
+  min-width: 0;
+}
+
+.search-history-row > .icon-button {
+  border-radius: 8px;
+}
+
+.search-history-query {
+  display: flex;
+  flex: 1;
   align-items: center;
   gap: 9px;
-  width: 100%;
+  min-width: 0;
   height: 34px;
   padding: 0 9px;
   border: 0;
@@ -206,18 +217,18 @@
   text-align: left;
 }
 
-.search-history-list > button:hover,
-.search-history-list > button:focus-visible {
+.search-history-query:hover,
+.search-history-query:focus-visible {
   background: var(--surface-hover);
   color: var(--text);
 }
 
-.search-history-list > button > svg {
+.search-history-query > svg {
   flex: 0 0 auto;
   color: var(--text-tertiary);
 }
 
-.search-history-list > button > span {
+.search-history-query > span {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
