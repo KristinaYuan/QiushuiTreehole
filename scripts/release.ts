@@ -38,9 +38,6 @@ const changelogPath = fileURLToPath(
 const artifactPath = fileURLToPath(
   new URL("../dist/QiushuiTreehole.user.js", import.meta.url),
 );
-const copyArtifactPath = fileURLToPath(
-  new URL("../dist/QiushuiTreehole-copy.user.js", import.meta.url),
-);
 const packageJson = (await Bun.file(packageJsonPath).json()) as Record<
   string,
   unknown
@@ -69,14 +66,9 @@ const tag = `qiushui-v${version}`;
 const region = process.env.CDN_REGION || "ap-beijing";
 const objectKey =
   process.env.CDN_OBJECT_KEY || "release/QiushuiTreehole.user.js";
-const copyObjectKey =
-  process.env.CDN_COPY_OBJECT_KEY || "release/QiushuiTreehole-copy.user.js";
 const publicUrl =
   process.env.CDN_PUBLIC_URL ||
   "https://cdn.arthals.ink/release/QiushuiTreehole.user.js";
-const copyPublicUrl =
-  process.env.CDN_COPY_PUBLIC_URL ||
-  "https://cdn.arthals.ink/release/QiushuiTreehole-copy.user.js";
 const refreshUrl =
   process.env.CDN_REFRESH_URL || "https://cdn.arthals.ink/release/";
 const githubRepository =
@@ -203,10 +195,7 @@ async function advanceVersion(): Promise<string> {
   return nextVersion;
 }
 
-async function validateArtifact(
-  path: string,
-  copyEnabled: boolean,
-): Promise<void> {
+async function validateArtifact(path: string): Promise<void> {
   const artifact = Bun.file(path);
   if (!(await artifact.exists())) {
     throw new Error(`构建产物不存在：${path}`);
@@ -222,11 +211,8 @@ async function validateArtifact(
   if (content.includes("// @downloadURL") || content.includes("// @updateURL")) {
     throw new Error(`构建产物 ${path} 仍携带 CDN 更新地址`);
   }
-  const hasCopyFeature = content.includes("正文和评论");
-  if (hasCopyFeature !== copyEnabled) {
-    throw new Error(
-      `${path} 的复制功能状态错误：预期 ${copyEnabled ? "开启" : "关闭"}`,
-    );
+  if (!content.includes("正文和评论")) {
+    throw new Error(`${path} 缺少复制正文和评论功能`);
   }
 }
 
@@ -320,10 +306,6 @@ async function uploadToCdn(): Promise<void> {
     true,
   );
 
-  const uploads = [
-    { path: artifactPath, key: objectKey },
-    { path: copyArtifactPath, key: copyObjectKey },
-  ];
   const client = new S3Client({
     endpoint,
     region,
@@ -335,19 +317,17 @@ async function uploadToCdn(): Promise<void> {
   });
 
   try {
-    for (const upload of uploads) {
-      console.log(`[CDN] 上传 ${upload.path} -> s3://${bucket}/${upload.key}`);
-      const body = new Uint8Array(await Bun.file(upload.path).arrayBuffer());
-      await client.send(
-        new PutObjectCommand({
-          Bucket: bucket,
-          Key: upload.key,
-          Body: body,
-          CacheControl: "public, max-age=300",
-          ContentType: "application/javascript; charset=utf-8",
-        }),
-      );
-    }
+    console.log(`[CDN] 上传 ${artifactPath} -> s3://${bucket}/${objectKey}`);
+    const body = new Uint8Array(await Bun.file(artifactPath).arrayBuffer());
+    await client.send(
+      new PutObjectCommand({
+        Bucket: bucket,
+        Key: objectKey,
+        Body: body,
+        CacheControl: "public, max-age=300",
+        ContentType: "application/javascript; charset=utf-8",
+      }),
+    );
   } finally {
     client.destroy();
   }
@@ -389,12 +369,10 @@ async function main(): Promise<void> {
   await run(["bun", "test"]);
   console.log("[构建] 生成用户脚本");
   await run(["bun", "run", "build:userscript"]);
-  await validateArtifact(artifactPath, false);
-  await validateArtifact(copyArtifactPath, true);
+  await validateArtifact(artifactPath);
 
   if (dryRun) {
     console.log(`[演练完成] 将上传到 ${publicUrl}`);
-    console.log(`[演练完成] 将上传到 ${copyPublicUrl}`);
     if (!cdnOnly) {
       console.log(`[演练完成] 将创建 GitHub Release ${tag}`);
     }
@@ -424,7 +402,6 @@ async function main(): Promise<void> {
   }
 
   console.log(`[发布完成] ${publicUrl}`);
-  console.log(`[发布完成] ${copyPublicUrl}`);
 }
 
 main().catch((error: unknown) => {

@@ -5,6 +5,7 @@
 - 秋水（QiushuiTreehole）首个独立版本，提供北大树洞信息流、搜索、收藏、通知与屏蔽功能。
 - 更新界面排版，支持自定义背景，并改进评论与详情浮层。
 - 统一脚本、应用文档和工程标识，兼容旧版的浏览器设置。
+- 统一为一个安装包，支持复制正文或复制正文与评论。
 - 感谢 Arthals 开发 [Treehole-Art](https://github.com/zhuozhiyongde/Treehole-Art)，以及上游贡献者的工作。
 
 ## [Treehole-Art 1.2.2] - 2026-09-24

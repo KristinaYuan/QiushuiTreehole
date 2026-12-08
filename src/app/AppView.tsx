@@ -242,7 +242,7 @@ export function AppView({ controller }: { controller: AppController }) {
             } as CSSProperties : undefined}
             onClick={() => {
                 setBookmarkMenuPid(null);
-                if (__ENABLE_COPY__) setCopyMenuPid(null);
+                setCopyMenuPid(null);
                 setMobileMenuOpen(false);
             }}>
             {background && (
@@ -489,27 +489,23 @@ export function AppView({ controller }: { controller: AppController }) {
                                     <HoleRow
                                         hole={hole}
                                         bookmarkOpen={bookmarkMenuPid === hole.pid}
-                                        {...(__ENABLE_COPY__
-                                            ? {
-                                                  copyOpen: copyMenuPid === hole.pid,
-                                                  onOpenCopyMenu: () => {
-                                                      setBookmarkMenuPid(null);
-                                                      setCopyMenuPid((current) =>
-                                                          current === hole.pid ? null : hole.pid,
-                                                      );
-                                                  },
-                                                  onCopy: (includeComments: boolean) => {
-                                                      setCopyMenuPid(null);
-                                                      void copyHole?.(hole, includeComments);
-                                                  },
-                                              }
-                                            : {})}
+                                        copyOpen={copyMenuPid === hole.pid}
+                                        onOpenCopyMenu={() => {
+                                            setBookmarkMenuPid(null);
+                                            setCopyMenuPid((current) =>
+                                                current === hole.pid ? null : hole.pid,
+                                            );
+                                        }}
+                                        onCopy={(includeComments: boolean) => {
+                                            setCopyMenuPid(null);
+                                            void copyHole(hole, includeComments);
+                                        }}
                                         bookmarkGroups={bookmarkGroups}
                                         bookmarkBusy={bookmarkBusy}
                                         praiseBusy={likingPids.has(hole.pid)}
                                         onOpenComments={() => openComments(hole)}
                                         onOpenBookmarkMenu={() => {
-                                            if (__ENABLE_COPY__) setCopyMenuPid(null);
+                                            setCopyMenuPid(null);
                                             setBookmarkMenuPid((current) => (current === hole.pid ? null : hole.pid));
                                         }}
                                         onToggleBookmarkDirect={() => void toggleBookmarkDirect(hole)}
@@ -617,21 +613,17 @@ export function AppView({ controller }: { controller: AppController }) {
                             <HoleRow
                                 hole={selectedHole}
                                 bookmarkOpen={bookmarkMenuPid === selectedHole.pid}
-                                {...(__ENABLE_COPY__
-                                    ? {
-                                          copyOpen: copyMenuPid === selectedHole.pid,
-                                          onOpenCopyMenu: () => {
-                                              setBookmarkMenuPid(null);
-                                              setCopyMenuPid((current) =>
-                                                  current === selectedHole.pid ? null : selectedHole.pid,
-                                              );
-                                          },
-                                          onCopy: (includeComments: boolean) => {
-                                              setCopyMenuPid(null);
-                                              void copyHole?.(selectedHole, includeComments);
-                                          },
-                                      }
-                                    : {})}
+                                copyOpen={copyMenuPid === selectedHole.pid}
+                                onOpenCopyMenu={() => {
+                                    setBookmarkMenuPid(null);
+                                    setCopyMenuPid((current) =>
+                                        current === selectedHole.pid ? null : selectedHole.pid,
+                                    );
+                                }}
+                                onCopy={(includeComments: boolean) => {
+                                    setCopyMenuPid(null);
+                                    void copyHole(selectedHole, includeComments);
+                                }}
                                 bookmarkGroups={bookmarkGroups}
                                 bookmarkBusy={bookmarkBusy}
                                 praiseBusy={likingPids.has(selectedHole.pid)}
@@ -641,7 +633,7 @@ export function AppView({ controller }: { controller: AppController }) {
                                         ?.scrollIntoView({ behavior: 'smooth' })
                                 }
                                 onOpenBookmarkMenu={() => {
-                                    if (__ENABLE_COPY__) setCopyMenuPid(null);
+                                    setCopyMenuPid(null);
                                     setBookmarkMenuPid((current) =>
                                         current === selectedHole.pid ? null : selectedHole.pid,
                                     );
@@ -717,21 +709,17 @@ export function AppView({ controller }: { controller: AppController }) {
                             <HoleRow
                                 hole={currentDetailHole}
                                 bookmarkOpen={bookmarkMenuPid === currentDetailHole.pid}
-                                {...(__ENABLE_COPY__
-                                    ? {
-                                          copyOpen: copyMenuPid === currentDetailHole.pid,
-                                          onOpenCopyMenu: () => {
-                                              setBookmarkMenuPid(null);
-                                              setCopyMenuPid((current) =>
-                                                  current === currentDetailHole.pid ? null : currentDetailHole.pid,
-                                              );
-                                          },
-                                          onCopy: (includeComments: boolean) => {
-                                              setCopyMenuPid(null);
-                                              void copyHole?.(currentDetailHole, includeComments);
-                                          },
-                                      }
-                                    : {})}
+                                copyOpen={copyMenuPid === currentDetailHole.pid}
+                                onOpenCopyMenu={() => {
+                                    setBookmarkMenuPid(null);
+                                    setCopyMenuPid((current) =>
+                                        current === currentDetailHole.pid ? null : currentDetailHole.pid,
+                                    );
+                                }}
+                                onCopy={(includeComments: boolean) => {
+                                    setCopyMenuPid(null);
+                                    void copyHole(currentDetailHole, includeComments);
+                                }}
                                 bookmarkGroups={bookmarkGroups}
                                 bookmarkBusy={bookmarkBusy}
                                 praiseBusy={likingPids.has(currentDetailHole.pid)}
@@ -741,7 +729,7 @@ export function AppView({ controller }: { controller: AppController }) {
                                         ?.scrollIntoView({ behavior: 'smooth' })
                                 }
                                 onOpenBookmarkMenu={() => {
-                                    if (__ENABLE_COPY__) setCopyMenuPid(null);
+                                    setCopyMenuPid(null);
                                     setBookmarkMenuPid((current) =>
                                         current === currentDetailHole.pid ? null : currentDetailHole.pid,
                                     );

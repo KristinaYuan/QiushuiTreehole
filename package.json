@@ -9,7 +9,7 @@
     "dev": "vite",
     "dev:userscript": "QIUSHUI_TREEHOLE=1 vite",
     "build": "tsc -b && vite build",
-    "build:userscript": "tsc -b && QIUSHUI_TREEHOLE=1 ENABLE_COPY=0 vite build && QIUSHUI_TREEHOLE=1 ENABLE_COPY=1 vite build",
+    "build:userscript": "tsc -b && QIUSHUI_TREEHOLE=1 vite build",
     "release": "bun scripts/release.ts",
     "test": "vitest run",
     "preview": "vite preview"
