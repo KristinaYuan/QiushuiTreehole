@@ -1,6 +1,5 @@
-import { CloseRegular } from '@mingcute/react/core-regular';
-import { useEffect, useRef, useState } from 'react';
-import { IconButton } from '../../components/IconButton';
+import { useRef, useState } from 'react';
+import { SettingsDialog } from './SettingsDialog';
 
 const backgroundKey = 'qiushui-custom-background';
 const backgroundEffectsKey = 'qiushui-background-effects';
@@ -70,10 +69,6 @@ export function BackgroundDialog({ background, effects, onChange, onEffectsChang
     const [busy, setBusy] = useState(false);
     const [error, setError] = useState('');
 
-    useEffect(() => {
-        if (dialog.current && !dialog.current.open) dialog.current.showModal();
-    }, []);
-
     const saveBackground = (value: string | null) => {
         try {
             if (value === null) localStorage.removeItem(backgroundKey);
@@ -114,13 +109,12 @@ export function BackgroundDialog({ background, effects, onChange, onEffectsChang
     };
 
     return (
-        <dialog ref={dialog} className="background-dialog" aria-labelledby="background-title" onClose={onClose}>
-            <header>
-                <h2 id="background-title">自定义背景</h2>
-                <IconButton label="关闭背景设置" onClick={() => dialog.current?.close()}>
-                    <CloseRegular size={19} />
-                </IconButton>
-            </header>
+        <SettingsDialog
+            title="自定义背景"
+            titleId="background-title"
+            closeLabel="关闭背景设置"
+            dialogRef={dialog}
+            onClose={onClose}>
             <div className="background-settings">
                 <p>选择本机图片，设置保存在此浏览器。</p>
                 {background && (
@@ -172,6 +166,6 @@ export function BackgroundDialog({ background, effects, onChange, onEffectsChang
                 {busy && <p role="status">正在处理图片…</p>}
                 {error && <p className="background-error" role="alert">{error}</p>}
             </div>
-        </dialog>
+        </SettingsDialog>
     );
 }

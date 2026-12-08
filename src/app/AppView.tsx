@@ -174,10 +174,6 @@ export function AppView({ controller }: { controller: AppController }) {
     const renderSideTools = (tagMenuPlacement: 'left' | 'right') => (
         <>
             <section className="side-bookmarks-section">
-                <div className="side-heading">
-                    <span>收藏夹</span>
-                    <BookmarkRegular size={17} />
-                </div>
                 <SideBookmarkMenu
                     groups={bookmarkGroups}
                     active={!docsOpen && mode === 'bookmarks'}
@@ -208,6 +204,7 @@ export function AppView({ controller }: { controller: AppController }) {
                 <button
                     type="button"
                     className="side-settings-button"
+                    aria-haspopup="dialog"
                     onClick={() => {
                         setBlockingWordsOpen(true);
                         setMobileMenuOpen(false);
@@ -778,14 +775,15 @@ export function AppView({ controller }: { controller: AppController }) {
                 onOpenHole={(pid) => void openHoleDetails(pid)}
                 onReadChanged={refreshUnreadCount}
             />
-            <BlockingWordsDialog
-                open={blockingWordsOpen}
-                words={blockingWords}
-                mode={blockingWordMode}
-                busy={blockingWordsBusy}
-                onClose={() => setBlockingWordsOpen(false)}
-                onSave={(words, nextMode) => void saveBlockingWords(words, nextMode)}
-            />
+            {blockingWordsOpen && (
+                <BlockingWordsDialog
+                    words={blockingWords}
+                    mode={blockingWordMode}
+                    busy={blockingWordsBusy}
+                    onClose={() => setBlockingWordsOpen(false)}
+                    onSave={(words, nextMode) => void saveBlockingWords(words, nextMode)}
+                />
+            )}
             {backgroundOpen && (
                 <BackgroundDialog
                     background={background}

@@ -17,6 +17,7 @@ import { displayText } from '../../normalize';
 import { formatTime, fullTime } from '../../lib/presentation';
 import type { BlockingWordMode, BookmarkGroup, Hole } from '../../types';
 import { BookmarkMenu } from '../bookmarks/BookmarkMenu';
+import { bookmarkCount } from '../../lib/bookmarks';
 import { QuotedHole } from './QuotedHole';
 
 function tagTone(id?: number) {
@@ -89,6 +90,7 @@ export function HoleRow({
     const tone = tagTone(hole.label_info?.id ?? hole.pid);
     const referencedPid = referencedPidFor(hole);
     const praiseCount = hole.praise_num_show ?? hole.praise_num ?? 0;
+    const totalBookmarks = bookmarkCount(hole);
     const isBounty = Number(hole.kind) === 1;
     const rewardCost = Number(hole.reward_cost);
     const hasRewardCost = Number.isFinite(rewardCost) && rewardCost > 0;
@@ -186,6 +188,7 @@ export function HoleRow({
                         type="button"
                         className={`bookmark-main ${hole.is_follow ? 'is-active' : ''}`}
                         aria-label={hole.is_follow ? '取消收藏' : '收藏'}
+                        aria-description={totalBookmarks === undefined ? undefined : `${totalBookmarks} 人收藏`}
                         aria-pressed={hole.is_follow === 1}
                         disabled={bookmarkBusy}
                         onClick={(event) => {
@@ -194,6 +197,7 @@ export function HoleRow({
                         }}>
                         {hole.is_follow ? <BookmarkFilled size={17} /> : <BookmarkRegular size={17} />}
                         <span>{hole.is_follow ? '已收藏' : '收藏'}</span>
+                        {totalBookmarks !== undefined && <span className="bookmark-count">{totalBookmarks}</span>}
                     </button>
                     <button
                         type="button"

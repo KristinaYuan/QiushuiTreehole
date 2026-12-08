@@ -15,7 +15,7 @@ import {
     toggleHolePraise,
     updateBlockingWords,
 } from '../api';
-import { withoutBookmarkGroup } from '../lib/bookmarks';
+import { withBookmarkState, withoutBookmarkGroup } from '../lib/bookmarks';
 import { writeClipboard } from '../lib/clipboard';
 import { readPreference, writePreference } from '../lib/preferences';
 import { commentSender, copyTime } from '../lib/presentation';
@@ -525,17 +525,10 @@ export function useAppController() {
         const remove = hole.is_follow === 1 && previousGroupId === group.id;
         setBookmarkBusy(true);
         try {
-            await setBookmark(hole.pid, group.id, remove, hole.is_follow === 1);
-            updateHole(hole.pid, (current) => ({
-                ...current,
-                is_follow: remove ? 0 : 1,
-                bookmark: remove ? undefined : { bookmark: group },
-                attention_info: {
-                    ...current.attention_info,
-                    bookmark_id: remove ? undefined : group.id,
-                    bookmark_info: remove ? undefined : group,
-                },
-            }));
+            await setBookmark(hole.pid, group.id, remove, hole.is_follow === 1, () => {
+                updateHole(hole.pid, (current) => withBookmarkState(current, true));
+            });
+            updateHole(hole.pid, (current) => withBookmarkState(current, !remove, group));
             setBookmarkGroups((current) =>
                 current.map((item) => {
                     if (typeof item.hole_count !== 'number') return item;
@@ -566,16 +559,7 @@ export function useAppController() {
         setBookmarkBusy(true);
         try {
             await setBookmark(hole.pid, undefined, remove, hole.is_follow === 1);
-            updateHole(hole.pid, (current) => ({
-                ...current,
-                is_follow: remove ? 0 : 1,
-                bookmark: undefined,
-                attention_info: {
-                    ...current.attention_info,
-                    bookmark_id: undefined,
-                    bookmark_info: undefined,
-                },
-            }));
+            updateHole(hole.pid, (current) => withBookmarkState(current, !remove));
             if (remove && previousGroupId !== undefined) {
                 setBookmarkGroups((current) =>
                     current.map((item) =>
@@ -603,13 +587,10 @@ export function useAppController() {
             const previousGroupId = hole.bookmark?.bookmark?.id ?? hole.attention_info?.bookmark_id;
             const group = await createBookmark(name);
             setBookmarkGroups((current) => [...current, { ...group, hole_count: 0 }]);
-            await setBookmark(hole.pid, group.id, false, hole.is_follow === 1);
-            updateHole(hole.pid, (current) => ({
-                ...current,
-                is_follow: 1,
-                bookmark: { bookmark: group },
-                attention_info: { ...current.attention_info, bookmark_id: group.id, bookmark_info: group },
-            }));
+            await setBookmark(hole.pid, group.id, false, hole.is_follow === 1, () => {
+                updateHole(hole.pid, (current) => withBookmarkState(current, true));
+            });
+            updateHole(hole.pid, (current) => withBookmarkState(current, true, group));
             setBookmarkGroups((current) =>
                 current.map((item) => {
                     if (item.id === group.id) return { ...item, hole_count: 1 };

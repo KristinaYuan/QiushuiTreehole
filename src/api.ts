@@ -1,6 +1,7 @@
 import { addMockComment, commentsForHole, mockBookmarks, mockHoles, mockTags, setMockBestAnswer } from './mock';
 import { normalizeComment, resolveCommentTotal } from './normalize';
 import { readPreference, writePreference } from './lib/preferences';
+import { withBookmarkState } from './lib/bookmarks';
 import type {
     BookmarkGroup,
     FeedMode,
@@ -194,8 +195,6 @@ export async function fetchFeed(options: FeedRequest): Promise<PageResult<Hole>>
             items: items.slice(start, start + options.limit).map((hole) => ({
                 ...hole,
                 is_praise: hole.is_praise ?? 0,
-                praise_num: hole.praise_num ?? hole.likenum,
-                praise_num_show: hole.praise_num_show ?? hole.likenum,
             })),
             total: items.length,
             lastPage: Math.max(1, Math.ceil(items.length / options.limit)),
@@ -491,19 +490,19 @@ export async function deleteBookmark(id: number) {
     });
 }
 
-export async function setBookmark(pid: number, bookmarkId?: number, remove = false, alreadyFollowed = false) {
+export async function setBookmark(
+    pid: number,
+    bookmarkId?: number,
+    remove = false,
+    alreadyFollowed = false,
+    onFollowedBeforeMove?: () => void,
+) {
     if (isDemo) {
         await waitForDemo();
         const hole = mockHoles.find((item) => item.pid === pid);
         const group = mockBookmarks.find((item) => item.id === bookmarkId);
         if (hole) {
-            hole.is_follow = remove ? 0 : 1;
-            hole.bookmark = remove || !group ? undefined : { bookmark: group };
-            hole.attention_info = {
-                ...hole.attention_info,
-                bookmark_id: remove ? undefined : group?.id,
-                bookmark_info: remove ? undefined : group,
-            };
+            Object.assign(hole, withBookmarkState(hole, !remove, group));
         }
         return;
     }
@@ -519,6 +518,7 @@ export async function setBookmark(pid: number, bookmarkId?: number, remove = fal
             method: 'POST',
             body: JSON.stringify({ pid }),
         });
+        if (bookmarkId !== undefined) onFollowedBeforeMove?.();
     }
     if (bookmarkId === undefined) return;
     await chapiRequest<unknown>('/api/v3/hole/attention_update', {

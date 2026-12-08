@@ -720,6 +720,7 @@ button:disabled {
   min-height: 36px;
   max-height: 180px;
   padding: 2px 1px 6px;
+  overflow-y: auto;
   resize: none;
   border: 0;
   outline: 0;
@@ -728,10 +729,7 @@ button:disabled {
   font: inherit;
   font-size: 15px;
   line-height: 1.65;
-}
-
-.composer > textarea:focus {
-  min-height: 64px;
+  transition: height 200ms var(--glass-ease);
 }
 
 .composer > textarea::placeholder,
@@ -1899,6 +1897,10 @@ button:disabled {
   border-radius: 5px 2px 2px 5px;
 }
 
+.bookmark-count {
+  font-variant-numeric: tabular-nums;
+}
+
 .bookmark-anchor > .bookmark-menu-trigger {
   justify-content: center;
   width: 22px;
@@ -2393,7 +2395,26 @@ button:disabled {
 }
 
 .side-bookmark-create {
-  color: var(--text-secondary) !important;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  min-height: 30px;
+  padding: 0 5px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--accent);
+  font: 600 11px var(--body-font);
+  white-space: nowrap;
+}
+
+.side-bookmark-create:hover,
+.side-bookmark-create[aria-expanded="true"] {
+  background: var(--tint-fill);
+}
+
+.side-bookmark-create svg {
+  color: currentColor;
 }
 
 .side-bookmark-row {
@@ -2530,7 +2551,7 @@ button:disabled {
   }
 }
 
-:is(.comments-drawer, .hole-detail-modal, .notification-dialog, .settings-dialog, .background-dialog) {
+:is(.comments-drawer, .hole-detail-modal, .notification-dialog, .settings-dialog, .preferences-dialog) {
   --sheet-gutter: 22px;
   overflow: hidden;
   border: 0;
@@ -3149,20 +3170,15 @@ button:disabled {
   letter-spacing: 0.01em;
 }
 
-.settings-dialog > header span {
-  color: var(--text-tertiary);
-  font-size: 11px;
-}
-
 .settings-dialog > header .icon-button,
-.background-dialog > header .icon-button,
+.preferences-dialog > header .icon-button,
 .drawer-close {
   border-radius: 50%;
   color: var(--text-tertiary);
 }
 
 .settings-dialog > header .icon-button:hover,
-.background-dialog > header .icon-button:hover,
+.preferences-dialog > header .icon-button:hover,
 .drawer-close:hover {
   background: var(--chrome-hover);
   color: var(--text);
@@ -3171,48 +3187,52 @@ button:disabled {
 .settings-content {
   flex: 1 1 auto;
   min-width: 0;
-  min-height: 220px;
-  padding: 20px 22px;
+  min-height: 0;
+  padding: 18px 22px 22px;
   overflow-x: hidden;
   overflow-y: auto;
 }
 
-.background-dialog {
+.preferences-dialog {
   width: min(440px, calc(100% - 32px));
   max-height: calc(100dvh - 32px);
   padding: 0;
   color: var(--text);
 }
 
-.background-dialog::backdrop {
+.preferences-dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.preferences-dialog::backdrop {
   background: var(--sheet-scrim);
 }
 
 @supports (backdrop-filter: blur(1px)) {
   @media (prefers-reduced-transparency: no-preference) {
-    .background-dialog::backdrop {
+    .preferences-dialog::backdrop {
       -webkit-backdrop-filter: blur(var(--sheet-blur)) saturate(1.08);
       backdrop-filter: blur(var(--sheet-blur)) saturate(1.08);
     }
   }
 }
 
-.background-dialog > header {
+.preferences-dialog > header {
   display: flex;
+  flex: 0 0 auto;
   align-items: center;
   justify-content: space-between;
   padding: 12px 18px 12px 22px;
   border-bottom: 1px solid var(--sheet-divider);
 }
 
-.background-dialog h2 {
+.preferences-dialog h2 {
   margin: 0;
   font-size: 21px;
   font-weight: 600;
   letter-spacing: 0.01em;
 }
-
-.background-settings { padding: 18px 22px 22px; }
 
 .background-settings p {
   margin: 0 0 14px;
@@ -3314,20 +3334,6 @@ button:disabled {
   padding: 0 0 18px;
   border: 0;
   border-bottom: 1px solid var(--border);
-}
-
-.blocking-mode-setting legend {
-  padding: 0;
-  color: var(--text);
-  font-size: 12px;
-  font-weight: 650;
-}
-
-.blocking-mode-setting > p {
-  margin: 4px 0 10px;
-  color: var(--text-tertiary);
-  font-size: 10px;
-  line-height: 1.6;
 }
 
 .blocking-mode-options {
@@ -3441,7 +3447,7 @@ button:disabled {
   font-size: 11px;
 }
 
-.settings-dialog > footer {
+:is(.settings-dialog, .preferences-dialog) > footer {
   display: flex;
   flex: 0 0 62px;
   align-items: center;
@@ -4306,12 +4312,12 @@ button:disabled {
     background-color 240ms var(--glass-ease), border-color 240ms var(--glass-ease);
 }
 
-:is(.search-history, .popover, .tag-picker-popover, .side-tag-submenu, .comments-inline) {
+:is(.search-history, .popover:not(:is(.tag-picker-popover, .side-tag-submenu)), .comments-inline) {
   animation: sheet-rise 260ms var(--glass-ease) backwards;
 }
 
-.background-dialog[open] { animation: sheet-rise 280ms var(--glass-ease) backwards; }
-.background-dialog[open]::backdrop { animation: fade-in 240ms ease-out both; }
+.preferences-dialog[open] { animation: sheet-rise 280ms var(--glass-ease) backwards; }
+.preferences-dialog[open]::backdrop { animation: fade-in 240ms ease-out both; }
 
 .composer,
 .right-rail > section,
@@ -4325,14 +4331,14 @@ html.qiushui-treehole-active :is(.left-rail, .composer, .right-rail > section) {
 
 html.qiushui-treehole-active :is(.search-box, .topbar-actions, .feed-tag-picker .tag-picker-trigger,
     .left-rail, .composer, .right-rail > section, .feed > .hole-row, .feed > .comments-inline,
-    .mobile-nav, .search-history, .popover) {
+    .mobile-nav, .search-history, .popover:not(:is(.tag-picker-popover, .side-tag-submenu))) {
   isolation: isolate;
   background-color: transparent;
 }
 
 html.qiushui-treehole-active :is(.search-box, .topbar-actions, .feed-tag-picker .tag-picker-trigger,
     .left-rail, .composer, .right-rail > section, .feed > .hole-row, .feed > .comments-inline,
-    .mobile-nav, .search-history, .popover)::before {
+    .mobile-nav, .search-history, .popover:not(:is(.tag-picker-popover, .side-tag-submenu)))::before {
   position: absolute;
   z-index: -1;
   inset: 0;
@@ -4344,6 +4350,13 @@ html.qiushui-treehole-active :is(.search-box, .topbar-actions, .feed-tag-picker 
   backdrop-filter: var(--frosted-filter, none);
   pointer-events: none;
   content: '';
+}
+
+html.qiushui-treehole-active :is(.tag-picker-popover, .side-tag-submenu) {
+  background-color: var(--frosted-fill, var(--surface-raised));
+  box-shadow: inset 0 0 0 1px var(--chrome-edge), var(--sheet-shadow);
+  -webkit-backdrop-filter: var(--frosted-filter, none);
+  backdrop-filter: var(--frosted-filter, none);
 }
 
 .feed > .hole-row:has(.popover) {

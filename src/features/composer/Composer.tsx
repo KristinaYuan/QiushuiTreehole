@@ -14,6 +14,22 @@ import { IconButton } from '../../components/IconButton';
 import { TagPicker } from '../tags/TagMenus';
 import { PostingIdentityControls } from './PostingIdentityControls';
 
+function resizeComposer(textarea: HTMLTextAreaElement) {
+    const from = textarea.getBoundingClientRect().height;
+    const scrollTop = textarea.scrollTop;
+    const limit = Number.parseFloat(getComputedStyle(textarea).maxHeight);
+
+    // Shrink temporarily to measure the content, then animate from the visible height.
+    textarea.style.transition = 'none';
+    textarea.style.height = '0px';
+    const to = Math.min(textarea.scrollHeight, limit);
+    textarea.style.height = `${from}px`;
+    void textarea.offsetHeight;
+    textarea.style.removeProperty('transition');
+    textarea.style.height = `${to}px`;
+    textarea.scrollTop = scrollTop;
+}
+
 export function Composer({
     tags,
     identities,
@@ -39,10 +55,22 @@ export function Composer({
 
     useLayoutEffect(() => {
         const textarea = textareaRef.current;
-        if (!textarea) return;
-        textarea.style.height = '';
-        if (text) textarea.style.height = `${textarea.scrollHeight}px`;
+        if (textarea) resizeComposer(textarea);
     }, [text]);
+
+    useEffect(() => {
+        const textarea = textareaRef.current;
+        if (!textarea) return;
+        let width = textarea.getBoundingClientRect().width;
+        const observer = new ResizeObserver(() => {
+            const nextWidth = textarea.getBoundingClientRect().width;
+            if (nextWidth === width) return;
+            width = nextWidth;
+            resizeComposer(textarea);
+        });
+        observer.observe(textarea);
+        return () => observer.disconnect();
+    }, []);
 
     useEffect(
         () => () => {
