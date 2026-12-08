@@ -1,21 +1,23 @@
 import type { CSSProperties } from 'react';
-import { useLayoutEffect, useRef, useState } from 'react';
+import { Fragment, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { displayText } from '../normalize';
+
+const NO_HIGHLIGHTS: readonly string[] = [];
 
 function escapeRegExp(value: string) {
     return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
-function HighlightedText({ text, terms = [] }: { text: unknown; terms?: string[] }) {
-    const safeText = displayText(text);
+function createHighlighter(terms: readonly string[]) {
     const usefulTerms = [...new Set(terms.map((term) => term.trim()).filter(Boolean))].sort(
         (left, right) => right.length - left.length,
     );
-    if (!usefulTerms.length) return safeText;
+    if (!usefulTerms.length) return (text: string) => text;
     const pattern = new RegExp(`(${usefulTerms.map(escapeRegExp).join('|')})`, 'giu');
-    return safeText.split(pattern).map((piece, index) =>
-        usefulTerms.some((term) => term.toLocaleLowerCase() === piece.toLocaleLowerCase()) ? (
-            <mark className="search-highlight" key={`${piece}-${index}`}>
+    const foldedTerms = new Set(usefulTerms.map((term) => term.toLocaleLowerCase()));
+    return (text: string) => text.split(pattern).map((piece, index) =>
+        foldedTerms.has(piece.toLocaleLowerCase()) ? (
+            <mark className="search-highlight" key={index}>
                 {piece}
             </mark>
         ) : (
@@ -27,25 +29,30 @@ function HighlightedText({ text, terms = [] }: { text: unknown; terms?: string[]
 export function RichText({
     text,
     onPid,
-    highlightTerms = [],
+    highlightTerms = NO_HIGHLIGHTS,
 }: {
     text: unknown;
     onPid?: (pid: number) => void;
-    highlightTerms?: string[];
+    highlightTerms?: readonly string[];
 }) {
-    const pieces = displayText(text).split(/(https?:\/\/[^\s]+|#?\d{5,})/g);
+    const highlight = useMemo(() => createHighlighter(highlightTerms), [highlightTerms]);
+    const raw = displayText(text);
+    const pieces = useMemo(
+        () => raw.split(/(https?:\/\/[^\s]+|#?\d{5,})/g).map((piece) => ({ piece, content: highlight(piece) })),
+        [raw, highlight],
+    );
     return (
         <>
-            {pieces.map((piece, index) => {
+            {pieces.map(({ piece, content }, index) => {
                 if (/^https?:\/\//.test(piece)) {
                     return (
                         <a
-                            key={`${piece}-${index}`}
+                            key={index}
                             href={piece}
                             target="_blank"
                             rel="noreferrer"
                             onClick={(event) => event.stopPropagation()}>
-                            <HighlightedText text={piece} terms={highlightTerms} />
+                            {content}
                         </a>
                     );
                 }
@@ -55,16 +62,16 @@ export function RichText({
                         <button
                             type="button"
                             className="inline-pid"
-                            key={`${piece}-${index}`}
+                            key={index}
                             onClick={(event) => {
                                 event.stopPropagation();
                                 onPid?.(Number(pidMatch[1]));
                             }}>
-                            <HighlightedText text={piece} terms={highlightTerms} />
+                            {content}
                         </button>
                     );
                 }
-                return <HighlightedText text={piece} terms={highlightTerms} key={`text-${index}`} />;
+                return <Fragment key={index}>{content}</Fragment>;
             })}
         </>
     );
@@ -73,13 +80,13 @@ export function RichText({
 export function ExpandableRichText({
     text,
     onPid,
-    highlightTerms = [],
+    highlightTerms = NO_HIGHLIGHTS,
     className,
     collapsedLines,
 }: {
     text: unknown;
     onPid?: (pid: number) => void;
-    highlightTerms?: string[];
+    highlightTerms?: readonly string[];
     className: string;
     collapsedLines: number;
 }) {

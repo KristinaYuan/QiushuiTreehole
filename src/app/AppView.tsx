@@ -48,8 +48,6 @@ export function AppView({ controller }: { controller: AppController }) {
         commentViewMode,
         mobileMenuOpen,
         setMobileMenuOpen,
-        queryInput,
-        setQueryInput,
         recentSearches,
         activeQuery,
         selectedLabel,
@@ -331,8 +329,6 @@ export function AppView({ controller }: { controller: AppController }) {
                         <Search2Regular size={18} />
                         <input
                             ref={searchRef}
-                            value={queryInput}
-                            onChange={(event) => setQueryInput(event.target.value)}
                             onClick={() => setSearchHistoryOpen(true)}
                             placeholder="搜索内容或 #洞号"
                             aria-label="搜索树洞"
@@ -340,11 +336,9 @@ export function AppView({ controller }: { controller: AppController }) {
                             aria-controls="recent-searches"
                             title="使用 | 或 ｜ 分隔或搜索，使用 -:关键字 排除包含该词的结果"
                         />
-                        {queryInput && (
-                            <IconButton label="清空搜索" className="search-clear" onClick={clearSearch}>
-                                <CloseRegular size={15} />
-                            </IconButton>
-                        )}
+                        <IconButton label="清空搜索" className="search-clear" onClick={clearSearch}>
+                            <CloseRegular size={15} />
+                        </IconButton>
                         <button type="submit" className="search-submit">
                             搜索
                         </button>

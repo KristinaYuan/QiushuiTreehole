@@ -72,7 +72,6 @@ export function useAppController() {
     );
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
     const [docsOpen, setDocsOpen] = useState(false);
-    const [queryInput, setQueryInput] = useState('');
     const [activeQuery, setActiveQuery] = useState<ParsedQuery>(() => parseQuery(''));
     const [recentSearches, setRecentSearches] = useState<string[]>(loadSearchHistory);
     const [selectedLabel, setSelectedLabel] = useState<number | undefined>();
@@ -114,6 +113,10 @@ export function useAppController() {
     const feedBranches = useRef<Map<string, FeedBranchState>>(new Map());
     const feedRequestPacing = useRef<FeedRequestPacingState>({});
     const loadingMoreRef = useRef(false);
+
+    const setQueryInput = (value: string) => {
+        if (searchRef.current) searchRef.current.value = value;
+    };
 
     const refreshUnreadCount = useCallback(async () => {
         const results = await Promise.allSettled([
@@ -349,7 +352,7 @@ export function useAppController() {
 
     const submitSearch = (event: FormEvent) => {
         event.preventDefault();
-        activateSearch(queryInput);
+        activateSearch(searchRef.current?.value ?? '');
     };
 
     const selectRecentSearch = (source: string) => {
@@ -759,8 +762,6 @@ export function useAppController() {
         commentViewMode,
         mobileMenuOpen,
         setMobileMenuOpen,
-        queryInput,
-        setQueryInput,
         recentSearches,
         activeQuery,
         selectedLabel,

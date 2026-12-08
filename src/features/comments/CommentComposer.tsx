@@ -1,7 +1,8 @@
 import { CloseRegular, Delete2Regular, Loading3Regular, PicRegular, SendRegular } from '@mingcute/react/core-regular';
-import { type FormEvent, useEffect, useMemo, useRef, useState } from 'react';
+import { type FormEvent, useRef, useState } from 'react';
 import { prepareUploadImage, publishComment } from '../../api';
 import { IconButton } from '../../components/IconButton';
+import { usePreviewUrl } from '../../lib/mediaResource';
 import { commentSender } from '../../lib/presentation';
 import type { PostingIdentity, TreeholeComment } from '../../types';
 import { ComposerInput } from '../composer/ComposerInput';
@@ -30,15 +31,8 @@ export function CommentComposer({
     const [identityTypes, setIdentityTypes] = useState<number[]>([]);
     const [publishing, setPublishing] = useState(false);
     const imageInputRef = useRef<HTMLInputElement>(null);
-    const previewUrl = useMemo(() => (image ? URL.createObjectURL(image) : ''), [image]);
+    const previewUrl = usePreviewUrl(image);
     const replyLabel = replyTo ? `回复 ${commentSender(replyTo)}` : undefined;
-
-    useEffect(
-        () => () => {
-            if (previewUrl) URL.revokeObjectURL(previewUrl);
-        },
-        [previewUrl],
-    );
 
     const submit = async (event: FormEvent) => {
         event.preventDefault();
@@ -84,7 +78,7 @@ export function CommentComposer({
             />
             {image && (
                 <div className="composer-attachment">
-                    <img src={previewUrl} alt="待发布评论图片预览" />
+                    <img src={previewUrl || undefined} alt="待发布评论图片预览" />
                     <span>{image.name}</span>
                     <IconButton label="移除图片" onClick={() => setImage(undefined)}>
                         <Delete2Regular size={15} />

@@ -474,6 +474,10 @@ button:disabled {
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary-action) 32%, transparent);
 }
 
+.search-box input:placeholder-shown + .search-clear {
+  display: none;
+}
+
 .search-clear {
   width: 28px !important;
   height: 28px !important;

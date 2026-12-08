@@ -7,10 +7,11 @@ import {
     SendRegular,
 } from '@mingcute/react/core-regular';
 import type { FormEvent } from 'react';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { prepareUploadImage, publishHole } from '../../api';
 import type { Hole, PostingIdentity, PublishIdentityOptions, TagNode } from '../../types';
 import { IconButton } from '../../components/IconButton';
+import { usePreviewUrl } from '../../lib/mediaResource';
 import { TagPicker } from '../tags/TagMenus';
 import { ComposerInput } from './ComposerInput';
 import { PostingIdentityControls } from './PostingIdentityControls';
@@ -35,14 +36,7 @@ export function Composer({
     const [rewardCostInput, setRewardCostInput] = useState('1');
     const [busy, setBusy] = useState(false);
     const inputRef = useRef<HTMLInputElement>(null);
-    const previewUrl = useMemo(() => (image ? URL.createObjectURL(image) : ''), [image]);
-
-    useEffect(
-        () => () => {
-            if (previewUrl) URL.revokeObjectURL(previewUrl);
-        },
-        [previewUrl],
-    );
+    const previewUrl = usePreviewUrl(image);
 
     const submit = async (event: FormEvent) => {
         event.preventDefault();
@@ -89,7 +83,7 @@ export function Composer({
             />
             {image && (
                 <div className="composer-attachment">
-                    <img src={previewUrl} alt="待发布图片预览" />
+                    <img src={previewUrl || undefined} alt="待发布图片预览" />
                     <span>{image.name}</span>
                     <IconButton label="移除图片" onClick={() => setImage(undefined)}>
                         <Delete2Regular size={16} />

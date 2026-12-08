@@ -7,6 +7,7 @@ import {
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { fetchCommentImage, fetchHoleImage } from '../api';
+import { acquireMedia } from '../lib/mediaResource';
 
 const MIN_LIGHTBOX_ZOOM = 0.25;
 const MAX_LIGHTBOX_ZOOM = 8;
@@ -309,45 +310,35 @@ function ZoomableImage({
     );
 }
 
-export function PostImage({ pid }: { pid: number }) {
-    const [url, setUrl] = useState('');
+function useMediaSource(type: 'post' | 'thumbnail', id: number) {
+    const key = `${type}:${id}`;
+    const [source, setSource] = useState<{ key: string; url: string }>();
     useEffect(() => {
-        const controller = new AbortController();
-        let objectUrl = '';
-        fetchHoleImage(pid, controller.signal)
-            .then((nextUrl) => {
-                objectUrl = nextUrl;
-                setUrl(nextUrl);
-            })
-            .catch(() => undefined);
+        const load = type === 'post' ? fetchHoleImage : fetchCommentImage;
+        const lease = acquireMedia(key, (signal) => load(id, signal));
+        let active = true;
+        void lease.url.then((url) => {
+            if (active) setSource({ key, url });
+        });
         return () => {
-            controller.abort();
-            if (objectUrl) URL.revokeObjectURL(objectUrl);
+            active = false;
+            lease.release();
         };
-    }, [pid]);
+    }, [type, id, key]);
+    return source?.key === key ? source.url : '';
+}
+
+export function PostImage({ pid }: { pid: number }) {
+    const url = useMediaSource('post', pid);
     return url ? <ZoomableImage className="post-image" src={url} alt={`洞 ${pid} 的配图`} /> : null;
 }
 
 function MediaImage({ mediaId, className, alt }: { mediaId: number; className: string; alt: string }) {
-    const [url, setUrl] = useState('');
+    const url = useMediaSource('thumbnail', mediaId);
     const loadOriginal = useCallback(
         (signal: AbortSignal) => fetchCommentImage(mediaId, signal, true),
         [mediaId],
     );
-    useEffect(() => {
-        const controller = new AbortController();
-        let objectUrl = '';
-        fetchCommentImage(mediaId, controller.signal)
-            .then((nextUrl) => {
-                objectUrl = nextUrl;
-                setUrl(nextUrl);
-            })
-            .catch(() => undefined);
-        return () => {
-            controller.abort();
-            if (objectUrl) URL.revokeObjectURL(objectUrl);
-        };
-    }, [mediaId]);
     return url ? <ZoomableImage className={className} src={url} alt={alt} loadOriginal={loadOriginal} /> : null;
 }
 
