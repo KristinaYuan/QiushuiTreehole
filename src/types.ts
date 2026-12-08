@@ -81,6 +81,8 @@ export interface Hole {
   mentionInfo?: Hole;
   exclusive_id_id?: number;
   exclusive_id_info?: { exclusive_id?: string };
+  name?: string;
+  name_tag?: string;
   identity_info?: IdentityInfo;
   media_ids?: string;
   attention_info?: {

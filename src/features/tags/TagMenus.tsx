@@ -1,5 +1,5 @@
 import { CheckRegular } from '@mingcute/react/core-regular';
-import type { ReactNode } from 'react';
+import type { PointerEvent as ReactPointerEvent, ReactNode } from 'react';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import type { TagNode } from '../../types';
@@ -170,6 +170,7 @@ export function SideTagMenu({
     const [position, setPosition] = useState({ top: -1000, left: -1000 });
     const rootRef = useRef<HTMLDivElement>(null);
     const submenuRef = useRef<HTMLDivElement>(null);
+    const closeTimer = useRef<number | undefined>(undefined);
     const groupRefs = useRef(new Map<number, HTMLButtonElement>());
     const openGroup = groups.find((group) => group.id === openGroupId);
     const selectedGroup = groups.find((group) => group.options.some((tag) => tag.id === value));
@@ -184,7 +185,7 @@ export function SideTagMenu({
         const isMobileDrawer = window.matchMedia('(max-width: 760px)').matches;
         const preferredLeft =
             placement === 'right' ? anchorRect.right + 8 : anchorRect.left - panelWidth - 8;
-        setPosition({
+        const next = {
             top: Math.max(
                 isMobileDrawer ? 64 : 8,
                 Math.min(
@@ -193,7 +194,8 @@ export function SideTagMenu({
                 ),
             ),
             left: Math.max(8, Math.min(isMobileDrawer ? 16 : preferredLeft, window.innerWidth - panelWidth - 8)),
-        });
+        };
+        setPosition((current) => current.top === next.top && current.left === next.left ? current : next);
     }, [openGroupId, placement]);
 
     useLayoutEffect(() => {
@@ -202,6 +204,14 @@ export function SideTagMenu({
 
     useEffect(() => {
         if (openGroupId === undefined) return;
+        let frame: number | undefined;
+        const schedulePlacement = () => {
+            if (frame !== undefined) return;
+            frame = window.requestAnimationFrame(() => {
+                frame = undefined;
+                placeSubmenu();
+            });
+        };
         const closeWhenOutside = (event: PointerEvent) => {
             const target = event.target as Node;
             if (!rootRef.current?.contains(target) && !submenuRef.current?.contains(target)) setOpenGroupId(undefined);
@@ -211,15 +221,27 @@ export function SideTagMenu({
         };
         document.addEventListener('pointerdown', closeWhenOutside);
         document.addEventListener('keydown', closeWithEscape);
-        window.addEventListener('resize', placeSubmenu);
-        window.addEventListener('scroll', placeSubmenu, true);
+        window.addEventListener('resize', schedulePlacement);
+        window.addEventListener('scroll', schedulePlacement, true);
         return () => {
             document.removeEventListener('pointerdown', closeWhenOutside);
             document.removeEventListener('keydown', closeWithEscape);
-            window.removeEventListener('resize', placeSubmenu);
-            window.removeEventListener('scroll', placeSubmenu, true);
+            window.removeEventListener('resize', schedulePlacement);
+            window.removeEventListener('scroll', schedulePlacement, true);
+            window.clearTimeout(closeTimer.current);
+            if (frame !== undefined) window.cancelAnimationFrame(frame);
         };
     }, [openGroupId, placeSubmenu]);
+
+    const keepOpen = () => window.clearTimeout(closeTimer.current);
+    const closeAfterLeaving = (event: ReactPointerEvent<HTMLElement>) => {
+        if (event.pointerType !== 'mouse') return;
+        const next = event.relatedTarget;
+        const anchor = openGroupId === undefined ? undefined : groupRefs.current.get(openGroupId);
+        if (next instanceof Node && (anchor?.contains(next) || submenuRef.current?.contains(next))) return;
+        keepOpen();
+        closeTimer.current = window.setTimeout(() => setOpenGroupId(undefined), 160);
+    };
 
     const choose = (nextValue?: number) => {
         onChange(nextValue);
@@ -251,7 +273,12 @@ export function SideTagMenu({
                         aria-haspopup="listbox"
                         onClick={() => setOpenGroupId(group.id)}
                         onFocus={() => setOpenGroupId(group.id)}
-                        onMouseEnter={() => setOpenGroupId(group.id)}
+                        onPointerEnter={(event) => {
+                            if (event.pointerType !== 'mouse') return;
+                            keepOpen();
+                            setOpenGroupId(group.id);
+                        }}
+                        onPointerLeave={openGroupId === group.id ? closeAfterLeaving : undefined}
                         ref={(node) => {
                             if (node) groupRefs.current.set(group.id, node);
                             else groupRefs.current.delete(group.id);
@@ -268,6 +295,8 @@ export function SideTagMenu({
                         className="popover side-tag-submenu"
                         style={{ top: position.top, left: position.left }}
                         ref={submenuRef}
+                        onPointerEnter={keepOpen}
+                        onPointerLeave={closeAfterLeaving}
                         onClick={(event) => event.stopPropagation()}>
                         <div className="side-tag-submenu-title">{openGroup.name}</div>
                         <div

@@ -93,7 +93,7 @@ export function CommentComposer({
                         aria-label="添加评论图片"
                         title="添加评论图片"
                         onClick={() => imageInputRef.current?.click()}>
-                        <PicRegular size={19} />
+                        <PicRegular size={18} />
                         <span>图片</span>
                     </button>
                     <PostingIdentityControls
@@ -108,7 +108,7 @@ export function CommentComposer({
                 <div className="composer-submit-area">
                     {text.length > 0 && <span>{text.length}/1000</span>}
                     <button type="submit" className="primary-button" disabled={publishing || (!text.trim() && !image)}>
-                        {publishing ? <Loading3Regular className="spin" size={16} /> : <SendRegular size={16} />}
+                        {publishing ? <Loading3Regular className="spin" size={18} /> : <SendRegular size={18} />}
                         发布
                     </button>
                 </div>

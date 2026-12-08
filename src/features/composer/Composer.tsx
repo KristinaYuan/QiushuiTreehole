@@ -114,7 +114,7 @@ export function Composer({
                         tags={tags}
                         value={label}
                         onChange={setLabel}
-                        icon={<HashtagRegular size={19} />}
+                        icon={<HashtagRegular size={18} />}
                         placeholder="标签"
                         emptyLabel="不添加标签"
                         ariaLabel="发布标签"
@@ -125,7 +125,7 @@ export function Composer({
                         className="composer-tool"
                         title="添加图片"
                         onClick={() => inputRef.current?.click()}>
-                        <PicRegular size={19} />
+                        <PicRegular size={18} />
                         <span>图片</span>
                     </button>
                     <button
@@ -134,7 +134,7 @@ export function Composer({
                         aria-pressed={bountyEnabled}
                         title={bountyEnabled ? '取消悬赏' : '发布悬赏树洞'}
                         onClick={() => setBountyEnabled((enabled) => !enabled)}>
-                        <CoinRegular size={19} />
+                        <CoinRegular size={18} />
                         <span>悬赏</span>
                     </button>
                     <input
@@ -156,7 +156,7 @@ export function Composer({
                 <div className="composer-submit-area">
                     {text.length > 0 && <span>{text.length}/5000</span>}
                     <button type="submit" className="primary-button" disabled={busy || (!text.trim() && !image)}>
-                        {busy ? <Loading3Regular className="spin" size={16} /> : <SendRegular size={16} />}
+                        {busy ? <Loading3Regular className="spin" size={18} /> : <SendRegular size={18} />}
                         发布
                     </button>
                 </div>

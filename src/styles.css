@@ -141,7 +141,7 @@ html.qiushui-treehole-active body > #app {
   display: none !important;
 }
 
-html.qiushui-treehole-active :is(h1, h2, h3, .side-heading, .hole-detail-heading > strong, .left-rail nav button) {
+html.qiushui-treehole-active :is(h1, h2, h3, .side-heading, .left-rail nav button) {
   font-family: var(--heading-font);
   font-weight: 600;
 }
@@ -1218,8 +1218,8 @@ button:disabled {
 
 .identity-toggle input,
 .identity-types input {
-  width: 14px;
-  height: 14px;
+  width: 15px;
+  height: 15px;
   margin: 0;
   accent-color: var(--accent);
 }
@@ -1256,23 +1256,11 @@ button:disabled {
 }
 
 .feed-heading h1 {
-  position: relative;
   margin: 0;
   color: var(--text);
   font-size: 27px;
   font-weight: 400;
   line-height: 1.2;
-}
-
-.feed-heading h1::after {
-  position: absolute;
-  right: 44%;
-  bottom: -5px;
-  left: 0;
-  height: 2px;
-  border-radius: 2px;
-  background: var(--accent);
-  content: '';
 }
 
 .feed-refresh-button {
@@ -1282,19 +1270,18 @@ button:disabled {
   gap: 5px;
   min-height: 34px;
   padding: 0 var(--space-3);
-  border: 1px solid transparent;
+  border: 0;
   border-radius: 999px;
-  background-color: var(--tint-fill);
-  border-color: color-mix(in srgb, var(--accent) 19%, transparent);
+  background-color: color-mix(in srgb, var(--accent) 15%, transparent);
   color: var(--accent);
   font-size: 12px;
   font-weight: 600;
   transition: translate 280ms var(--glass-ease), scale 240ms var(--glass-ease),
-    background-color 240ms var(--glass-ease), border-color 240ms var(--glass-ease);
+    background-color 240ms var(--glass-ease);
 }
 
 .feed-refresh-button:hover {
-  background-color: var(--tint-hover);
+  background-color: color-mix(in srgb, var(--accent) 22%, transparent);
   color: var(--accent);
 }
 
@@ -1488,10 +1475,20 @@ button:disabled {
   line-height: 15px;
 }
 
-.identity-badges > .nickname-badge {
-  border-color: color-mix(in srgb, var(--positive) 30%, transparent);
-  background: color-mix(in srgb, var(--positive) 12%, transparent);
-  color: var(--positive);
+.author-name {
+  min-width: 0;
+  color: var(--comment-color);
+  font-size: 15px;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+
+.hole-author { margin-top: var(--space-1); }
+
+.anonymous-name {
+  color: var(--text-tertiary);
+  font-size: 12px;
+  font-weight: 400;
 }
 
 .bounty-summary {
@@ -1657,11 +1654,11 @@ button:disabled {
   --quote-rule: var(--accent);
   margin: var(--space-2) 0 2px var(--space-1);
   padding: 5px var(--space-2) 6px 14px;
-  border-radius: var(--radius-sm);
-  background-color: color-mix(in srgb, var(--quote-rule) 6%, transparent);
+  --quote-fill: color-mix(in srgb, var(--quote-rule) 9%, transparent);
+  border-radius: var(--radius-sm) 0 0 var(--radius-sm);
+  background: linear-gradient(90deg, var(--quote-fill) 73%, transparent);
   color: var(--text-secondary);
   cursor: pointer;
-  transition: border-color 240ms var(--glass-ease), background-color 240ms var(--glass-ease);
 }
 
 .quoted-hole::before {
@@ -1680,7 +1677,7 @@ button:disabled {
 
 .quoted-hole:hover,
 .quoted-hole:focus-visible {
-  background-color: color-mix(in srgb, var(--quote-rule) 11%, transparent);
+  --quote-fill: color-mix(in srgb, var(--quote-rule) 15%, transparent);
 }
 
 .quoted-hole:focus-visible {
@@ -2444,7 +2441,7 @@ button:disabled {
   }
 }
 
-:is(.comments-drawer, .hole-detail-modal, .notification-dialog, .settings-dialog, .preferences-dialog) {
+:is(.comments-drawer, .notification-dialog, .settings-dialog, .preferences-dialog) {
   --sheet-gutter: 22px;
   overflow: hidden;
   border: 0;
@@ -2455,7 +2452,7 @@ button:disabled {
   transition: height 300ms var(--glass-ease), max-height 300ms var(--glass-ease);
 }
 
-:is(.comments-drawer, .hole-detail-modal) {
+.comments-drawer {
   display: flex;
   flex-direction: column;
   min-height: 0;
@@ -2463,7 +2460,6 @@ button:disabled {
 }
 
 .comments-layer,
-.hole-detail-layer,
 .notification-layer {
   display: grid;
   grid-template: minmax(0, 1fr) / minmax(0, 1fr);
@@ -2505,97 +2501,18 @@ button:disabled {
   }
 }
 
-.hole-detail-layer {
-  z-index: 110;
-}
-
-.hole-detail-header {
-  display: flex;
-  flex: 0 0 64px;
-  height: 64px;
-  align-items: center;
-  gap: 12px;
-  padding: 0 var(--sheet-gutter);
-  border-bottom: 1px solid var(--sheet-divider);
-}
-
-.detail-back,
-.detail-close {
-  display: inline-flex;
+.discussion-back {
   flex: 0 0 auto;
+  border-radius: var(--chip-radius);
+}
+
+.reference-loading {
+  display: flex;
   align-items: center;
-  justify-content: center;
-  gap: 6px;
-  height: 34px;
-  padding: 0 10px;
-  border: 0;
-  border-radius: 999px;
-  background: var(--chrome-hover);
+  gap: var(--space-2);
+  padding: var(--space-2) var(--sheet-gutter);
   color: var(--text-secondary);
-  font-size: 11px;
-  font-weight: 600;
-}
-
-.detail-back:hover:not(:disabled),
-.detail-close:hover {
-  background: var(--tint-fill);
-  color: var(--text);
-}
-
-.hole-detail-heading {
-  display: flex;
-  flex: 1 1 auto;
-  min-width: 0;
-  flex-direction: column;
-}
-
-.hole-detail-heading strong {
-  overflow: hidden;
-  color: var(--text);
-  font-variant-numeric: tabular-nums;
-  font-size: 17px;
-  letter-spacing: 0.01em;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.hole-detail-heading span {
-  color: var(--text-tertiary);
-  font-size: 11px;
-}
-
-.detail-loading {
-  display: inline-flex;
-  flex: 0 0 auto;
-  align-items: center;
-  gap: 6px;
-  color: var(--text-tertiary);
-  font-size: 11px;
-  white-space: nowrap;
-}
-
-.hole-detail-scroll {
-  flex: 1;
-  min-height: 0;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-}
-
-.hole-detail-scroll > .hole-row {
-  padding-inline: var(--sheet-gutter);
-  cursor: default;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-  box-shadow: none;
-}
-
-.hole-detail-scroll .comments-inline {
-  padding-top: 8px;
-  padding-inline: var(--sheet-gutter);
-  border: 0;
-  border-radius: 0;
-  background: transparent;
+  font-size: 12px;
 }
 
 @keyframes fade-in {
@@ -2850,9 +2767,6 @@ button:disabled {
   padding: 2px 0;
   border: 0;
   background: transparent;
-  color: var(--comment-color);
-  font-size: 15px;
-  font-weight: 650;
 }
 
 .comment-author:hover,
@@ -2874,22 +2788,28 @@ button:disabled {
   font-size: 11px;
 }
 
-.comment-reply-trigger { margin-inline-start: auto; }
+.comment-actions {
+  display: inline-flex;
+  align-items: center;
+  align-self: center;
+  gap: var(--space-1);
+  margin-inline-start: auto;
+}
+
+.set-best-answer + .comment-actions { margin-inline-start: 0; }
 
 .comment-reply-trigger,
 .comment-report-trigger {
-  padding: 3px 6px;
+  display: inline-grid;
+  place-items: center;
+  min-width: 42px;
+  min-height: 30px;
+  padding: 0 6px;
   border: 0;
-  border-radius: 6px;
+  border-radius: var(--radius-xs);
   background: transparent;
   color: var(--text-secondary);
-  font-size: 11px;
-}
-
-.comment-report-trigger {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-1);
+  font: 600 12px/1 var(--body-font);
 }
 
 .comment-report-trigger:hover,
@@ -2934,8 +2854,8 @@ button:disabled {
   padding: 7px 9px;
   position: relative;
   padding-inline-start: 14px;
-  border-radius: var(--radius-sm);
-  background: color-mix(in srgb, var(--quote-color) 7%, transparent);
+  border-radius: var(--radius-sm) 0 0 var(--radius-sm);
+  background: linear-gradient(90deg, color-mix(in srgb, var(--quote-color) 8%, transparent) 73%, transparent);
   color: var(--text-tertiary);
   font-size: 14px;
   line-height: 1.65;
@@ -4225,8 +4145,7 @@ button:disabled {
     gap: 2px;
   }
 
-  .hole-end-actions > .report-hole,
-  .comment-report-trigger { padding-inline: 4px; }
+  .hole-end-actions > .report-hole { padding-inline: 4px; }
 
   .hole-actions > button,
   .bookmark-anchor > button,
@@ -4284,7 +4203,7 @@ button:disabled {
     color: #fffaf5;
   }
 
-  :is(.comments-drawer, .hole-detail-modal, .discussion-sheet, .notification-dialog) {
+  :is(.comments-drawer, .discussion-sheet, .notification-dialog) {
     --sheet-gutter: 16px;
   }
 
@@ -4302,32 +4221,9 @@ button:disabled {
   }
 
   .comments-layer,
-  .hole-detail-layer,
   .notification-layer {
     align-items: end;
     padding-block: max(8px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-bottom));
-  }
-
-  .hole-detail-header {
-    gap: 8px;
-  }
-
-  .detail-loading {
-    position: absolute;
-    top: 50px;
-    left: 50%;
-    z-index: 2;
-    padding: 4px 7px;
-    border: 1px solid var(--border);
-    border-radius: 4px;
-    background: var(--surface-raised);
-    box-shadow: var(--shadow-sm);
-    transform: translateX(-50%);
-  }
-
-  .detail-back,
-  .detail-close {
-    padding: 0 8px;
   }
 
   .drawer-header {
@@ -4510,11 +4406,6 @@ html.qiushui-treehole-active :is(.tag-picker-popover, .side-tag-submenu, .identi
 }
 
 @media (min-width: 1200px) and (min-aspect-ratio: 8/5) {
-  .app-shell {
-    --rail-perspective: 950px;
-    --rail-angle: 6deg;
-  }
-
   html.qiushui-treehole-active .app-shell::after {
     position: fixed;
     z-index: -1;
@@ -4526,16 +4417,6 @@ html.qiushui-treehole-active :is(.tag-picker-popover, .side-tag-submenu, .identi
     content: '';
   }
 
-  /* The left rail starts under the toolbar; both pivots meet at the viewport's midpoint. */
-  .left-rail {
-    transform: perspective(var(--rail-perspective)) rotateY(var(--rail-angle));
-    transform-origin: 50% calc(50dvh - var(--desktop-rail-inset));
-  }
-
-  .right-rail {
-    transform: perspective(var(--rail-perspective)) rotateY(calc(-1 * var(--rail-angle)));
-    transform-origin: 50% calc(50dvh - var(--desktop-rail-inset));
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {

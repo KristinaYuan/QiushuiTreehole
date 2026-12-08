@@ -2,7 +2,7 @@ import {
     AwardRegular,
     CloseRegular,
     InformationRegular,
-    Flag1Regular,
+    ArrowLeftRegular,
     Loading3Regular,
 } from '@mingcute/react/core-regular';
 import { AwardFilled } from '@mingcute/react/core-filled';
@@ -11,10 +11,11 @@ import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { fetchComments, setBestAnswer, type ReportTarget } from '../../api';
 import { commentColorIndex, commentColorToken } from '../../commentColors';
 import { IconButton } from '../../components/IconButton';
-import { IdentityBadges } from '../../components/IdentityBadges';
+import { IdentityBadges, NamedIdentity } from '../../components/IdentityBadges';
 import { MediaImages } from '../../components/MediaImages';
 import { RichText } from '../../components/RichText';
 import { commentSender, formatTime, fullTime } from '../../lib/presentation';
+import { useFocusTrap } from '../../lib/focusTrap';
 import { useSheetHeight } from '../../lib/useSheetHeight';
 import { displayText } from '../../normalize';
 import type { CommentViewMode, Hole, PostingIdentity, TreeholeComment } from '../../types';
@@ -53,9 +54,11 @@ function CommentRow({
     onPid: (pid: number) => void;
     onSetBest: (comment: TreeholeComment) => void;
 }) {
-    const color = commentColor(commentSender(comment));
-    const quoteColor = comment.quote ? commentColor(comment.quote.name_tag) : color;
     const sender = commentSender(comment);
+    const nickname = displayText(comment.exclusive_id_info?.exclusive_id).trim();
+    const anonymous = displayText(comment.name_tag) || sender;
+    const color = commentColor(nickname ? anonymous : sender);
+    const quoteColor = comment.quote ? commentColor(comment.quote.name_tag) : color;
     const isBestAnswer = Number(comment.reward_good) === 1;
     return (
         <article
@@ -73,14 +76,14 @@ function CommentRow({
                 <div className="comment-heading">
                     <button
                         type="button"
-                        className={`comment-author ${filtered ? 'active' : ''}`}
+                        className={`comment-author author-name ${filtered ? 'active' : ''}`}
                         aria-pressed={filtered}
                         title={filtered ? `取消只看 ${sender}` : `只看 ${sender}`}
                         onClick={(event) => {
                             event.stopPropagation();
                             onAuthorClick(comment);
                         }}>
-                        {sender}
+                        {nickname ? <NamedIdentity nickname={nickname} anonymous={anonymous} /> : sender}
                     </button>
                     <time title={fullTime(comment.timestamp)}>{formatTime(comment.timestamp)}</time>
                     <IdentityBadges item={comment} />
@@ -97,26 +100,27 @@ function CommentRow({
                             设为最佳答案
                         </button>
                     )}
-                    <button
-                        type="button"
-                        className="comment-reply-trigger"
-                        aria-label={`回复 ${sender}`}
-                        aria-pressed={replySelected}
-                        aria-controls={composerId}
-                        onClick={(event) => {
-                            event.stopPropagation();
-                            onReply(comment);
-                        }}>
-                        回复
-                    </button>
-                    <button type="button" className="comment-report-trigger" aria-label={`举报 ${sender} 的回复`}
-                        aria-haspopup="dialog" onClick={(event) => {
-                            event.stopPropagation();
-                            onReport({ pid: comment.pid, cid: comment.cid });
-                        }}>
-                        <Flag1Regular size={14} />
-                        举报
-                    </button>
+                    <div className="comment-actions">
+                        <button
+                            type="button"
+                            className="comment-reply-trigger"
+                            aria-label={`回复 ${nickname || sender}`}
+                            aria-pressed={replySelected}
+                            aria-controls={composerId}
+                            onClick={(event) => {
+                                event.stopPropagation();
+                                onReply(comment);
+                            }}>
+                            回复
+                        </button>
+                        <button type="button" className="comment-report-trigger" aria-label={`举报 ${nickname || sender} 的回复`}
+                            aria-haspopup="dialog" onClick={(event) => {
+                                event.stopPropagation();
+                                onReport({ pid: comment.pid, cid: comment.cid });
+                            }}>
+                            举报
+                        </button>
+                    </div>
                 </div>
                 {comment.quote?.name_tag && (
                     <div className="quote">
@@ -141,7 +145,8 @@ export function CommentsPanel({
     identities,
     onClose,
     summary,
-    detailHeader,
+    onBack,
+    loadingReference,
     onCommentPublished,
     onBestAnswerSelected,
     onNotice,
@@ -149,11 +154,12 @@ export function CommentsPanel({
     onPid,
 }: {
     hole: Hole;
-    displayMode: CommentViewMode | 'detail';
+    displayMode: CommentViewMode;
     identities: PostingIdentity[];
     onClose: () => void;
     summary?: ReactNode;
-    detailHeader?: ReactNode;
+    onBack?: () => void;
+    loadingReference?: number;
     onCommentPublished: () => void;
     onBestAnswerSelected: () => void;
     onNotice: (message: string) => void;
@@ -175,7 +181,9 @@ export function CommentsPanel({
     const sortRef = useRef(sort);
     sortRef.current = sort;
     const requestController = useRef<AbortController | null>(null);
+    const layerRef = useRef<HTMLDivElement>(null);
     const sheetRef = useRef<HTMLDivElement>(null);
+    useFocusTrap(layerRef, displayMode === 'modal');
     useSheetHeight(sheetRef, displayMode === 'modal');
     const onCloseRef = useRef(onClose);
     onCloseRef.current = onClose;
@@ -293,7 +301,12 @@ export function CommentsPanel({
 
     const discussion = (
         <>
-            <header className={`drawer-header ${displayMode === 'detail' ? 'without-close' : ''}`}>
+            <header className="drawer-header">
+                {onBack && (
+                    <IconButton label="返回来源树洞" className="discussion-back" onClick={onBack}>
+                        <ArrowLeftRegular size={18} />
+                    </IconButton>
+                )}
                 <h2 id={`comments-title-${hole.pid}`}>
                     {total} 条评论
                     {Number(hole.kind) === 1 && (
@@ -333,15 +346,13 @@ export function CommentsPanel({
                         </button>
                     </div>
                 </div>
-                {displayMode !== 'detail' && (
-                    <IconButton
-                        label="关闭评论"
-                        className="drawer-close"
-                        onClick={onClose}
-                        autoFocus={displayMode === 'modal'}>
-                        <CloseRegular size={20} />
-                    </IconButton>
-                )}
+                <IconButton
+                    label="关闭评论"
+                    className="drawer-close"
+                    onClick={onClose}
+                    autoFocus={displayMode === 'modal'}>
+                    <CloseRegular size={20} />
+                </IconButton>
             </header>
             <div
                 id={`comments-list-${hole.pid}`}
@@ -349,7 +360,10 @@ export function CommentsPanel({
                 role={displayMode === 'modal' ? 'region' : undefined}
                 aria-label={displayMode === 'modal' ? '评论列表' : undefined}
                 tabIndex={displayMode === 'modal' ? 0 : undefined}>
-                {displayMode !== 'detail' && summary}
+                {loadingReference && <div className="reference-loading" role="status">
+                    <Loading3Regular className="spin" size={15} /> 正在打开 #{loadingReference}
+                </div>}
+                {summary}
                 <div className="comments-anchor" id={`comments-anchor-${hole.pid}`} />
                 {loading ? (
                     <LoadingRows />
@@ -411,26 +425,6 @@ export function CommentsPanel({
         />
     );
 
-    if (displayMode === 'detail') {
-        return (
-            <>
-                <aside className="hole-detail-modal">
-                    {detailHeader}
-                    <div className="hole-detail-scroll" role="region" aria-label="树洞详情内容" tabIndex={0}>
-                        {summary}
-                        <section
-                            id={`detail-comments-${hole.pid}`}
-                            className="comments-inline"
-                            aria-labelledby={`comments-title-${hole.pid}`}>
-                            {discussion}
-                        </section>
-                    </div>
-                </aside>
-                {composer}
-            </>
-        );
-    }
-
     if (displayMode === 'inline') {
         return (
             <section className="comments-inline" aria-labelledby={`comments-title-${hole.pid}`}>
@@ -441,7 +435,7 @@ export function CommentsPanel({
     }
 
     return (
-        <div className="drawer-layer comments-layer" role="dialog" aria-modal="true" aria-labelledby={`comments-title-${hole.pid}`}>
+        <div ref={layerRef} className="drawer-layer comments-layer" role="dialog" aria-modal="true" aria-labelledby={`comments-title-${hole.pid}`}>
             <button type="button" className="drawer-scrim" aria-label="关闭评论" onClick={onClose} />
             <div className="discussion-sheet" ref={sheetRef}>
                 <aside className="comments-drawer">{discussion}</aside>

@@ -9,10 +9,11 @@ import {
     ShieldRegular,
 } from '@mingcute/react/core-regular';
 import { BookmarkFilled, HeartFilled, Message3Filled } from '@mingcute/react/core-filled';
-import type { MouseEvent as ReactMouseEvent } from 'react';
+import type { CSSProperties, MouseEvent as ReactMouseEvent } from 'react';
 import { useEffect, useState } from 'react';
 import type { ReportTarget } from '../../api';
-import { IdentityBadges } from '../../components/IdentityBadges';
+import { IdentityBadges, NamedIdentity } from '../../components/IdentityBadges';
+import { commentColorIndex, commentColorToken } from '../../commentColors';
 import { ExpandableRichText } from '../../components/RichText';
 import { MediaImages, PostImage } from '../../components/MediaImages';
 import { displayText } from '../../normalize';
@@ -81,7 +82,10 @@ export function HoleRow({
     blockingWordMode: BlockingWordMode;
     collapsedLines?: number;
 }) {
-    const blockedWord = blockingWords.find((word) => displayText(hole.text).includes(word));
+    const safeText = displayText(hole.text);
+    const blockedWord = blockingWords.find((word) => safeText.includes(word));
+    const nickname = displayText(hole.exclusive_id_info?.exclusive_id).trim();
+    const anonymous = nickname && (displayText(hole.name_tag || hole.name) || '洞主');
     const [showBlockedContent, setShowBlockedContent] = useState(false);
     useEffect(() => setShowBlockedContent(false), [blockedWord, hole.pid]);
     const openCopyMenu = (event: ReactMouseEvent) => {
@@ -122,6 +126,12 @@ export function HoleRow({
                 {hole.is_top === 1 && <span className="badge badge-strong">置顶</span>}
                 {tag && <span className={`badge tag-badge ${tone}`}>{tag}</span>}
             </div>
+            {nickname && (
+                <div className="hole-author author-name"
+                    style={{ '--comment-color': commentColorToken(commentColorIndex(anonymous)) } as CSSProperties}>
+                    <NamedIdentity nickname={nickname} anonymous={anonymous} />
+                </div>
+            )}
             <IdentityBadges item={hole} />
             {isBounty && (
                 <div className="bounty-summary">

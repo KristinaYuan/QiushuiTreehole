@@ -76,7 +76,7 @@ export function PostingIdentityControls({
                     aria-expanded={open}
                     aria-controls={listboxId}
                     onClick={() => setOpen((value) => !value)}>
-                    <User4Regular size={16} />
+                    <User4Regular size={18} />
                     <span>{current?.exclusive_id ?? '匿名发布'}</span>
                     <DownRegular className="identity-select-caret" size={13} />
                 </button>

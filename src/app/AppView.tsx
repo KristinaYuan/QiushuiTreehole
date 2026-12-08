@@ -1,5 +1,4 @@
 import {
-    ArrowLeftRegular,
     BookmarkRegular,
     CheckRegular,
     CloseRegular,
@@ -42,8 +41,6 @@ import { ThemeColorDialog } from '../features/settings/ThemeColorDialog';
 import { normalizeThemeColor, themeColorPalette, themeColorPresets } from '../lib/themeColor';
 import { readPreference, writePreference } from '../lib/preferences';
 import { SideTagMenu } from '../features/tags/TagMenus';
-import { useFocusTrap } from '../lib/focusTrap';
-import { useSheetHeight } from '../lib/useSheetHeight';
 import type { AppController } from './useAppController';
 
 export function AppView({ controller }: { controller: AppController }) {
@@ -123,12 +120,7 @@ export function AppView({ controller }: { controller: AppController }) {
     } = controller;
     const [searchHistoryOpen, setSearchHistoryOpen] = useState(false);
     const scrollEdgeRef = useRef<HTMLDivElement>(null);
-    const detailCloseRef = useRef<HTMLButtonElement>(null);
-    const detailLayerRef = useRef<HTMLDivElement>(null);
-    const detailSheetRef = useRef<HTMLDivElement>(null);
-    const detailOpen = Boolean(currentDetailHole);
-    useSheetHeight(detailSheetRef, detailOpen);
-    useFocusTrap(detailLayerRef, detailOpen);
+    const sheetHole = currentDetailHole ?? (commentViewMode === 'modal' ? selectedHole : null);
     const [backgroundOpen, setBackgroundOpen] = useState(false);
     const [background, setBackground] = useState(readBackground);
     const [backgroundEffects, setBackgroundEffects] = useState(readBackgroundEffects);
@@ -175,15 +167,6 @@ export function AppView({ controller }: { controller: AppController }) {
         window.addEventListener('scroll', updateScrolled, { passive: true });
         return () => window.removeEventListener('scroll', updateScrolled);
     }, []);
-
-    useLayoutEffect(() => {
-        if (!detailOpen) return;
-        const previous = document.activeElement;
-        detailCloseRef.current?.focus({ preventScroll: true });
-        return () => {
-            if (previous instanceof HTMLElement && previous.isConnected) previous.focus({ preventScroll: true });
-        };
-    }, [detailOpen]);
 
     const themeIcon =
         themeMode === 'light' ? (
@@ -578,50 +561,52 @@ export function AppView({ controller }: { controller: AppController }) {
                 </button>
             </nav>
 
-            {commentViewMode === 'modal' && selectedHole && (
+            {sheetHole && (
                 <CommentsPanel
-                    key={selectedHole.pid}
-                    hole={selectedHole}
+                    key={sheetHole.pid}
+                    hole={sheetHole}
                     displayMode="modal"
                     identities={postingIdentities}
-                    onClose={() => setSelectedHole(null)}
+                    onClose={currentDetailHole ? closeHoleDetails : () => setSelectedHole(null)}
+                    onBack={detailStack.length > 1 ? goBackInHoleDetails : undefined}
+                    loadingReference={detailLoadingPid ?? undefined}
                     summary={
                         <div className="sheet-hole-summary">
                             <HoleRow
-                                hole={selectedHole}
-                                bookmarkOpen={bookmarkMenuPid === selectedHole.pid}
-                                copyOpen={copyMenuPid === selectedHole.pid}
+                                hole={sheetHole}
+                                bookmarkOpen={bookmarkMenuPid === sheetHole.pid}
+                                copyOpen={copyMenuPid === sheetHole.pid}
                                 onOpenCopyMenu={() => {
                                     setBookmarkMenuPid(null);
                                     setCopyMenuPid((current) =>
-                                        current === selectedHole.pid ? null : selectedHole.pid,
+                                        current === sheetHole.pid ? null : sheetHole.pid,
                                     );
                                 }}
                                 onCopy={(includeComments: boolean) => {
                                     setCopyMenuPid(null);
-                                    void copyHole(selectedHole, includeComments);
+                                    void copyHole(sheetHole, includeComments);
                                 }}
                                 bookmarkGroups={bookmarkGroups}
                                 bookmarkBusy={bookmarkBusy}
-                                praiseBusy={likingPids.has(selectedHole.pid)}
+                                praiseBusy={likingPids.has(sheetHole.pid)}
                                 onOpenComments={() =>
                                     document
-                                        .getElementById(`comments-anchor-${selectedHole.pid}`)
+                                        .getElementById(`comments-anchor-${sheetHole.pid}`)
                                         ?.scrollIntoView({ behavior: 'smooth' })
                                 }
                                 onOpenBookmarkMenu={() => {
                                     setCopyMenuPid(null);
                                     setBookmarkMenuPid((current) =>
-                                        current === selectedHole.pid ? null : selectedHole.pid,
+                                        current === sheetHole.pid ? null : sheetHole.pid,
                                     );
                                 }}
-                                onToggleBookmarkDirect={() => void toggleBookmarkDirect(selectedHole)}
-                                onToggleBookmark={(group) => void toggleBookmarkFor(selectedHole, group)}
-                                onCreateBookmark={(name) => void createBookmarkFor(selectedHole, name)}
-                                onTogglePraise={() => void togglePraiseFor(selectedHole)}
+                                onToggleBookmarkDirect={() => void toggleBookmarkDirect(sheetHole)}
+                                onToggleBookmark={(group) => void toggleBookmarkFor(sheetHole, group)}
+                                onCreateBookmark={(name) => void createBookmarkFor(sheetHole, name)}
+                                onTogglePraise={() => void togglePraiseFor(sheetHole)}
                                 onReport={setReportTarget}
                                 onCopyPid={(pid) => void copyPid(pid)}
-                                onOpenReferencedHole={(pid) => void openReferencedPid(pid, selectedHole)}
+                                onOpenReferencedHole={(pid) => void openReferencedPid(pid, sheetHole)}
                                 highlightTerms={[]}
                                 blockingWords={blockingWords}
                                 blockingWordMode={blockingWordMode}
@@ -630,127 +615,15 @@ export function AppView({ controller }: { controller: AppController }) {
                         </div>
                     }
                     onCommentPublished={() =>
-                        updateHole(selectedHole.pid, (hole) => ({ ...hole, reply: hole.reply + 1 }))
+                        updateHole(sheetHole.pid, (hole) => ({ ...hole, reply: hole.reply + 1 }))
                     }
                     onBestAnswerSelected={() =>
-                        updateHole(selectedHole.pid, (hole) => ({ ...hole, has_reward_good: 1 }))
+                        updateHole(sheetHole.pid, (hole) => ({ ...hole, has_reward_good: 1 }))
                     }
                     onNotice={setToast}
                     onReport={setReportTarget}
-                    onPid={(pid) => void openReferencedPid(pid, selectedHole)}
+                    onPid={(pid) => void openReferencedPid(pid, sheetHole)}
                 />
-            )}
-            {currentDetailHole && (
-                <div
-                    ref={detailLayerRef}
-                    className="drawer-layer hole-detail-layer"
-                    role="dialog"
-                    aria-modal="true"
-                    aria-labelledby="hole-detail-title">
-                    <button
-                        type="button"
-                        className="drawer-scrim"
-                        aria-label="关闭树洞详情"
-                        onClick={closeHoleDetails}
-                    />
-                    <div className="discussion-sheet" ref={detailSheetRef}>
-                        <CommentsPanel
-                            key={currentDetailHole.pid}
-                            hole={currentDetailHole}
-                            displayMode="detail"
-                            identities={postingIdentities}
-                            onClose={closeHoleDetails}
-                            detailHeader={
-                                <header className="hole-detail-header">
-                                    <button
-                                        type="button"
-                                        className="detail-back"
-                                        disabled={detailStack.length <= 1}
-                                        onClick={goBackInHoleDetails}>
-                                        <ArrowLeftRegular size={18} />
-                                        <span>返回</span>
-                                    </button>
-                                    <div className="hole-detail-heading">
-                                        <strong id="hole-detail-title">#{currentDetailHole.pid}</strong>
-                                        <span>
-                                            {detailStack.length > 1 ? `引用第 ${detailStack.length - 1} 层` : '来源树洞'}
-                                        </span>
-                                    </div>
-                                    {detailLoadingPid && (
-                                        <span className="detail-loading">
-                                            <Loading3Regular className="spin" size={15} />
-                                            正在打开 #{detailLoadingPid}
-                                        </span>
-                                    )}
-                                    <button
-                                        ref={detailCloseRef}
-                                        type="button"
-                                        className="detail-close"
-                                        aria-label="关闭全部树洞详情"
-                                        onClick={closeHoleDetails}>
-                                        <CloseRegular size={20} />
-                                    </button>
-                                </header>
-                            }
-                            summary={
-                                <HoleRow
-                                    hole={currentDetailHole}
-                                    bookmarkOpen={bookmarkMenuPid === currentDetailHole.pid}
-                                    copyOpen={copyMenuPid === currentDetailHole.pid}
-                                    onOpenCopyMenu={() => {
-                                        setBookmarkMenuPid(null);
-                                        setCopyMenuPid((current) =>
-                                            current === currentDetailHole.pid ? null : currentDetailHole.pid,
-                                        );
-                                    }}
-                                    onCopy={(includeComments: boolean) => {
-                                        setCopyMenuPid(null);
-                                        void copyHole(currentDetailHole, includeComments);
-                                    }}
-                                    bookmarkGroups={bookmarkGroups}
-                                    bookmarkBusy={bookmarkBusy}
-                                    praiseBusy={likingPids.has(currentDetailHole.pid)}
-                                    onOpenComments={() =>
-                                        document
-                                            .getElementById(`detail-comments-${currentDetailHole.pid}`)
-                                            ?.scrollIntoView({ behavior: 'smooth' })
-                                    }
-                                    onOpenBookmarkMenu={() => {
-                                        setCopyMenuPid(null);
-                                        setBookmarkMenuPid((current) =>
-                                            current === currentDetailHole.pid ? null : currentDetailHole.pid,
-                                        );
-                                    }}
-                                    onToggleBookmarkDirect={() => void toggleBookmarkDirect(currentDetailHole)}
-                                    onToggleBookmark={(group) => void toggleBookmarkFor(currentDetailHole, group)}
-                                    onCreateBookmark={(name) => void createBookmarkFor(currentDetailHole, name)}
-                                    onTogglePraise={() => void togglePraiseFor(currentDetailHole)}
-                                    onReport={setReportTarget}
-                                    onCopyPid={(pid) => void copyPid(pid)}
-                                    onOpenReferencedHole={(pid) => void openReferencedPid(pid, currentDetailHole)}
-                                    highlightTerms={[]}
-                                    blockingWords={blockingWords}
-                                    blockingWordMode={blockingWordMode}
-                                />
-                            }
-                            onCommentPublished={() =>
-                                updateHole(currentDetailHole.pid, (hole) => ({
-                                    ...hole,
-                                    reply: hole.reply + 1,
-                                }))
-                            }
-                            onBestAnswerSelected={() =>
-                                updateHole(currentDetailHole.pid, (hole) => ({
-                                    ...hole,
-                                    has_reward_good: 1,
-                                }))
-                            }
-                            onNotice={setToast}
-                            onReport={setReportTarget}
-                            onPid={(pid) => void openReferencedPid(pid, currentDetailHole)}
-                        />
-                    </div>
-                </div>
             )}
             <NotificationCenter
                 open={notificationsOpen}

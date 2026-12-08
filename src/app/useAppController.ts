@@ -162,23 +162,6 @@ export function useAppController() {
     }, [blockingWordMode, blockingWords]);
 
     useEffect(() => {
-        if (!detailStack.length) return;
-        document.body.classList.add('drawer-open');
-        const close = (event: KeyboardEvent) => {
-            if (event.key !== 'Escape' || (event.target instanceof Element && event.target.closest('dialog[open]'))) return;
-            detailRequestController.current?.abort();
-            detailRequestController.current = null;
-            setDetailLoadingPid(null);
-            setDetailStack([]);
-        };
-        document.addEventListener('keydown', close);
-        return () => {
-            document.body.classList.remove('drawer-open');
-            document.removeEventListener('keydown', close);
-        };
-    }, [detailStack.length]);
-
-    useEffect(() => {
         Promise.allSettled([fetchTags(), fetchBookmarks(), fetchPostingIdentities(), fetchBlockingWords()]).then(
             ([tagsResult, bookmarksResult, identitiesResult, blockingWordsResult]) => {
                 if (tagsResult.status === 'fulfilled') setTags(tagsResult.value);
