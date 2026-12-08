@@ -175,7 +175,7 @@ export function HoleRow({
                         event.stopPropagation();
                         onOpenComments();
                     }}>
-                    {hole.reply > 0 ? <Message3Filled size={17} /> : <Message3Regular size={17} />}
+                    {hole.reply > 0 ? <Message3Filled size={16} /> : <Message3Regular size={16} />}
                     <span>{hole.reply ? `${hole.reply} 条评论` : '评论'}</span>
                 </button>
                 <div className="bookmark-anchor">
@@ -190,7 +190,7 @@ export function HoleRow({
                             event.stopPropagation();
                             onToggleBookmarkDirect();
                         }}>
-                        {hole.is_follow ? <BookmarkFilled size={17} /> : <BookmarkRegular size={17} />}
+                        {hole.is_follow ? <BookmarkFilled size={16} /> : <BookmarkRegular size={16} />}
                         <span>{hole.is_follow ? '已收藏' : '收藏'}</span>
                         {totalBookmarks !== undefined && <span className="bookmark-count">{totalBookmarks}</span>}
                     </button>

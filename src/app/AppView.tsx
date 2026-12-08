@@ -561,7 +561,9 @@ export function AppView({ controller }: { controller: AppController }) {
                 </section>
             </main>
 
-            <aside className="right-rail">{renderSideTools('left')}</aside>
+            <aside className="right-rail" aria-label="收藏夹、标签与偏好">
+                <div className="right-rail-content">{renderSideTools('left')}</div>
+            </aside>
 
             <nav className="mobile-nav" aria-label="移动端导航">
                 <button
