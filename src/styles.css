@@ -245,8 +245,8 @@ button:disabled {
   z-index: 10;
   display: flex;
   flex-direction: column;
-  min-height: calc(100dvh - var(--desktop-rail-inset) - 16px);
-  margin-block: var(--desktop-rail-inset) 16px;
+  min-height: calc(100dvh - var(--desktop-rail-inset) - 28px);
+  margin-block: var(--desktop-rail-inset) 28px;
   padding: 24px 13px 24px;
   border: 1px solid transparent;
   border-radius: 24px;
@@ -1103,7 +1103,7 @@ button:disabled {
 
 .identity-popover {
   position: absolute;
-  bottom: calc(100% + 6px);
+  top: calc(100% + 6px);
   left: 0;
   z-index: 30;
   display: grid;
@@ -2056,13 +2056,13 @@ button:disabled {
   top: 0;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
+  gap: 14px;
   width: 100%;
   height: 100vh;
   height: 100dvh;
   max-height: 100vh;
   max-height: 100dvh;
-  padding: var(--desktop-rail-inset) 0 16px;
+  padding: var(--desktop-rail-inset) 0 28px;
   overflow-x: hidden;
   overflow-y: auto;
   overscroll-behavior: contain;
@@ -2076,8 +2076,9 @@ button:disabled {
   box-shadow: var(--panel-shadow);
 }
 
-.right-rail section + section {
-  margin-top: 26px;
+/* 收藏夹卡片吸收右栏剩余空间，使「偏好」底边与左栏底边对齐，同时保持卡片间距固定 */
+.right-rail > .side-bookmarks-section {
+  flex: 1 1 auto;
 }
 
 .side-heading {
@@ -2184,6 +2185,7 @@ button:disabled {
   width: 100%;
   max-height: clamp(204px, 32dvh, 264px);
   min-height: 210px;
+  align-content: start;
   overflow-x: hidden;
   overflow-y: auto;
   overscroll-behavior: contain;
@@ -4337,9 +4339,6 @@ html.qiushui-treehole-active :is(.tag-picker-popover, .side-tag-submenu, .identi
       --frosted-filter: blur(var(--control-blur)) saturate(var(--glass-saturation));
     }
 
-    html.qiushui-treehole-active :is(.search-box, .topbar-actions)::before {
-      --frosted-fill: var(--chrome-fill);
-    }
   }
 }
 
