@@ -10,6 +10,7 @@ import {
     InformationRegular,
     LayoutBottomOpenRegular,
     PicRegular,
+    PaletteRegular,
     Loading3Regular,
     MenuRegular,
     MoonRegular,
@@ -22,8 +23,9 @@ import {
     WindowsRegular,
 } from '@mingcute/react/core-regular';
 import { type CSSProperties, Fragment, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { getDeviceUuid, isDemo } from '../api';
-import pkuEmblem from '../../PKU.svg?inline';
+import { createPortal } from 'react-dom';
+import { getDeviceUuid, isDemo, type ReportTarget } from '../api';
+import { PkuEmblem } from '../components/PkuEmblem';
 import { IconButton } from '../components/IconButton';
 import { BookmarkDeleteDialog, SideBookmarkMenu } from '../features/bookmarks/BookmarkDialogs';
 import { CommentsPanel } from '../features/comments/CommentsPanel';
@@ -34,6 +36,10 @@ import { NotificationCenter } from '../features/notifications/NotificationCenter
 import { AboutDialog } from '../features/settings/AboutDialog';
 import { BackgroundDialog, readBackground, readBackgroundEffects } from '../features/settings/BackgroundDialog';
 import { BlockingWordsDialog } from '../features/settings/BlockingWordsDialog';
+import { ReportDialog } from '../features/settings/ReportDialog';
+import { ThemeColorDialog } from '../features/settings/ThemeColorDialog';
+import { normalizeThemeColor, themeColorPalette } from '../lib/themeColor';
+import { readPreference, writePreference } from '../lib/preferences';
 import { SideTagMenu } from '../features/tags/TagMenus';
 import { useFocusTrap } from '../lib/focusTrap';
 import { useSheetHeight } from '../lib/useSheetHeight';
@@ -58,7 +64,6 @@ export function AppView({ controller }: { controller: AppController }) {
         postingIdentities,
         holes,
         hasMore,
-        candidateTotal,
         loading,
         feedError,
         setRefreshKey,
@@ -129,6 +134,31 @@ export function AppView({ controller }: { controller: AppController }) {
     const [background, setBackground] = useState(readBackground);
     const [backgroundEffects, setBackgroundEffects] = useState(readBackgroundEffects);
     const [aboutOpen, setAboutOpen] = useState(false);
+    const [themeColorOpen, setThemeColorOpen] = useState(false);
+    const [themeColor, setThemeColor] = useState(() => normalizeThemeColor(readPreference('theme-color')));
+    const [reportTarget, setReportTarget] = useState<ReportTarget | null>(null);
+
+    useLayoutEffect(() => {
+        if (!themeColor) return;
+        const palette = themeColorPalette(themeColor);
+        const style = document.documentElement.style;
+        style.setProperty('--custom-light-accent', palette.light);
+        style.setProperty('--custom-dark-accent', palette.dark);
+        style.setProperty('--custom-primary-action', palette.action);
+        style.setProperty('--custom-dark-action', palette.darkAction);
+        style.setProperty('--custom-primary-hover', 'color-mix(in srgb, var(--primary-action) 91%, black)');
+        style.setProperty('--custom-primary-pressed', 'color-mix(in srgb, var(--primary-action) 80%, black)');
+        style.setProperty('--custom-emblem-opacity', '0');
+        return () => {
+            style.removeProperty('--custom-light-accent');
+            style.removeProperty('--custom-dark-accent');
+            style.removeProperty('--custom-primary-action');
+            style.removeProperty('--custom-dark-action');
+            style.removeProperty('--custom-primary-hover');
+            style.removeProperty('--custom-primary-pressed');
+            style.removeProperty('--custom-emblem-opacity');
+        };
+    }, [themeColor]);
 
     useLayoutEffect(() => {
         const root = document.documentElement;
@@ -231,6 +261,17 @@ export function AppView({ controller }: { controller: AppController }) {
                         className="side-settings-button"
                         aria-haspopup="dialog"
                         onClick={() => {
+                            setThemeColorOpen(true);
+                            setMobileMenuOpen(false);
+                        }}>
+                        <span><PaletteRegular size={16} />主题色</span>
+                        <small>{themeColor ? '自定义' : '默认'}</small>
+                    </button>
+                    <button
+                        type="button"
+                        className="side-settings-button"
+                        aria-haspopup="dialog"
+                        onClick={() => {
                             setAboutOpen(true);
                             setMobileMenuOpen(false);
                         }}>
@@ -271,7 +312,7 @@ export function AppView({ controller }: { controller: AppController }) {
                 className={`left-rail ${mobileMenuOpen ? 'mobile-open' : ''}`}
                 onClick={(event) => event.stopPropagation()}>
                 <button type="button" className="brand" onClick={goHome} aria-label="返回首页最新">
-                    <img src={pkuEmblem} alt="北京大学校徽" />
+                    <PkuEmblem />
                 </button>
                 <nav aria-label="主导航">
                     <button
@@ -312,7 +353,7 @@ export function AppView({ controller }: { controller: AppController }) {
                 <header className="topbar">
                     <div ref={scrollEdgeRef} className="scroll-edge" aria-hidden="true" />
                     <button type="button" className="mobile-home-button" aria-label="返回首页最新" onClick={goHome}>
-                        <img className="mobile-pku-logo" src={pkuEmblem} alt="北京大学校徽" />
+                        <PkuEmblem className="mobile-pku-logo" />
                     </button>
                     <IconButton
                         label={mobileMenuOpen ? '关闭导航' : '打开导航'}
@@ -413,7 +454,6 @@ export function AppView({ controller }: { controller: AppController }) {
                         <h1>
                             {mode === 'latest' ? '最新树洞' : mode === 'bounty' ? '悬赏树洞' : '我的关注'}
                         </h1>
-                        <span>{candidateTotal ? `${candidateTotal} 条内容` : '实时更新'}</span>
                     </div>
                     <button
                         type="button"
@@ -503,6 +543,7 @@ export function AppView({ controller }: { controller: AppController }) {
                                         onToggleBookmark={(group) => void toggleBookmarkFor(hole, group)}
                                         onCreateBookmark={(name) => void createBookmarkFor(hole, name)}
                                         onTogglePraise={() => void togglePraiseFor(hole)}
+                                        onReport={setReportTarget}
                                         onCopyPid={(pid) => void copyPid(pid)}
                                         onOpenReferencedHole={(pid) => void openReferencedPid(pid, hole)}
                                         highlightTerms={highlightTerms}
@@ -522,6 +563,7 @@ export function AppView({ controller }: { controller: AppController }) {
                                                 updateHole(hole.pid, (item) => ({ ...item, has_reward_good: 1 }))
                                             }
                                             onNotice={setToast}
+                                            onReport={setReportTarget}
                                             onPid={(pid) => void openReferencedPid(pid, hole)}
                                         />
                                     )}
@@ -630,6 +672,7 @@ export function AppView({ controller }: { controller: AppController }) {
                                 onToggleBookmark={(group) => void toggleBookmarkFor(selectedHole, group)}
                                 onCreateBookmark={(name) => void createBookmarkFor(selectedHole, name)}
                                 onTogglePraise={() => void togglePraiseFor(selectedHole)}
+                                onReport={setReportTarget}
                                 onCopyPid={(pid) => void copyPid(pid)}
                                 onOpenReferencedHole={(pid) => void openReferencedPid(pid, selectedHole)}
                                 highlightTerms={[]}
@@ -646,6 +689,7 @@ export function AppView({ controller }: { controller: AppController }) {
                         updateHole(selectedHole.pid, (hole) => ({ ...hole, has_reward_good: 1 }))
                     }
                     onNotice={setToast}
+                    onReport={setReportTarget}
                     onPid={(pid) => void openReferencedPid(pid, selectedHole)}
                 />
             )}
@@ -734,6 +778,7 @@ export function AppView({ controller }: { controller: AppController }) {
                                     onToggleBookmark={(group) => void toggleBookmarkFor(currentDetailHole, group)}
                                     onCreateBookmark={(name) => void createBookmarkFor(currentDetailHole, name)}
                                     onTogglePraise={() => void togglePraiseFor(currentDetailHole)}
+                                    onReport={setReportTarget}
                                     onCopyPid={(pid) => void copyPid(pid)}
                                     onOpenReferencedHole={(pid) => void openReferencedPid(pid, currentDetailHole)}
                                     highlightTerms={[]}
@@ -754,6 +799,7 @@ export function AppView({ controller }: { controller: AppController }) {
                                 }))
                             }
                             onNotice={setToast}
+                            onReport={setReportTarget}
                             onPid={(pid) => void openReferencedPid(pid, currentDetailHole)}
                         />
                     </div>
@@ -783,6 +829,16 @@ export function AppView({ controller }: { controller: AppController }) {
                     onClose={() => setBackgroundOpen(false)}
                 />
             )}
+            {themeColorOpen && <ThemeColorDialog color={themeColor} onClose={() => setThemeColorOpen(false)}
+                onChange={(color) => {
+                    setThemeColor(color);
+                    writePreference('theme-color', color ?? '');
+                }} />}
+            {reportTarget && createPortal(<ReportDialog target={reportTarget} onClose={() => setReportTarget(null)}
+                onReported={() => {
+                    setReportTarget(null);
+                    setToast(isDemo ? '演示举报已提交' : '举报已提交');
+                }} />, document.body)}
             {aboutOpen && <AboutDialog onClose={() => setAboutOpen(false)} />}
             <BookmarkDeleteDialog
                 target={bookmarkDeleteTarget}

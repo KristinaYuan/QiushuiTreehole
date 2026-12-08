@@ -85,7 +85,6 @@ export function useAppController() {
     const [holes, setHoles] = useState<Hole[]>([]);
     const [page, setPage] = useState(1);
     const [hasMore, setHasMore] = useState(false);
-    const [candidateTotal, setCandidateTotal] = useState(0);
     const [loading, setLoading] = useState(true);
     const [loadingMore, setLoadingMore] = useState(false);
     const [feedError, setFeedError] = useState('');
@@ -166,7 +165,7 @@ export function useAppController() {
         if (!detailStack.length) return;
         document.body.classList.add('drawer-open');
         const close = (event: KeyboardEvent) => {
-            if (event.key !== 'Escape') return;
+            if (event.key !== 'Escape' || (event.target instanceof Element && event.target.closest('dialog[open]'))) return;
             detailRequestController.current?.abort();
             detailRequestController.current = null;
             setDetailLoadingPid(null);
@@ -193,7 +192,7 @@ export function useAppController() {
 
     useEffect(() => {
         const onKeyDown = (event: KeyboardEvent) => {
-            if (event.key === '/' && !/INPUT|TEXTAREA/.test((event.target as HTMLElement)?.tagName)) {
+            if (event.key === '/' && event.target instanceof Element && !event.target.closest('input, textarea, select, dialog[open]')) {
                 event.preventDefault();
                 searchRef.current?.focus();
             }
@@ -251,7 +250,6 @@ export function useAppController() {
         setLoadingMore(false);
         setFeedError('');
         setHoles([]);
-        setCandidateTotal(0);
         setPage(1);
         setHasMore(false);
         setBookmarkMenuPid(null);
@@ -261,7 +259,6 @@ export function useAppController() {
                 throw new Error(describeFeedFailures(result.failures, true));
             }
             setHoles(result.items);
-            setCandidateTotal(result.total);
             setHasMore(result.hasMore);
             setFeedError(describeFeedFailures(result.failures));
             setPage(1);
@@ -734,7 +731,6 @@ export function useAppController() {
         setQueryInput('');
         setActiveQuery(parseQuery(''));
         setHoles((current) => [hole, ...current.filter((item) => item.pid !== hole.pid)]);
-        setCandidateTotal((current) => current + 1);
     };
 
     const isSearching = Boolean(activeQuery.source || selectedLabel);
@@ -759,7 +755,6 @@ export function useAppController() {
         holes,
         page,
         hasMore,
-        candidateTotal,
         loading,
         feedError,
         setRefreshKey,

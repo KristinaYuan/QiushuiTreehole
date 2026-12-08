@@ -1,5 +1,5 @@
 import { ArrowRightUpRegular, GithubRegular, InformationRegular } from '@mingcute/react/core-regular';
-import pkuEmblem from '../../../PKU.svg?inline';
+import { PkuEmblem } from '../../components/PkuEmblem';
 import { SettingsDialog } from './SettingsDialog';
 
 const searchSyntax = [
@@ -15,7 +15,7 @@ export function AboutDialog({ onClose }: { onClose: () => void }) {
         <SettingsDialog title="关于" titleId="about-title" closeLabel="关闭关于" onClose={onClose}>
             <div className="about-settings">
                 <header className="about-identity">
-                    <img src={pkuEmblem} alt="" />
+                    <PkuEmblem />
                     <div>
                         <strong>秋水</strong>
                         <small>QiushuiTreehole · v{__APP_VERSION__}</small>

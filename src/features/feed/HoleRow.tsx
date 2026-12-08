@@ -4,12 +4,14 @@ import {
     Copy2Regular,
     DownSmallRegular,
     HeartRegular,
+    Flag1Regular,
     Message3Regular,
     ShieldRegular,
 } from '@mingcute/react/core-regular';
 import { BookmarkFilled, HeartFilled, Message3Filled } from '@mingcute/react/core-filled';
 import type { MouseEvent as ReactMouseEvent } from 'react';
 import { useEffect, useState } from 'react';
+import type { ReportTarget } from '../../api';
 import { IdentityBadges } from '../../components/IdentityBadges';
 import { ExpandableRichText } from '../../components/RichText';
 import { MediaImages, PostImage } from '../../components/MediaImages';
@@ -49,6 +51,7 @@ export function HoleRow({
     onCreateBookmark,
     onCopy,
     onTogglePraise,
+    onReport,
     onCopyPid,
     onOpenReferencedHole,
     highlightTerms,
@@ -70,6 +73,7 @@ export function HoleRow({
     onCreateBookmark: (name: string) => void;
     onCopy: (includeComments: boolean) => void;
     onTogglePraise: () => void;
+    onReport: (target: ReportTarget) => void;
     onCopyPid: (pid: number) => void;
     onOpenReferencedHole: (pid: number) => void;
     highlightTerms: string[];
@@ -229,37 +233,47 @@ export function HoleRow({
                     {hole.is_praise ? <HeartFilled size={16} /> : <HeartRegular size={16} />}
                     <span>{praiseCount}</span>
                 </button>
-                <div className="copy-anchor">
-                    <button
-                        type="button"
-                        className="copy-hole"
-                        aria-expanded={copyOpen}
-                        onClick={openCopyMenu}
-                        title="选择复制范围；桌面端可按 Alt/Option 点击直接复制正文和评论">
-                        <Copy2Regular size={16} />
-                        <span>复制</span>
+                <div className="hole-end-actions">
+                    <div className="copy-anchor">
+                        <button
+                            type="button"
+                            className="copy-hole"
+                            aria-expanded={copyOpen}
+                            onClick={openCopyMenu}
+                            title="选择复制范围；桌面端可按 Alt/Option 点击直接复制正文和评论">
+                            <Copy2Regular size={16} />
+                            <span>复制</span>
+                        </button>
+                        {copyOpen && (
+                            <div
+                                className="popover copy-popover"
+                                role="menu"
+                                onClick={(event) => event.stopPropagation()}>
+                                <button type="button" role="menuitem" onClick={() => onCopy(false)}>
+                                    <Copy2Regular size={16} />
+                                    <span>
+                                        <strong>复制正文</strong>
+                                        <small>洞号、时间与正文</small>
+                                    </span>
+                                </button>
+                                <button type="button" role="menuitem" onClick={() => onCopy(true)}>
+                                    <Message3Regular size={16} />
+                                    <span>
+                                        <strong>正文和评论</strong>
+                                        <small>移动端也可直接选择</small>
+                                    </span>
+                                </button>
+                            </div>
+                        )}
+                    </div>
+                    <button type="button" className="report-hole" aria-label="举报帖子" aria-haspopup="dialog"
+                        onClick={(event) => {
+                            event.stopPropagation();
+                            onReport({ pid: hole.pid });
+                        }}>
+                        <Flag1Regular size={16} />
+                        <span>举报</span>
                     </button>
-                    {copyOpen && (
-                        <div
-                            className="popover copy-popover"
-                            role="menu"
-                            onClick={(event) => event.stopPropagation()}>
-                            <button type="button" role="menuitem" onClick={() => onCopy(false)}>
-                                <Copy2Regular size={16} />
-                                <span>
-                                    <strong>复制正文</strong>
-                                    <small>洞号、时间与正文</small>
-                                </span>
-                            </button>
-                            <button type="button" role="menuitem" onClick={() => onCopy(true)}>
-                                <Message3Regular size={16} />
-                                <span>
-                                    <strong>正文和评论</strong>
-                                    <small>移动端也可直接选择</small>
-                                </span>
-                            </button>
-                        </div>
-                    )}
                 </div>
             </div>
         </article>

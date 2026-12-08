@@ -2,12 +2,13 @@ import {
     AwardRegular,
     CloseRegular,
     InformationRegular,
+    Flag1Regular,
     Loading3Regular,
 } from '@mingcute/react/core-regular';
 import { AwardFilled } from '@mingcute/react/core-filled';
 import type { CSSProperties, ReactNode } from 'react';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
-import { fetchComments, setBestAnswer } from '../../api';
+import { fetchComments, setBestAnswer, type ReportTarget } from '../../api';
 import { commentColorIndex, commentColorToken } from '../../commentColors';
 import { IconButton } from '../../components/IconButton';
 import { IdentityBadges } from '../../components/IdentityBadges';
@@ -35,6 +36,7 @@ function CommentRow({
     composerId,
     onAuthorClick,
     onReply,
+    onReport,
     onPid,
     onSetBest,
 }: {
@@ -47,6 +49,7 @@ function CommentRow({
     composerId: string;
     onAuthorClick: (comment: TreeholeComment) => void;
     onReply: (comment: TreeholeComment) => void;
+    onReport: (target: ReportTarget) => void;
     onPid: (pid: number) => void;
     onSetBest: (comment: TreeholeComment) => void;
 }) {
@@ -106,6 +109,14 @@ function CommentRow({
                         }}>
                         回复
                     </button>
+                    <button type="button" className="comment-report-trigger" aria-label={`举报 ${sender} 的回复`}
+                        aria-haspopup="dialog" onClick={(event) => {
+                            event.stopPropagation();
+                            onReport({ pid: comment.pid, cid: comment.cid });
+                        }}>
+                        <Flag1Regular size={14} />
+                        举报
+                    </button>
                 </div>
                 {comment.quote?.name_tag && (
                     <div className="quote">
@@ -134,6 +145,7 @@ export function CommentsPanel({
     onCommentPublished,
     onBestAnswerSelected,
     onNotice,
+    onReport,
     onPid,
 }: {
     hole: Hole;
@@ -145,6 +157,7 @@ export function CommentsPanel({
     onCommentPublished: () => void;
     onBestAnswerSelected: () => void;
     onNotice: (message: string) => void;
+    onReport: (target: ReportTarget) => void;
     onPid: (pid: number) => void;
 }) {
     const [sort, setSort] = useState<'asc' | 'desc'>('asc');
@@ -174,7 +187,11 @@ export function CommentsPanel({
     useEffect(() => {
         if (displayMode !== 'modal') return;
         document.body.classList.add('drawer-open');
-        const onKeyDown = (event: KeyboardEvent) => event.key === 'Escape' && onCloseRef.current();
+        const onKeyDown = (event: KeyboardEvent) => {
+            if (event.key === 'Escape' && !(event.target instanceof Element && event.target.closest('dialog[open]'))) {
+                onCloseRef.current();
+            }
+        };
         document.addEventListener('keydown', onKeyDown);
         return () => {
             requestController.current?.abort();
@@ -356,6 +373,7 @@ export function CommentsPanel({
                                     composerId={composerId}
                                     onAuthorClick={handleAuthorClick}
                                     onReply={handleReply}
+                                    onReport={onReport}
                                     onPid={onPid}
                                     onSetBest={handleSetBest}
                                 />

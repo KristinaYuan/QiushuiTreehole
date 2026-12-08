@@ -8,6 +8,7 @@ export function SettingsDialog({
     closeLabel,
     onClose,
     dialogRef,
+    dismissible = true,
     children,
     footer,
 }: {
@@ -16,6 +17,7 @@ export function SettingsDialog({
     closeLabel: string;
     onClose: () => void;
     dialogRef?: RefObject<HTMLDialogElement | null>;
+    dismissible?: boolean;
     children: ReactNode;
     footer?: ReactNode;
 }) {
@@ -33,12 +35,13 @@ export function SettingsDialog({
             className="preferences-dialog"
             aria-labelledby={titleId}
             onClose={onClose}
+            onCancel={(event) => { if (!dismissible) event.preventDefault(); }}
             onClick={(event) => {
-                if (event.target === event.currentTarget) event.currentTarget.close();
+                if (dismissible && event.target === event.currentTarget) event.currentTarget.close();
             }}>
             <header>
                 <h2 id={titleId}>{title}</h2>
-                <IconButton label={closeLabel} onClick={() => ref.current?.close()}>
+                <IconButton label={closeLabel} disabled={!dismissible} onClick={() => ref.current?.close()}>
                     <CloseRegular size={19} />
                 </IconButton>
             </header>

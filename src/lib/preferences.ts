@@ -1,4 +1,4 @@
-type Preference = 'theme' | 'comment-view' | 'search-history' | 'blocking-word-mode' | 'blocking-words';
+type Preference = 'theme' | 'theme-color' | 'comment-view' | 'search-history' | 'blocking-word-mode' | 'blocking-words';
 
 export function readPreference(preference: Preference, storage: Pick<Storage, 'getItem'> = localStorage) {
     return storage.getItem(`qiushui-treehole-${preference}`) ?? storage.getItem(`treehole-art-${preference}`);
