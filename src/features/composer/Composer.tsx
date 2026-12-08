@@ -7,28 +7,13 @@ import {
     SendRegular,
 } from '@mingcute/react/core-regular';
 import type { FormEvent } from 'react';
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { prepareUploadImage, publishHole } from '../../api';
 import type { Hole, PostingIdentity, PublishIdentityOptions, TagNode } from '../../types';
 import { IconButton } from '../../components/IconButton';
 import { TagPicker } from '../tags/TagMenus';
+import { ComposerInput } from './ComposerInput';
 import { PostingIdentityControls } from './PostingIdentityControls';
-
-function resizeComposer(textarea: HTMLTextAreaElement) {
-    const from = textarea.getBoundingClientRect().height;
-    const scrollTop = textarea.scrollTop;
-    const limit = Number.parseFloat(getComputedStyle(textarea).maxHeight);
-
-    // Shrink temporarily to measure the content, then animate from the visible height.
-    textarea.style.transition = 'none';
-    textarea.style.height = '0px';
-    const to = Math.min(textarea.scrollHeight, limit);
-    textarea.style.height = `${from}px`;
-    void textarea.offsetHeight;
-    textarea.style.removeProperty('transition');
-    textarea.style.height = `${to}px`;
-    textarea.scrollTop = scrollTop;
-}
 
 export function Composer({
     tags,
@@ -49,28 +34,8 @@ export function Composer({
     const [bountyEnabled, setBountyEnabled] = useState(false);
     const [rewardCostInput, setRewardCostInput] = useState('1');
     const [busy, setBusy] = useState(false);
-    const textareaRef = useRef<HTMLTextAreaElement>(null);
     const inputRef = useRef<HTMLInputElement>(null);
     const previewUrl = useMemo(() => (image ? URL.createObjectURL(image) : ''), [image]);
-
-    useLayoutEffect(() => {
-        const textarea = textareaRef.current;
-        if (textarea) resizeComposer(textarea);
-    }, [text]);
-
-    useEffect(() => {
-        const textarea = textareaRef.current;
-        if (!textarea) return;
-        let width = textarea.getBoundingClientRect().width;
-        const observer = new ResizeObserver(() => {
-            const nextWidth = textarea.getBoundingClientRect().width;
-            if (nextWidth === width) return;
-            width = nextWidth;
-            resizeComposer(textarea);
-        });
-        observer.observe(textarea);
-        return () => observer.disconnect();
-    }, []);
 
     useEffect(
         () => () => {
@@ -115,14 +80,12 @@ export function Composer({
 
     return (
         <form className="composer" onSubmit={submit}>
-            <textarea
-                ref={textareaRef}
+            <ComposerInput
                 value={text}
-                onChange={(event) => setText(event.target.value)}
+                onChange={setText}
                 placeholder="分享此刻的想法..."
                 aria-label="树洞内容"
                 maxLength={5000}
-                rows={1}
             />
             {image && (
                 <div className="composer-attachment">

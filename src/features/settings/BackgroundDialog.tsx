@@ -1,4 +1,5 @@
-import { useRef, useState } from 'react';
+import { Search2Regular } from '@mingcute/react/core-regular';
+import { type CSSProperties, useRef, useState } from 'react';
 import { SettingsDialog } from './SettingsDialog';
 
 const backgroundKey = 'qiushui-custom-background';
@@ -117,11 +118,25 @@ export function BackgroundDialog({ background, effects, onChange, onEffectsChang
             onClose={onClose}>
             <div className="background-settings">
                 <p>选择本机图片，设置保存在此浏览器。</p>
-                {background && (
-                    <div className="background-preview">
-                        <img src={background} alt="当前背景预览" />
+                <div
+                    className="background-preview"
+                    role="img"
+                    aria-label="背景与控件实时预览"
+                    style={{
+                        '--background-blur': `${effects.backgroundBlur}px`,
+                        '--background-opacity': 1 - effects.transparency / 100,
+                    } as CSSProperties}>
+                    {background ? (
+                        <img className="background-preview-image" src={background} alt="" />
+                    ) : (
+                        <div className="background-preview-image is-sample" />
+                    )}
+                    <div className="background-preview-details" aria-hidden="true" />
+                    <div className="background-preview-control" aria-hidden="true">
+                        <Search2Regular size={16} />
+                        控件预览
                     </div>
-                )}
+                </div>
                 <div className="background-sliders">
                     <div className="background-slider">
                         <label htmlFor="control-blur">控件模糊</label>

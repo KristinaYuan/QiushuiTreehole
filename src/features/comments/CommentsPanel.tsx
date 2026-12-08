@@ -1,15 +1,13 @@
 import {
     AwardRegular,
     CloseRegular,
-    Delete2Regular,
     InformationRegular,
     Loading3Regular,
-    PicRegular,
 } from '@mingcute/react/core-regular';
 import { AwardFilled } from '@mingcute/react/core-filled';
-import type { CSSProperties, FormEvent, ReactNode } from 'react';
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { fetchComments, prepareUploadImage, publishComment, setBestAnswer } from '../../api';
+import type { CSSProperties, ReactNode } from 'react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
+import { fetchComments, setBestAnswer } from '../../api';
 import { commentColorIndex, commentColorToken } from '../../commentColors';
 import { IconButton } from '../../components/IconButton';
 import { IdentityBadges } from '../../components/IdentityBadges';
@@ -18,9 +16,9 @@ import { RichText } from '../../components/RichText';
 import { commentSender, formatTime, fullTime } from '../../lib/presentation';
 import { useSheetHeight } from '../../lib/useSheetHeight';
 import { displayText } from '../../normalize';
-import type { CommentViewMode, Hole, PostingIdentity, PublishIdentityOptions, TreeholeComment } from '../../types';
-import { PostingIdentityControls } from '../composer/PostingIdentityControls';
+import type { CommentViewMode, Hole, PostingIdentity, TreeholeComment } from '../../types';
 import { EmptyState, LoadingRows } from '../feed/FeedStates';
+import { CommentComposer } from './CommentComposer';
 
 function commentColor(name = '洞友') {
     const normalizedName = displayText(name) || '洞友';
@@ -33,6 +31,8 @@ function CommentRow({
     canSetBest,
     settingBest,
     filtered,
+    replySelected,
+    composerId,
     onAuthorClick,
     onReply,
     onPid,
@@ -43,6 +43,8 @@ function CommentRow({
     canSetBest: boolean;
     settingBest: boolean;
     filtered: boolean;
+    replySelected: boolean;
+    composerId: string;
     onAuthorClick: (comment: TreeholeComment) => void;
     onReply: (comment: TreeholeComment) => void;
     onPid: (pid: number) => void;
@@ -56,14 +58,7 @@ function CommentRow({
         <article
             className={`comment-row ${isBestAnswer ? 'is-best-answer' : ''}`}
             style={{ '--comment-color': color, '--quote-color': quoteColor } as CSSProperties}
-            tabIndex={0}
-            aria-label={`${isBestAnswer ? '最佳答案，' : ''}回复 ${sender}`}
-            onClick={() => onReply(comment)}
-            onKeyDown={(event) => {
-                if (event.target !== event.currentTarget || (event.key !== 'Enter' && event.key !== ' ')) return;
-                event.preventDefault();
-                onReply(comment);
-            }}>
+            onClick={() => onReply(comment)}>
             {isBestAnswer && (
                 <div className="best-answer-label">
                     <AwardFilled size={17} />
@@ -99,6 +94,18 @@ function CommentRow({
                             设为最佳答案
                         </button>
                     )}
+                    <button
+                        type="button"
+                        className="comment-reply-trigger"
+                        aria-label={`回复 ${sender}`}
+                        aria-pressed={replySelected}
+                        aria-controls={composerId}
+                        onClick={(event) => {
+                            event.stopPropagation();
+                            onReply(comment);
+                        }}>
+                        回复
+                    </button>
                 </div>
                 {comment.quote?.name_tag && (
                     <div className="quote">
@@ -122,19 +129,19 @@ export function CommentsPanel({
     displayMode,
     identities,
     onClose,
-    showClose = true,
     summary,
+    detailHeader,
     onCommentPublished,
     onBestAnswerSelected,
     onNotice,
     onPid,
 }: {
     hole: Hole;
-    displayMode: CommentViewMode;
+    displayMode: CommentViewMode | 'detail';
     identities: PostingIdentity[];
     onClose: () => void;
-    showClose?: boolean;
     summary?: ReactNode;
+    detailHeader?: ReactNode;
     onCommentPublished: () => void;
     onBestAnswerSelected: () => void;
     onNotice: (message: string) => void;
@@ -148,33 +155,21 @@ export function CommentsPanel({
     const [loading, setLoading] = useState(true);
     const [loadingMore, setLoadingMore] = useState(false);
     const [error, setError] = useState('');
-    const [commentText, setCommentText] = useState('');
-    const [commentImage, setCommentImage] = useState<File | undefined>();
-    const [exclusiveId, setExclusiveId] = useState<number | undefined>();
-    const [identityTypes, setIdentityTypes] = useState<number[]>([]);
-    const [publishing, setPublishing] = useState(false);
     const [settingBestCid, setSettingBestCid] = useState<number | null>(null);
     const [authorFilter, setAuthorFilter] = useState<string | null>(null);
     const [replyTarget, setReplyTarget] = useState<TreeholeComment | null>(null);
+    const composerId = useId();
+    const sortRef = useRef(sort);
+    sortRef.current = sort;
     const requestController = useRef<AbortController | null>(null);
-    const commentInputRef = useRef<HTMLTextAreaElement>(null);
-    const imageInputRef = useRef<HTMLInputElement>(null);
-    const drawerRef = useRef<HTMLElement>(null);
-    useSheetHeight(drawerRef, displayMode === 'modal');
+    const sheetRef = useRef<HTMLDivElement>(null);
+    useSheetHeight(sheetRef, displayMode === 'modal');
     const onCloseRef = useRef(onClose);
     onCloseRef.current = onClose;
-    const previewUrl = useMemo(() => (commentImage ? URL.createObjectURL(commentImage) : ''), [commentImage]);
     const parsedRewardCost = Number(hole.reward_cost);
     const rewardCost = Number.isFinite(parsedRewardCost) && parsedRewardCost > 0 ? parsedRewardCost : undefined;
     const canSelectBest =
         Number(hole.kind) === 1 && Number(hole.islz) === 1 && Number(hole.has_reward_good) !== 1;
-
-    useEffect(
-        () => () => {
-            if (previewUrl) URL.revokeObjectURL(previewUrl);
-        },
-        [previewUrl],
-    );
 
     useEffect(() => {
         if (displayMode !== 'modal') return;
@@ -223,11 +218,11 @@ export function CommentsPanel({
     const handleAuthorClick = (comment: TreeholeComment) => {
         const sender = commentSender(comment);
         setAuthorFilter((current) => (current === sender ? null : sender));
+        setReplyTarget(null);
     };
 
     const handleReply = (comment: TreeholeComment) => {
-        setReplyTarget(comment);
-        window.requestAnimationFrame(() => commentInputRef.current?.focus());
+        setReplyTarget((current) => (current?.cid === comment.cid ? null : comment));
     };
 
     const handleSetBest = async (comment: TreeholeComment) => {
@@ -271,39 +266,17 @@ export function CommentsPanel({
         }
     };
 
-    const submitComment = async (event: FormEvent) => {
-        event.preventDefault();
-        const text = commentText.trim();
-        if ((!text && !commentImage) || publishing) return;
-        setPublishing(true);
-        try {
-            const upload = commentImage ? await prepareUploadImage(commentImage, 1024 * 1024) : undefined;
-            const identity: PublishIdentityOptions = {
-                exclusiveId,
-                exclusiveName: identities.find((item) => item.id === exclusiveId)?.exclusive_id,
-                identityTypes,
-            };
-            const comment = await publishComment(hole.pid, text, replyTarget ?? undefined, upload, identity);
-            setComments((current) => (sort === 'asc' ? [...current, comment] : [comment, ...current]));
-            setTotal((current) => current + 1);
-            setCommentText('');
-            setCommentImage(undefined);
-            setExclusiveId(undefined);
-            setIdentityTypes([]);
-            setReplyTarget(null);
-            setAuthorFilter(null);
-            onCommentPublished();
-            onNotice('评论已发布');
-        } catch (nextError) {
-            onNotice(nextError instanceof Error ? nextError.message : '评论发布失败');
-        } finally {
-            setPublishing(false);
-        }
+    const handlePublished = (comment: TreeholeComment, replyCid?: number) => {
+        setComments((current) => (sortRef.current === 'asc' ? [...current, comment] : [comment, ...current]));
+        setTotal((current) => current + 1);
+        setReplyTarget((current) => (current?.cid === replyCid ? null : current));
+        setAuthorFilter(null);
+        onCommentPublished();
     };
 
     const discussion = (
         <>
-            <header className={`drawer-header ${showClose ? '' : 'without-close'}`}>
+            <header className={`drawer-header ${displayMode === 'detail' ? 'without-close' : ''}`}>
                 <h2 id={`comments-title-${hole.pid}`}>
                     {total} 条评论
                     {Number(hole.kind) === 1 && (
@@ -343,7 +316,7 @@ export function CommentsPanel({
                         </button>
                     </div>
                 </div>
-                {showClose && (
+                {displayMode !== 'detail' && (
                     <IconButton
                         label="关闭评论"
                         className="drawer-close"
@@ -359,7 +332,7 @@ export function CommentsPanel({
                 role={displayMode === 'modal' ? 'region' : undefined}
                 aria-label={displayMode === 'modal' ? '评论列表' : undefined}
                 tabIndex={displayMode === 'modal' ? 0 : undefined}>
-                {summary}
+                {displayMode !== 'detail' && summary}
                 <div className="comments-anchor" id={`comments-anchor-${hole.pid}`} />
                 {loading ? (
                     <LoadingRows />
@@ -379,6 +352,8 @@ export function CommentsPanel({
                                     canSetBest={canSelectBest && Number(comment.is_lz) === 0}
                                     settingBest={settingBestCid === comment.cid}
                                     filtered={authorFilter === commentSender(comment)}
+                                    replySelected={replyTarget?.cid === comment.cid}
+                                    composerId={composerId}
                                     onAuthorClick={handleAuthorClick}
                                     onReply={handleReply}
                                     onPid={onPid}
@@ -407,80 +382,42 @@ export function CommentsPanel({
     );
 
     const composer = (
-        <form className="comment-composer" onSubmit={submitComment}>
-            {replyTarget && (
-                <div className="reply-target">
-                    <span>回复 [{commentSender(replyTarget)}]</span>
-                    <IconButton label="取消回复" onClick={() => setReplyTarget(null)}>
-                        <CloseRegular size={14} />
-                    </IconButton>
-                </div>
-            )}
-            {commentImage && (
-                <div className="comment-attachment">
-                    <img src={previewUrl} alt="待发布评论图片预览" />
-                    <span>{commentImage.name}</span>
-                    <IconButton label="移除图片" onClick={() => setCommentImage(undefined)}>
-                        <Delete2Regular size={15} />
-                    </IconButton>
-                </div>
-            )}
-            <div className="comment-editor">
-                <textarea
-                    ref={commentInputRef}
-                    value={commentText}
-                    onChange={(event) => setCommentText(event.target.value)}
-                    onInput={(event) => {
-                        event.currentTarget.style.height = '38px';
-                        event.currentTarget.style.height = `${Math.min(event.currentTarget.scrollHeight, 100)}px`;
-                    }}
-                    placeholder={replyTarget ? `回复 ${commentSender(replyTarget)}` : '理性发言，友善互动'}
-                    aria-label="评论内容"
-                    maxLength={1000}
-                    rows={1}
-                />
-                <IconButton
-                    label="添加评论图片"
-                    className="comment-image-picker"
-                    onClick={() => imageInputRef.current?.click()}>
-                    <PicRegular size={17} />
-                </IconButton>
-            </div>
-            <button
-                type="submit"
-                className="primary-button"
-                disabled={publishing || (!commentText.trim() && !commentImage)}>
-                {publishing ? <Loading3Regular className="spin" size={16} /> : '发布'}
-            </button>
-            <div className="comment-options">
-                <PostingIdentityControls
-                    identities={identities}
-                    exclusiveId={exclusiveId}
-                    identityTypes={identityTypes}
-                    onExclusiveIdChange={setExclusiveId}
-                    onIdentityTypesChange={setIdentityTypes}
-                    onNotice={onNotice}
-                    compact
-                />
-            </div>
-            <input
-                ref={imageInputRef}
-                className="visually-hidden"
-                type="file"
-                accept="image/jpeg,image/png,image/gif"
-                onChange={(event) => {
-                    setCommentImage(event.target.files?.[0]);
-                    event.currentTarget.value = '';
-                }}
-            />
-        </form>
+        <CommentComposer
+            id={composerId}
+            pid={hole.pid}
+            replyTo={replyTarget ?? undefined}
+            identities={identities}
+            onPublished={handlePublished}
+            onClearReply={() => setReplyTarget(null)}
+            onNotice={onNotice}
+        />
     );
+
+    if (displayMode === 'detail') {
+        return (
+            <>
+                <aside className="hole-detail-modal">
+                    {detailHeader}
+                    <div className="hole-detail-scroll" role="region" aria-label="树洞详情内容" tabIndex={0}>
+                        {summary}
+                        <section
+                            id={`detail-comments-${hole.pid}`}
+                            className="comments-inline"
+                            aria-labelledby={`comments-title-${hole.pid}`}>
+                            {discussion}
+                        </section>
+                    </div>
+                </aside>
+                {composer}
+            </>
+        );
+    }
 
     if (displayMode === 'inline') {
         return (
             <section className="comments-inline" aria-labelledby={`comments-title-${hole.pid}`}>
-                {composer}
                 {discussion}
+                {composer}
             </section>
         );
     }
@@ -488,10 +425,10 @@ export function CommentsPanel({
     return (
         <div className="drawer-layer comments-layer" role="dialog" aria-modal="true" aria-labelledby={`comments-title-${hole.pid}`}>
             <button type="button" className="drawer-scrim" aria-label="关闭评论" onClick={onClose} />
-            <aside className="comments-drawer" ref={drawerRef}>
-                {discussion}
+            <div className="discussion-sheet" ref={sheetRef}>
+                <aside className="comments-drawer">{discussion}</aside>
                 {composer}
-            </aside>
+            </div>
         </div>
     );
 }

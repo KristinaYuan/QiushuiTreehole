@@ -15,7 +15,6 @@ export function PostingIdentityControls({
     onExclusiveIdChange,
     onIdentityTypesChange,
     onNotice,
-    compact = false,
 }: {
     identities: PostingIdentity[];
     exclusiveId?: number;
@@ -23,7 +22,6 @@ export function PostingIdentityControls({
     onExclusiveIdChange: (id?: number) => void;
     onIdentityTypesChange: (types: number[]) => void;
     onNotice: (message: string) => void;
-    compact?: boolean;
 }) {
     const toggleIdentityLabels = async (checked: boolean) => {
         if (!checked) {
@@ -39,7 +37,7 @@ export function PostingIdentityControls({
     };
 
     return (
-        <div className={`posting-identity ${compact ? 'compact' : ''}`}>
+        <div className="posting-identity">
             <label className="identity-select">
                 <User4Regular size={16} />
                 <select

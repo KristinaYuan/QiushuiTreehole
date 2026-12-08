@@ -126,9 +126,9 @@ export function AppView({ controller }: { controller: AppController }) {
     const scrollEdgeRef = useRef<HTMLDivElement>(null);
     const detailCloseRef = useRef<HTMLButtonElement>(null);
     const detailLayerRef = useRef<HTMLDivElement>(null);
-    const detailModalRef = useRef<HTMLElement>(null);
+    const detailSheetRef = useRef<HTMLDivElement>(null);
     const detailOpen = Boolean(currentDetailHole);
-    useSheetHeight(detailModalRef, detailOpen);
+    useSheetHeight(detailSheetRef, detailOpen);
     useFocusTrap(detailLayerRef, detailOpen);
     const [backgroundOpen, setBackgroundOpen] = useState(false);
     const [background, setBackground] = useState(readBackground);
@@ -601,6 +601,7 @@ export function AppView({ controller }: { controller: AppController }) {
 
             {commentViewMode === 'modal' && selectedHole && (
                 <CommentsPanel
+                    key={selectedHole.pid}
                     hole={selectedHole}
                     displayMode="modal"
                     identities={postingIdentities}
@@ -671,102 +672,101 @@ export function AppView({ controller }: { controller: AppController }) {
                         aria-label="关闭树洞详情"
                         onClick={closeHoleDetails}
                     />
-                    <aside className="hole-detail-modal" ref={detailModalRef}>
-                        <header className="hole-detail-header">
-                            <button
-                                type="button"
-                                className="detail-back"
-                                disabled={detailStack.length <= 1}
-                                onClick={goBackInHoleDetails}>
-                                <ArrowLeftRegular size={18} />
-                                <span>返回</span>
-                            </button>
-                            <div className="hole-detail-heading">
-                                <strong id="hole-detail-title">#{currentDetailHole.pid}</strong>
-                                <span>
-                                    {detailStack.length > 1 ? `引用第 ${detailStack.length - 1} 层` : '来源树洞'}
-                                </span>
-                            </div>
-                            {detailLoadingPid && (
-                                <span className="detail-loading">
-                                    <Loading3Regular className="spin" size={15} />
-                                    正在打开 #{detailLoadingPid}
-                                </span>
-                            )}
-                            <button
-                                ref={detailCloseRef}
-                                type="button"
-                                className="detail-close"
-                                aria-label="关闭全部树洞详情"
-                                onClick={closeHoleDetails}>
-                                <CloseRegular size={20} />
-                            </button>
-                        </header>
-                        <div className="hole-detail-scroll" role="region" aria-label="树洞详情内容" tabIndex={0}>
-                            <HoleRow
-                                hole={currentDetailHole}
-                                bookmarkOpen={bookmarkMenuPid === currentDetailHole.pid}
-                                copyOpen={copyMenuPid === currentDetailHole.pid}
-                                onOpenCopyMenu={() => {
-                                    setBookmarkMenuPid(null);
-                                    setCopyMenuPid((current) =>
-                                        current === currentDetailHole.pid ? null : currentDetailHole.pid,
-                                    );
-                                }}
-                                onCopy={(includeComments: boolean) => {
-                                    setCopyMenuPid(null);
-                                    void copyHole(currentDetailHole, includeComments);
-                                }}
-                                bookmarkGroups={bookmarkGroups}
-                                bookmarkBusy={bookmarkBusy}
-                                praiseBusy={likingPids.has(currentDetailHole.pid)}
-                                onOpenComments={() =>
-                                    document
-                                        .getElementById(`detail-comments-${currentDetailHole.pid}`)
-                                        ?.scrollIntoView({ behavior: 'smooth' })
-                                }
-                                onOpenBookmarkMenu={() => {
-                                    setCopyMenuPid(null);
-                                    setBookmarkMenuPid((current) =>
-                                        current === currentDetailHole.pid ? null : currentDetailHole.pid,
-                                    );
-                                }}
-                                onToggleBookmarkDirect={() => void toggleBookmarkDirect(currentDetailHole)}
-                                onToggleBookmark={(group) => void toggleBookmarkFor(currentDetailHole, group)}
-                                onCreateBookmark={(name) => void createBookmarkFor(currentDetailHole, name)}
-                                onTogglePraise={() => void togglePraiseFor(currentDetailHole)}
-                                onCopyPid={(pid) => void copyPid(pid)}
-                                onOpenReferencedHole={(pid) => void openReferencedPid(pid, currentDetailHole)}
-                                highlightTerms={[]}
-                                blockingWords={blockingWords}
-                                blockingWordMode={blockingWordMode}
-                            />
-                            <div id={`detail-comments-${currentDetailHole.pid}`}>
-                                <CommentsPanel
-                                    key={`detail-comments-${currentDetailHole.pid}`}
+                    <div className="discussion-sheet" ref={detailSheetRef}>
+                        <CommentsPanel
+                            key={currentDetailHole.pid}
+                            hole={currentDetailHole}
+                            displayMode="detail"
+                            identities={postingIdentities}
+                            onClose={closeHoleDetails}
+                            detailHeader={
+                                <header className="hole-detail-header">
+                                    <button
+                                        type="button"
+                                        className="detail-back"
+                                        disabled={detailStack.length <= 1}
+                                        onClick={goBackInHoleDetails}>
+                                        <ArrowLeftRegular size={18} />
+                                        <span>返回</span>
+                                    </button>
+                                    <div className="hole-detail-heading">
+                                        <strong id="hole-detail-title">#{currentDetailHole.pid}</strong>
+                                        <span>
+                                            {detailStack.length > 1 ? `引用第 ${detailStack.length - 1} 层` : '来源树洞'}
+                                        </span>
+                                    </div>
+                                    {detailLoadingPid && (
+                                        <span className="detail-loading">
+                                            <Loading3Regular className="spin" size={15} />
+                                            正在打开 #{detailLoadingPid}
+                                        </span>
+                                    )}
+                                    <button
+                                        ref={detailCloseRef}
+                                        type="button"
+                                        className="detail-close"
+                                        aria-label="关闭全部树洞详情"
+                                        onClick={closeHoleDetails}>
+                                        <CloseRegular size={20} />
+                                    </button>
+                                </header>
+                            }
+                            summary={
+                                <HoleRow
                                     hole={currentDetailHole}
-                                    displayMode="inline"
-                                    identities={postingIdentities}
-                                    onClose={closeHoleDetails}
-                                    showClose={false}
-                                    onCommentPublished={() =>
-                                        updateHole(currentDetailHole.pid, (hole) => ({
-                                            ...hole,
-                                            reply: hole.reply + 1,
-                                        }))
+                                    bookmarkOpen={bookmarkMenuPid === currentDetailHole.pid}
+                                    copyOpen={copyMenuPid === currentDetailHole.pid}
+                                    onOpenCopyMenu={() => {
+                                        setBookmarkMenuPid(null);
+                                        setCopyMenuPid((current) =>
+                                            current === currentDetailHole.pid ? null : currentDetailHole.pid,
+                                        );
+                                    }}
+                                    onCopy={(includeComments: boolean) => {
+                                        setCopyMenuPid(null);
+                                        void copyHole(currentDetailHole, includeComments);
+                                    }}
+                                    bookmarkGroups={bookmarkGroups}
+                                    bookmarkBusy={bookmarkBusy}
+                                    praiseBusy={likingPids.has(currentDetailHole.pid)}
+                                    onOpenComments={() =>
+                                        document
+                                            .getElementById(`detail-comments-${currentDetailHole.pid}`)
+                                            ?.scrollIntoView({ behavior: 'smooth' })
                                     }
-                                    onBestAnswerSelected={() =>
-                                        updateHole(currentDetailHole.pid, (hole) => ({
-                                            ...hole,
-                                            has_reward_good: 1,
-                                        }))
-                                    }
-                                    onNotice={setToast}
-                                    onPid={(pid) => void openReferencedPid(pid, currentDetailHole)}
+                                    onOpenBookmarkMenu={() => {
+                                        setCopyMenuPid(null);
+                                        setBookmarkMenuPid((current) =>
+                                            current === currentDetailHole.pid ? null : currentDetailHole.pid,
+                                        );
+                                    }}
+                                    onToggleBookmarkDirect={() => void toggleBookmarkDirect(currentDetailHole)}
+                                    onToggleBookmark={(group) => void toggleBookmarkFor(currentDetailHole, group)}
+                                    onCreateBookmark={(name) => void createBookmarkFor(currentDetailHole, name)}
+                                    onTogglePraise={() => void togglePraiseFor(currentDetailHole)}
+                                    onCopyPid={(pid) => void copyPid(pid)}
+                                    onOpenReferencedHole={(pid) => void openReferencedPid(pid, currentDetailHole)}
+                                    highlightTerms={[]}
+                                    blockingWords={blockingWords}
+                                    blockingWordMode={blockingWordMode}
                                 />
-                            </div>
-                        </div>
-                    </aside>
+                            }
+                            onCommentPublished={() =>
+                                updateHole(currentDetailHole.pid, (hole) => ({
+                                    ...hole,
+                                    reply: hole.reply + 1,
+                                }))
+                            }
+                            onBestAnswerSelected={() =>
+                                updateHole(currentDetailHole.pid, (hole) => ({
+                                    ...hole,
+                                    has_reward_good: 1,
+                                }))
+                            }
+                            onNotice={setToast}
+                            onPid={(pid) => void openReferencedPid(pid, currentDetailHole)}
+                        />
+                    </div>
                 </div>
             )}
             <NotificationCenter
