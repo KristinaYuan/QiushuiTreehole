@@ -43,6 +43,7 @@ export interface FeedRequest {
     pid?: number;
     label?: number;
     bookmarkId?: number;
+    exclusiveId?: number;
     signal?: AbortSignal;
 }
 
@@ -202,11 +203,15 @@ function waitForDemo(signal?: AbortSignal) {
 }
 
 export async function fetchFeed(options: FeedRequest): Promise<PageResult<Hole>> {
+    if (options.mode === 'mine' && options.exclusiveId === undefined) {
+        return { items: [], total: 0, lastPage: 1 };
+    }
     if (isDemo) {
         await waitForDemo(options.signal);
         let items = [...mockHoles];
         if (options.mode === 'bookmarks') items = items.filter((hole) => hole.is_follow);
         if (options.mode === 'bounty') items = items.filter((hole) => hole.kind === 1);
+        if (options.mode === 'mine') items = items.filter((hole) => hole.exclusive_id_id === options.exclusiveId);
         if (options.bookmarkId) {
             items = items.filter((hole) => hole.bookmark?.bookmark?.id === options.bookmarkId);
         }
@@ -247,19 +252,25 @@ export async function fetchFeed(options: FeedRequest): Promise<PageResult<Hole>>
     }
     if (options.mode === 'bookmarks') query.set('is_follow', '1');
     if (options.mode === 'bounty') query.set('kind', '1');
-    const payload = await chapiRequest<ApiPage<Hole>>(`/api/v3/hole/list_comments?${query}`, {
+    const endpoint = options.mode === 'mine' ? '/api/v3/hole/ta_list' : '/api/v3/hole/list_comments';
+    if (options.mode === 'mine') {
+        query.set('exclusive_id', String(options.exclusiveId));
+        query.delete('label');
+        query.delete('keyword');
+    }
+    const payload = await chapiRequest<ApiPage<Hole>>(`${endpoint}?${query}`, {
         signal: options.signal,
     });
     const page = unwrapPage(payload);
     const items = page.items.map(normalizeHole);
     const inferredLastPage = items.length < options.limit ? options.page : options.page + 1;
-    const hasTotal = Number.isFinite(Number(payload.total));
+    const hasTotal = Number.isFinite(Number(payload?.total));
     return {
         items,
         total: hasTotal
             ? Number(payload.total)
             : (options.page - 1) * options.limit + items.length + (items.length === options.limit ? 1 : 0),
-        lastPage: payload.last_page ? Number(payload.last_page) : inferredLastPage,
+        lastPage: payload?.last_page ? Number(payload.last_page) : inferredLastPage,
     };
 }
 

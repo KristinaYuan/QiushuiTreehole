@@ -20,6 +20,7 @@ import {
     Settings3Regular,
     ShieldRegular,
     SunRegular,
+    User4Regular,
     WindowsRegular,
 } from '@mingcute/react/core-regular';
 import { type CSSProperties, useEffect, useLayoutEffect, useRef, useState } from 'react';
@@ -63,6 +64,11 @@ export function AppView({ controller }: { controller: AppController }) {
         blockingWords,
         blockingWordMode,
         postingIdentities,
+        identitiesLoading,
+        identitiesError,
+        refreshPostingIdentities,
+        mineIdentity,
+        selectMineIdentity,
         holes,
         hasMore,
         loading,
@@ -214,6 +220,7 @@ export function AppView({ controller }: { controller: AppController }) {
                     value={selectedLabel}
                     placement={tagMenuPlacement}
                     onChange={(value) => {
+                        if (mode === 'mine') switchMode('latest');
                         setSelectedLabel(value);
                         setMobileMenuOpen(false);
                     }}
@@ -329,6 +336,13 @@ export function AppView({ controller }: { controller: AppController }) {
                         onClick={() => switchMode('bounty')}>
                         <CoinRegular size={19} />
                         <span>悬赏</span>
+                    </button>
+                    <button
+                        type="button"
+                        className={mode === 'mine' ? 'active' : ''}
+                        onClick={() => switchMode('mine')}>
+                        <User4Regular size={19} />
+                        <span>我的</span>
                     </button>
                 </nav>
                 <div className="rail-context-tools" aria-label="内容管理">
@@ -451,7 +465,8 @@ export function AppView({ controller }: { controller: AppController }) {
                 <div className="feed-heading">
                     <div className="feed-heading-title">
                         <h1>
-                            {mode === 'latest' ? '最新树洞' : mode === 'bounty' ? '悬赏树洞' : '我的关注'}
+                            {mode === 'mine' ? (mineIdentity ? `（${mineIdentity.exclusive_id}）发布的` : '我的') :
+                                mode === 'latest' ? '最新树洞' : mode === 'bounty' ? '悬赏树洞' : '我的关注'}
                         </h1>
                         {mode === 'bounty' && (
                             <span className="leaf-balance" role="status" title={accountState.error || undefined}>
@@ -459,12 +474,21 @@ export function AppView({ controller }: { controller: AppController }) {
                                 {accountState.account?.leafBalance ?? (accountState.loading ? '…' : '—')} 树叶
                             </span>
                         )}
+                        {mode === 'mine' && postingIdentities.length > 1 && (
+                            <select className="mine-identity-picker" aria-label="切换发布昵称" value={mineIdentity?.id}
+                                onChange={(event) => selectMineIdentity(Number(event.currentTarget.value))}>
+                                {postingIdentities.map((identity) => (
+                                    <option key={identity.id} value={identity.id}>{identity.exclusive_id}</option>
+                                ))}
+                            </select>
+                        )}
                     </div>
                     <button
                         type="button"
                         className="feed-refresh-button"
                         onClick={() => {
-                            setRefreshKey((key) => key + 1);
+                            if (mode === 'mine' && !mineIdentity) void refreshPostingIdentities();
+                            else setRefreshKey((key) => key + 1);
                             if (mode === 'bounty') refreshAccount();
                         }}>
                         <Refresh3Regular size={16} />
@@ -502,8 +526,11 @@ export function AppView({ controller }: { controller: AppController }) {
                 )}
 
                 <section className="feed" aria-live="polite">
-                    {loading ? (
+                    {loading || (mode === 'mine' && identitiesLoading && !mineIdentity) ? (
                         <LoadingRows />
+                    ) : mode === 'mine' && !mineIdentity ? (
+                        <EmptyState mode={mode} searching={false}
+                            message={identitiesError || '暂无审核通过的昵称'} />
                     ) : feedError && !holes.length ? (
                         <div className="error-state">
                             <InformationRegular size={22} />
@@ -583,6 +610,13 @@ export function AppView({ controller }: { controller: AppController }) {
                     onClick={() => switchMode('bounty')}>
                     <CoinRegular size={20} />
                     <span>悬赏</span>
+                </button>
+                <button
+                    type="button"
+                    className={mode === 'mine' ? 'active' : ''}
+                    onClick={() => switchMode('mine')}>
+                    <User4Regular size={20} />
+                    <span>我的</span>
                 </button>
             </nav>
 

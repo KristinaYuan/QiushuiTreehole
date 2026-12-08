@@ -116,7 +116,7 @@ export interface PageResult<T> {
   lastPage: number;
 }
 
-export type FeedMode = "latest" | "bookmarks" | "bounty";
+export type FeedMode = "latest" | "bookmarks" | "bounty" | "mine";
 export type BlockingWordMode = "collapse" | "hide";
 export type CommentViewMode = "modal" | "inline";
 export type ThemeMode = "system" | "light" | "dark";

@@ -16,6 +16,7 @@ import { MediaImages } from '../../components/MediaImages';
 import { RichText } from '../../components/RichText';
 import { THREAD_OWNER, commentAuthorKey, commentSender, formatTime, fullTime } from '../../lib/presentation';
 import type { DiscussionCache } from '../../lib/discussionCache';
+import { useSheetHeight } from '../../lib/useSheetHeight';
 import { displayText } from '../../normalize';
 import type { CommentViewMode, Hole, PostingIdentity, TreeholeComment } from '../../types';
 import { EmptyState, LoadingRows } from '../feed/FeedStates';
@@ -181,6 +182,8 @@ export function CommentsPanel({
     const [authorFilter, setAuthorFilter] = useState<string | null>(null);
     const [replyTarget, setReplyTarget] = useState<TreeholeComment | null>(null);
     const composerId = useId();
+    const inlineRef = useRef<HTMLElement>(null);
+    useSheetHeight(inlineRef, displayMode === 'inline');
     const sortRef = useRef(sort);
     sortRef.current = sort;
     const requestController = useRef<AbortController | null>(null);
@@ -420,7 +423,7 @@ export function CommentsPanel({
 
     if (displayMode === 'inline') {
         return (
-            <section className="comments-inline" aria-labelledby={`comments-title-${hole.pid}`}>
+            <section ref={inlineRef} className="comments-inline" aria-labelledby={`comments-title-${hole.pid}`}>
                 {discussion}
                 {composer}
             </section>

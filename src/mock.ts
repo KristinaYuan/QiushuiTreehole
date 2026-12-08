@@ -70,6 +70,8 @@ export const mockHoles: Hole[] = [
     is_follow: 1,
     label_info: mockLeafTags[0],
     bookmark: { bookmark: mockBookmarks[1] },
+    exclusive_id_id: 4762,
+    exclusive_id_info: { exclusive_id: 'Arthals' },
   },
   {
     pid: 39403602,

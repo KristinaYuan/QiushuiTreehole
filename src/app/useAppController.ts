@@ -83,6 +83,11 @@ export function useAppController() {
         readPreference('blocking-word-mode') === 'hide' ? 'hide' : 'collapse',
     );
     const [postingIdentities, setPostingIdentities] = useState<PostingIdentity[]>([]);
+    const [identitiesLoading, setIdentitiesLoading] = useState(true);
+    const [identitiesError, setIdentitiesError] = useState('');
+    const [mineIdentityId, setMineIdentityId] = useState<number>();
+    const mineIdentity = postingIdentities.find((identity) => identity.id === mineIdentityId) ?? postingIdentities[0];
+    const feedIdentityId = mode === 'mine' ? mineIdentity?.id : undefined;
     const [holes, setHoles] = useState<Hole[]>([]);
     const [page, setPage] = useState(1);
     const [hasMore, setHasMore] = useState(false);
@@ -163,17 +168,29 @@ export function useAppController() {
         );
     }, [blockingWordMode, blockingWords]);
 
+    const refreshPostingIdentities = useCallback(async () => {
+        setIdentitiesLoading(true);
+        setIdentitiesError('');
+        try {
+            setPostingIdentities(await fetchPostingIdentities());
+        } catch (error) {
+            setIdentitiesError(error instanceof Error ? error.message : '读取昵称失败');
+        } finally {
+            setIdentitiesLoading(false);
+        }
+    }, []);
+
     useEffect(() => {
-        Promise.allSettled([fetchTags(), fetchBookmarks(), fetchPostingIdentities(), fetchBlockingWords()]).then(
-            ([tagsResult, bookmarksResult, identitiesResult, blockingWordsResult]) => {
+        Promise.allSettled([fetchTags(), fetchBookmarks(), fetchBlockingWords()]).then(
+            ([tagsResult, bookmarksResult, blockingWordsResult]) => {
                 if (tagsResult.status === 'fulfilled') setTags(tagsResult.value);
                 if (bookmarksResult.status === 'fulfilled') setBookmarkGroups(bookmarksResult.value);
-                if (identitiesResult.status === 'fulfilled') setPostingIdentities(identitiesResult.value);
                 if (blockingWordsResult.status === 'fulfilled') setBlockingWords(blockingWordsResult.value);
             },
         );
+        void refreshPostingIdentities();
         void refreshUnreadCount();
-    }, [refreshUnreadCount]);
+    }, [refreshPostingIdentities, refreshUnreadCount]);
 
     useEffect(() => {
         const onKeyDown = (event: KeyboardEvent) => {
@@ -205,6 +222,7 @@ export function useAppController() {
                         keyword,
                         label: selectedLabel,
                         bookmarkId: selectedBookmark,
+                        exclusiveId: feedIdentityId,
                         signal: branchSignal,
                     }),
             });
@@ -222,7 +240,7 @@ export function useAppController() {
                 successfulBranches: batch.results.length,
             };
         },
-        [mode, selectedBookmark, selectedLabel],
+        [feedIdentityId, mode, selectedBookmark, selectedLabel],
     );
 
     const loadFirstPage = useCallback(async () => {
@@ -238,8 +256,13 @@ export function useAppController() {
         setPage(1);
         setHasMore(false);
         setBookmarkMenuPid(null);
+        if (mode === 'mine' && feedIdentityId === undefined) {
+            setLoading(false);
+            return;
+        }
         try {
             const result = await fetchActiveFeedBatch(controller.signal);
+            if (controller.signal.aborted) return;
             if (!result.successfulBranches && result.failures.length) {
                 throw new Error(describeFeedFailures(result.failures, true));
             }
@@ -254,7 +277,7 @@ export function useAppController() {
         } finally {
             if (!controller.signal.aborted) setLoading(false);
         }
-    }, [activeQuery.backendQueries, fetchActiveFeedBatch]);
+    }, [activeQuery.backendQueries, feedIdentityId, fetchActiveFeedBatch, mode]);
 
     useEffect(() => {
         void loadFirstPage();
@@ -281,6 +304,7 @@ export function useAppController() {
     }, [activeQuery]);
 
     const switchMode = (nextMode: FeedMode, bookmarkId?: number) => {
+        if (nextMode !== mode) setLoading(true);
         setMode(nextMode);
         setSelectedBookmark(bookmarkId);
         setSelectedLabel(undefined);
@@ -294,6 +318,12 @@ export function useAppController() {
         window.scrollTo({ top: 0, behavior: 'smooth' });
     };
 
+    const selectMineIdentity = (id: number) => {
+        if (id === mineIdentity?.id || !postingIdentities.some((identity) => identity.id === id)) return;
+        setLoading(true);
+        setMineIdentityId(id);
+    };
+
     const goHome = () => {
         switchMode('latest');
         setRefreshKey((key) => key + 1);
@@ -301,6 +331,7 @@ export function useAppController() {
 
     const activateSearch = (source: string) => {
         const normalizedSource = source.trim();
+        if (mode === 'mine' && normalizedSource) setMode('latest');
         setActiveQuery(parseQuery(normalizedSource));
         setSelectedHole(null);
         setDetailStack([]);
@@ -401,15 +432,6 @@ export function useAppController() {
         try {
             const target = holes.find((hole) => hole.pid === pid) ?? await fetchHole(pid, controller.signal);
             if (controller.signal.aborted) return;
-            if (!discussionCache.read(pid, 'asc')) {
-                try {
-                    const comments = await fetchComments(target, 1, 'asc', controller.signal);
-                    if (!controller.signal.aborted) discussionCache.write(pid, 'asc', comments);
-                } catch {
-                    // Open the post even when its comments are temporarily unavailable.
-                }
-            }
-            if (controller.signal.aborted) return;
             setDetailStack((current) => {
                 const base = current.length ? current : [source];
                 return base.at(-1)?.pid === target.pid ? base : [...base, target];
@@ -460,6 +482,7 @@ export function useAppController() {
         const nextPage = page + 1;
         try {
             const result = await fetchActiveFeedBatch(controller.signal);
+            if (controller.signal.aborted) return;
             setHoles((current) => {
                 const known = new Set(current.map((hole) => hole.pid));
                 return [...current, ...result.items.filter((hole) => !known.has(hole.pid))].sort(
@@ -746,6 +769,11 @@ export function useAppController() {
         blockingWords,
         blockingWordMode,
         postingIdentities,
+        identitiesLoading,
+        identitiesError,
+        refreshPostingIdentities,
+        mineIdentity,
+        selectMineIdentity,
         holes,
         page,
         hasMore,
