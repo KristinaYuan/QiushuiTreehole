@@ -103,11 +103,6 @@ export function HoleRow({
             className={`hole-row ${isBounty ? 'is-bounty' : ''} ${bountyResolved ? 'is-bounty-resolved' : ''}`}
             onClick={onOpenComments}>
             <div className="hole-meta">
-                {isBounty && (
-                    <span className={`badge bounty-status-badge ${bountyResolved ? 'is-resolved' : ''}`}>
-                        {bountyResolved ? '悬赏已完成' : '悬赏征集中'}
-                    </span>
-                )}
                 <button
                     type="button"
                     className="pid"

@@ -1,7 +1,7 @@
 {
   "name": "qiushui-treehole",
   "private": true,
-  "version": "1.0.4",
+  "version": "1.0.5",
   "license": "GPL-3.0 license",
   "packageManager": "bun@1.2.20",
   "type": "module",

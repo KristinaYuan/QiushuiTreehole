@@ -889,24 +889,6 @@ button:disabled {
   color: var(--text);
 }
 
-.feed-tag-picker .tag-picker-trigger {
-  position: relative;
-  width: 126px;
-  height: 32px;
-  padding: 0 10px;
-  border: 0;
-  border-radius: 999px;
-  font-size: 12px;
-}
-
-.feed-tag-picker .tag-picker-trigger:hover {
-  --frosted-tint: var(--chrome-hover);
-}
-
-.feed-tag-picker .tag-picker-trigger span {
-  text-align: left;
-}
-
 .tag-picker-popover {
   top: calc(100% + 5px);
   left: 0;
@@ -915,11 +897,6 @@ button:disabled {
   padding: 0;
   overflow: hidden;
   cursor: default;
-}
-
-.feed-tag-picker .tag-picker-popover {
-  right: 0;
-  left: auto;
 }
 
 .tag-cascade {
@@ -1321,18 +1298,6 @@ button:disabled {
   align-self: center;
 }
 
-.bounty-status-badge {
-  border-color: color-mix(in srgb, var(--warning) 32%, transparent) !important;
-  background: color-mix(in srgb, var(--warning) 13%, transparent) !important;
-  color: var(--warning) !important;
-}
-
-.bounty-status-badge.is-resolved {
-  border-color: color-mix(in srgb, var(--positive) 32%, transparent) !important;
-  background: color-mix(in srgb, var(--positive) 13%, transparent) !important;
-  color: var(--positive) !important;
-}
-
 .badge {
   min-height: 19px;
   padding: 1px 7px;
@@ -1392,19 +1357,16 @@ button:disabled {
 .bounty-summary {
   display: flex;
   align-items: center;
-  gap: 9px;
+  gap: 11px;
   margin-top: 9px;
-  padding: 8px 10px;
-  border: 1px solid color-mix(in srgb, var(--warning) 26%, transparent);
+  padding: 10px 13px;
   border-radius: var(--sheet-control-radius);
-  background: color-mix(in srgb, var(--warning) 9%, transparent);
-  color: var(--warning);
+  background: var(--pku-red);
+  color: #fffaf5;
 }
 
 .is-bounty-resolved .bounty-summary {
-  border-color: color-mix(in srgb, var(--positive) 26%, transparent);
-  background: color-mix(in srgb, var(--positive) 9%, transparent);
-  color: var(--positive);
+  background: color-mix(in srgb, var(--positive) 62%, #0c1a15);
 }
 
 .bounty-summary > svg {
@@ -1421,13 +1383,14 @@ button:disabled {
 }
 
 .bounty-summary strong {
-  font-size: 11px;
+  font-size: 15px;
+  font-weight: 600;
   white-space: nowrap;
 }
 
 .bounty-summary small {
-  color: var(--text-secondary);
-  font-size: 10px;
+  color: color-mix(in srgb, #fffaf5 78%, transparent);
+  font-size: 12px;
   text-align: right;
 }
 
@@ -4184,10 +4147,6 @@ button:disabled {
     font-size: 11px;
   }
 
-  .feed-tag-picker .tag-picker-trigger {
-    width: 118px;
-  }
-
 }
 
 .left-rail nav button.active:focus-visible {
@@ -4232,14 +4191,14 @@ html.qiushui-treehole-active :is(.left-rail, .composer, .right-rail > section) {
   box-shadow: none;
 }
 
-html.qiushui-treehole-active :is(.search-box, .topbar-actions, .feed-tag-picker .tag-picker-trigger,
+html.qiushui-treehole-active :is(.search-box, .topbar-actions,
     .left-rail, .composer:not(.comment-composer), .right-rail > section, .feed > .hole-row, .feed > .comments-inline,
     .mobile-nav, .search-history, .popover:not(:is(.tag-picker-popover, .side-tag-submenu))) {
   isolation: isolate;
   background-color: transparent;
 }
 
-html.qiushui-treehole-active :is(.search-box, .topbar-actions, .feed-tag-picker .tag-picker-trigger,
+html.qiushui-treehole-active :is(.search-box, .topbar-actions,
     .left-rail, .composer:not(.comment-composer), .right-rail > section, .feed > .hole-row, .feed > .comments-inline,
     .mobile-nav, .search-history, .popover:not(:is(.tag-picker-popover, .side-tag-submenu)))::before {
   position: absolute;
@@ -4277,7 +4236,7 @@ html.qiushui-treehole-active :is(.tag-picker-popover, .side-tag-submenu) {
       --frosted-filter: blur(var(--control-blur)) saturate(var(--glass-saturation));
     }
 
-    html.qiushui-treehole-active :is(.search-box, .topbar-actions, .feed-tag-picker .tag-picker-trigger)::before {
+    html.qiushui-treehole-active :is(.search-box, .topbar-actions)::before {
       --frosted-fill: var(--chrome-fill);
     }
   }

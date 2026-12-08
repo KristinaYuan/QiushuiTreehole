@@ -5,7 +5,6 @@ import {
     CloseRegular,
     ComputerRegular,
     CoinRegular,
-    Filter3Regular,
     HashtagRegular,
     Home4Regular,
     InformationRegular,
@@ -35,7 +34,7 @@ import { NotificationCenter } from '../features/notifications/NotificationCenter
 import { AboutDialog } from '../features/settings/AboutDialog';
 import { BackgroundDialog, readBackground, readBackgroundEffects } from '../features/settings/BackgroundDialog';
 import { BlockingWordsDialog } from '../features/settings/BlockingWordsDialog';
-import { SideTagMenu, TagPicker } from '../features/tags/TagMenus';
+import { SideTagMenu } from '../features/tags/TagMenus';
 import { useFocusTrap } from '../lib/focusTrap';
 import { useSheetHeight } from '../lib/useSheetHeight';
 import type { AppController } from './useAppController';
@@ -406,32 +405,22 @@ export function AppView({ controller }: { controller: AppController }) {
                 </header>
 
                 <Composer
-                            tags={tags}
-                            identities={postingIdentities}
-                            onPublished={handlePublished}
-                            onNotice={setToast}
-                        />
+                    tags={tags}
+                    identities={postingIdentities}
+                    onPublished={handlePublished}
+                    onNotice={setToast}
+                />
 
-                        <div className="feed-heading">
+                <div className="feed-heading">
                     <div>
                         <h1>
                             {mode === 'latest' ? '最新树洞' : mode === 'bounty' ? '悬赏树洞' : '我的关注'}
                         </h1>
                         <span>{candidateTotal ? `${candidateTotal} 条内容` : '实时更新'}</span>
                     </div>
-                    <TagPicker
-                        tags={tags}
-                        value={selectedLabel}
-                        onChange={setSelectedLabel}
-                        icon={<Filter3Regular size={16} />}
-                        placeholder="全部标签"
-                        emptyLabel="全部标签"
-                        ariaLabel="筛选标签"
-                        className="feed-tag-picker"
-                    />
-                        </div>
+                </div>
 
-                        {activeQuery.hasAdvanced && (
+                {activeQuery.hasAdvanced && (
                     <div className="query-summary" role="status">
                         <div className="query-chips">
                             {activeQuery.orQueries.length === 1 && (
@@ -458,9 +447,9 @@ export function AppView({ controller }: { controller: AppController }) {
                             {visibleHoles.length}/{holes.length} 匹配
                         </span>
                     </div>
-                        )}
+                )}
 
-                        <section className="feed" aria-live="polite">
+                <section className="feed" aria-live="polite">
                     {loading ? (
                         <LoadingRows />
                     ) : feedError && !holes.length ? (
