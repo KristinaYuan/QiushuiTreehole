@@ -41,7 +41,7 @@
   --chrome-fill: rgba(248, 246, 240, 0.58);
   --glass-panel-fill: rgba(255, 254, 250, 0.62);
   --control-blur: 22px;
-  --chrome-edge: rgba(255, 255, 255, 0.58);
+  --chrome-edge: color-mix(in srgb, var(--text) 12%, transparent);
   --chrome-shadow: 0 12px 36px -24px rgba(54, 43, 29, 0.24);
   --glass-saturation: 0.85;
   --chrome-hover: color-mix(in srgb, var(--text) 7%, transparent);
@@ -105,7 +105,7 @@
   --focus: 0 0 0 3px rgba(237, 237, 237, 0.16);
   --chrome-fill: rgba(45, 39, 34, 0.72);
   --glass-panel-fill: rgba(45, 39, 34, 0.78);
-  --chrome-edge: rgba(255, 242, 229, 0.16);
+  --chrome-edge: rgba(0, 0, 0, 0.36);
   --chrome-shadow: 0 12px 36px -24px rgba(0, 0, 0, 0.46);
   --chrome-hover: color-mix(in srgb, var(--text) 10%, transparent);
   --sheet-edge: rgba(0, 0, 0, 0.5);
@@ -1055,12 +1055,11 @@ button:disabled {
 }
 
 .identity-select {
+  position: relative;
   display: inline-flex;
   align-items: center;
-  gap: 4px;
   height: 30px;
-  padding: 0 5px;
-  border-radius: 5px;
+  border-radius: var(--sheet-control-radius);
   color: var(--text-secondary);
 }
 
@@ -1070,15 +1069,86 @@ button:disabled {
   color: var(--text);
 }
 
-.identity-select select {
-  max-width: 104px;
-  height: 28px;
-  padding: 0 14px 0 0;
+.identity-select-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 148px;
+  height: 30px;
+  padding: 0 6px;
   border: 0;
-  outline: 0;
+  border-radius: var(--sheet-control-radius);
   background: transparent;
   color: inherit;
+  font: inherit;
   font-size: 11px;
+  cursor: pointer;
+}
+
+.identity-select-trigger > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.identity-select-caret {
+  flex: 0 0 auto;
+  color: var(--text-tertiary);
+}
+
+.identity-select-trigger:focus-visible {
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 32%, transparent);
+  outline: 0;
+}
+
+.identity-popover {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 0;
+  z-index: 30;
+  display: grid;
+  gap: 2px;
+  min-width: 148px;
+  max-height: 232px;
+  padding: 5px;
+  overflow-y: auto;
+  border: 0;
+  border-radius: var(--sheet-group-radius);
+  background: var(--surface-raised);
+  box-shadow: inset 0 0 0 1px var(--chrome-edge), var(--sheet-shadow);
+}
+
+.identity-popover button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 32px;
+  padding: 0 9px;
+  border: 0;
+  border-radius: var(--sheet-control-radius);
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 12px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.identity-popover button > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.identity-popover button:hover {
+  background-color: var(--surface-hover);
+  color: var(--text);
+}
+
+.identity-popover button.active {
+  background-color: var(--pku-red);
+  color: #fffaf5;
+  font-weight: 600;
 }
 
 .identity-toggle,
@@ -1177,7 +1247,7 @@ button:disabled {
   padding: 0 13px;
   border: 1px solid transparent;
   border-radius: 999px;
-  background-color: color-mix(in srgb, var(--primary-action) 75%, transparent);
+  background-color: var(--primary-action);
   color: #ffffff;
   font-size: 12px;
   font-weight: 600;
@@ -1393,12 +1463,13 @@ button:disabled {
   margin-top: 9px;
   padding: 10px 13px;
   border-radius: var(--sheet-control-radius);
-  background: color-mix(in srgb, var(--warning) 75%, transparent);
-  color: #fffaf5;
+  background: color-mix(in srgb, var(--warning) 9%, transparent);
+  color: var(--warning);
 }
 
 .is-bounty-resolved .bounty-summary {
-  background: color-mix(in srgb, var(--positive) 75%, transparent);
+  background: color-mix(in srgb, var(--positive) 12%, transparent);
+  color: var(--positive);
 }
 
 .bounty-summary > svg {
@@ -1421,7 +1492,7 @@ button:disabled {
 }
 
 .bounty-summary small {
-  color: color-mix(in srgb, #fffaf5 78%, transparent);
+  color: var(--text-secondary);
   font-size: 12px;
   text-align: right;
 }
@@ -1985,6 +2056,7 @@ button:disabled {
   top: 0;
   display: flex;
   flex-direction: column;
+  justify-content: space-between;
   width: 100%;
   height: 100vh;
   height: 100dvh;
@@ -1997,7 +2069,7 @@ button:disabled {
 }
 
 .right-rail section {
-  padding: 12px 12px 10px;
+  padding: 14px 12px 12px;
   border: 1px solid transparent;
   border-radius: var(--sheet-group-radius);
   background: var(--surface);
@@ -2005,7 +2077,7 @@ button:disabled {
 }
 
 .right-rail section + section {
-  margin-top: 12px;
+  margin-top: 26px;
 }
 
 .side-heading {
@@ -2111,6 +2183,7 @@ button:disabled {
 .side-bookmarks-section .side-options {
   width: 100%;
   max-height: clamp(204px, 32dvh, 264px);
+  min-height: 210px;
   overflow-x: hidden;
   overflow-y: auto;
   overscroll-behavior: contain;
@@ -4221,14 +4294,14 @@ html.qiushui-treehole-active :is(.left-rail, .composer, .right-rail > section) {
 
 html.qiushui-treehole-active :is(.search-box, .topbar-actions,
     .left-rail, .composer:not(.comment-composer), .right-rail > section, .feed > .hole-row, .feed > .comments-inline,
-    .mobile-nav, .search-history, .popover:not(:is(.tag-picker-popover, .side-tag-submenu))) {
+    .mobile-nav, .search-history, .popover:not(:is(.tag-picker-popover, .side-tag-submenu, .identity-popover))) {
   isolation: isolate;
   background-color: transparent;
 }
 
 html.qiushui-treehole-active :is(.search-box, .topbar-actions,
     .left-rail, .composer:not(.comment-composer), .right-rail > section, .feed > .hole-row, .feed > .comments-inline,
-    .mobile-nav, .search-history, .popover:not(:is(.tag-picker-popover, .side-tag-submenu)))::before {
+    .mobile-nav, .search-history, .popover:not(:is(.tag-picker-popover, .side-tag-submenu, .identity-popover)))::before {
   position: absolute;
   z-index: -1;
   inset: 0;
@@ -4242,7 +4315,7 @@ html.qiushui-treehole-active :is(.search-box, .topbar-actions,
   content: '';
 }
 
-html.qiushui-treehole-active :is(.tag-picker-popover, .side-tag-submenu) {
+html.qiushui-treehole-active :is(.tag-picker-popover, .side-tag-submenu, .identity-popover) {
   background-color: var(--frosted-fill, var(--surface-raised));
   box-shadow: inset 0 0 0 1px var(--chrome-edge), var(--sheet-shadow);
   -webkit-backdrop-filter: var(--frosted-filter, none);
