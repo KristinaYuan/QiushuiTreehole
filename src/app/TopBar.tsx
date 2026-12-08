@@ -103,7 +103,8 @@ export function TopBar({
                 onClick={(event) => {
                     event.stopPropagation();
                     onToggleMobileMenu();
-                }}>
+                }}
+            >
                 {mobileMenuOpen ? <CloseRegular size={20} /> : <MenuRegular size={20} />}
             </IconButton>
             <form
@@ -117,7 +118,8 @@ export function TopBar({
                     if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
                         setSearchHistoryOpen(false);
                     }
-                }}>
+                }}
+            >
                 <Search2Regular size={18} />
                 <input
                     ref={searchRef}
@@ -151,7 +153,8 @@ export function TopBar({
                                     onClick={() => {
                                         onSelectRecentSearch(query);
                                         setSearchHistoryOpen(false);
-                                    }}>
+                                    }}
+                                >
                                     <Search2Regular size={14} />
                                     <span>{query}</span>
                                 </button>
@@ -164,7 +167,8 @@ export function TopBar({
                 <IconButton
                     label={unreadNotifications ? `${unreadNotifications} 条未读消息` : '消息通知'}
                     className={`notification-button ${unreadNotifications ? 'has-unread' : ''}`}
-                    onClick={onOpenNotifications}>
+                    onClick={onOpenNotifications}
+                >
                     <NotificationRegular size={18} />
                     {unreadNotifications > 0 && (
                         <span className="notification-badge">{Math.min(unreadNotifications, 99)}</span>

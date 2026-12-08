@@ -1,4 +1,10 @@
-import { CloseRegular, Delete2Regular, Loading3Regular, PicRegular, SendRegular } from '@mingcute/react/core-regular';
+import {
+    CloseRegular,
+    Delete2Regular,
+    Loading3Regular,
+    PicRegular,
+    SendRegular,
+} from '@mingcute/react/core-regular';
 import { type FormEvent } from 'react';
 import { publishComment } from '../../api';
 import { IconButton } from '../../components/IconButton';
@@ -26,9 +32,21 @@ export function CommentComposer({
     onNotice: (message: string) => void;
 }) {
     const {
-        text, setText, image, setImage, previewUrl, exclusiveId, setExclusiveId,
-        identityTypes, setIdentityTypes, busy: publishing, setBusy: setPublishing,
-        imageInputRef, buildIdentity, prepareImage, resetDraft,
+        text,
+        setText,
+        image,
+        setImage,
+        previewUrl,
+        exclusiveId,
+        setExclusiveId,
+        identityTypes,
+        setIdentityTypes,
+        busy: publishing,
+        setBusy: setPublishing,
+        imageInputRef,
+        buildIdentity,
+        prepareImage,
+        resetDraft,
     } = useComposerDraft(identities);
     const replyLabel = replyTo ? `回复 ${commentSender(replyTo)}` : undefined;
 
@@ -83,7 +101,8 @@ export function CommentComposer({
                         className="composer-tool"
                         aria-label="添加评论图片"
                         title="添加评论图片"
-                        onClick={() => imageInputRef.current?.click()}>
+                        onClick={() => imageInputRef.current?.click()}
+                    >
                         <PicRegular size={18} />
                         <span>图片</span>
                     </button>
@@ -98,8 +117,16 @@ export function CommentComposer({
                 </div>
                 <div className="composer-submit-area">
                     {text.length > 0 && <span>{text.length}/1000</span>}
-                    <button type="submit" className="primary-button" disabled={publishing || (!text.trim() && !image)}>
-                        {publishing ? <Loading3Regular className="spin" size={18} /> : <SendRegular size={18} />}
+                    <button
+                        type="submit"
+                        className="primary-button"
+                        disabled={publishing || (!text.trim() && !image)}
+                    >
+                        {publishing ? (
+                            <Loading3Regular className="spin" size={18} />
+                        ) : (
+                            <SendRegular size={18} />
+                        )}
                         发布
                     </button>
                 </div>

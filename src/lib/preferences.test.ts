@@ -5,7 +5,9 @@ test('reads a legacy preference until a QiushuiTreehole value is saved', () => {
     const entries = new Map([['treehole-art-blocking-words', '旧屏蔽词']]);
     const storage = {
         getItem: (key: string) => entries.get(key) ?? null,
-        setItem: (key: string, value: string) => { entries.set(key, value); },
+        setItem: (key: string, value: string) => {
+            entries.set(key, value);
+        },
     };
 
     expect(readPreference('blocking-words', storage)).toBe('旧屏蔽词');

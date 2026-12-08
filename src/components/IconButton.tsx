@@ -11,9 +11,14 @@ export function IconButton({
     className?: string;
 } & ComponentPropsWithRef<'button'>) {
     return (
-        <button type="button" className={`icon-button ${className}`} aria-label={label} data-tooltip={label} {...props}>
+        <button
+            type="button"
+            className={`icon-button ${className}`}
+            aria-label={label}
+            data-tooltip={label}
+            {...props}
+        >
             {children}
         </button>
     );
 }
-

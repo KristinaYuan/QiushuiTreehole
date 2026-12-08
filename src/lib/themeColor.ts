@@ -40,7 +40,7 @@ function readableColor(seed: string, background: string, endpoint: number, minim
     const rgb = toRgb(seed);
     if (themeContrast(seed, background) >= minimum) return seed;
     const colorAt = (percent: number) =>
-        toHex(rgb.map((value) => Math.round(value + (endpoint - value) * percent / 100)) as Rgb);
+        toHex(rgb.map((value) => Math.round(value + ((endpoint - value) * percent) / 100)) as Rgb);
     let low = 1;
     let high = 100;
     while (low < high) {

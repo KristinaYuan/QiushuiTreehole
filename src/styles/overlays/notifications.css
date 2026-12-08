@@ -99,7 +99,9 @@
   border-radius: var(--sheet-control-radius);
 }
 
-.notification-item + .notification-item { border-top: 1px solid var(--sheet-divider); }
+.notification-item + .notification-item {
+  border-top: 1px solid var(--sheet-divider);
+}
 
 .notification-item.clickable {
   cursor: pointer;
@@ -117,7 +119,7 @@
   height: 5px;
   border-radius: 50%;
   background: var(--accent);
-  content: "";
+  content: '';
 }
 
 .notification-item-heading {

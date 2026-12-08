@@ -56,12 +56,22 @@ export function AboutDialog({ onClose }: { onClose: () => void }) {
                 </section>
 
                 <div className="about-links">
-                    <a className="secondary-button" href="https://github.com/Unirevora/QiushuiTreehole" target="_blank" rel="noreferrer">
+                    <a
+                        className="secondary-button"
+                        href="https://github.com/Unirevora/QiushuiTreehole"
+                        target="_blank"
+                        rel="noreferrer"
+                    >
                         <GithubRegular size={15} />
                         源码
                         <ArrowRightUpRegular size={12} />
                     </a>
-                    <a className="secondary-button" href="https://github.com/Unirevora/QiushuiTreehole/issues" target="_blank" rel="noreferrer">
+                    <a
+                        className="secondary-button"
+                        href="https://github.com/Unirevora/QiushuiTreehole/issues"
+                        target="_blank"
+                        rel="noreferrer"
+                    >
                         问题反馈
                         <ArrowRightUpRegular size={12} />
                     </a>

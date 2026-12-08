@@ -97,22 +97,26 @@ export function TagPicker({
                 onClick={(event) => {
                     event.stopPropagation();
                     toggle();
-                }}>
+                }}
+            >
                 {icon}
                 <span>{selectedTag?.tag_name || placeholder}</span>
             </button>
             {open && (
                 <div
                     className="popover tag-picker-popover tag-cascade"
-                    onClick={(event) => event.stopPropagation()}>
+                    onClick={(event) => event.stopPropagation()}
+                >
                     <div
                         className="tag-cascade-column tag-cascade-groups"
                         role="listbox"
-                        aria-label={`${ariaLabel}分类`}>
+                        aria-label={`${ariaLabel}分类`}
+                    >
                         <button
                             type="button"
                             className={`tag-cascade-empty ${!value ? 'active' : ''}`}
-                            onClick={() => choose(undefined)}>
+                            onClick={() => choose(undefined)}
+                        >
                             <span>{emptyLabel}</span>
                             {!value && <CheckRegular size={15} />}
                         </button>
@@ -124,7 +128,8 @@ export function TagPicker({
                                 onClick={() => setActiveGroupId(group.id)}
                                 onFocus={() => setActiveGroupId(group.id)}
                                 onMouseEnter={() => setActiveGroupId(group.id)}
-                                key={group.id}>
+                                key={group.id}
+                            >
                                 <span>{group.name}</span>
                                 <i aria-hidden="true" />
                             </button>
@@ -133,13 +138,15 @@ export function TagPicker({
                     <div
                         className="tag-cascade-column tag-cascade-options"
                         role="listbox"
-                        aria-label={ariaLabel}>
+                        aria-label={ariaLabel}
+                    >
                         {activeGroup?.options.map((tag) => (
                             <button
                                 type="button"
                                 className={value === tag.id ? 'active' : ''}
                                 onClick={() => choose(tag.id)}
-                                key={tag.id}>
+                                key={tag.id}
+                            >
                                 <span>{tagName(tag)}</span>
                                 {value === tag.id && <CheckRegular size={15} />}
                             </button>
@@ -183,8 +190,7 @@ export function SideTagMenu({
         const panelWidth = submenuRef.current?.offsetWidth ?? 210;
         const panelHeight = submenuRef.current?.offsetHeight ?? 240;
         const isMobileDrawer = window.matchMedia('(max-width: 760px)').matches;
-        const preferredLeft =
-            placement === 'right' ? anchorRect.right + 8 : anchorRect.left - panelWidth - 8;
+        const preferredLeft = placement === 'right' ? anchorRect.right + 8 : anchorRect.left - panelWidth - 8;
         const next = {
             top: Math.max(
                 isMobileDrawer ? 64 : 8,
@@ -193,9 +199,12 @@ export function SideTagMenu({
                     window.innerHeight - panelHeight - (isMobileDrawer ? 66 : 8),
                 ),
             ),
-            left: Math.max(8, Math.min(isMobileDrawer ? 16 : preferredLeft, window.innerWidth - panelWidth - 8)),
+            left: Math.max(
+                8,
+                Math.min(isMobileDrawer ? 16 : preferredLeft, window.innerWidth - panelWidth - 8),
+            ),
         };
-        setPosition((current) => current.top === next.top && current.left === next.left ? current : next);
+        setPosition((current) => (current.top === next.top && current.left === next.left ? current : next));
     }, [openGroupId, placement]);
 
     useLayoutEffect(() => {
@@ -214,7 +223,8 @@ export function SideTagMenu({
         };
         const closeWhenOutside = (event: PointerEvent) => {
             const target = event.target as Node;
-            if (!rootRef.current?.contains(target) && !submenuRef.current?.contains(target)) setOpenGroupId(undefined);
+            if (!rootRef.current?.contains(target) && !submenuRef.current?.contains(target))
+                setOpenGroupId(undefined);
         };
         const closeWithEscape = (event: KeyboardEvent) => {
             if (event.key === 'Escape') setOpenGroupId(undefined);
@@ -248,18 +258,13 @@ export function SideTagMenu({
         setOpenGroupId(undefined);
     };
 
-    const portalHost = document.getElementById('qiushui-treehole-root') ?? document.getElementById('root') ?? document.body;
+    const portalHost =
+        document.getElementById('qiushui-treehole-root') ?? document.getElementById('root') ?? document.body;
 
     return (
         <div className="side-tag-menu" ref={rootRef}>
-            <div
-                className="side-options side-tag-groups"
-                role="listbox"
-                aria-label="标签分类">
-                <button
-                    type="button"
-                    className={!value ? 'active' : ''}
-                    onClick={() => choose(undefined)}>
+            <div className="side-options side-tag-groups" role="listbox" aria-label="标签分类">
+                <button type="button" className={!value ? 'active' : ''} onClick={() => choose(undefined)}>
                     <span>全部内容</span>
                     {!value && <CheckRegular size={15} />}
                 </button>
@@ -283,7 +288,8 @@ export function SideTagMenu({
                             if (node) groupRefs.current.set(group.id, node);
                             else groupRefs.current.delete(group.id);
                         }}
-                        key={group.id}>
+                        key={group.id}
+                    >
                         <span>{group.name}</span>
                         <i aria-hidden="true" />
                     </button>
@@ -297,24 +303,22 @@ export function SideTagMenu({
                         ref={submenuRef}
                         onPointerEnter={keepOpen}
                         onPointerLeave={closeAfterLeaving}
-                        onClick={(event) => event.stopPropagation()}>
+                        onClick={(event) => event.stopPropagation()}
+                    >
                         <div className="side-tag-submenu-title">{openGroup.name}</div>
-                        <div
-                            role="listbox"
-                            aria-label={`${openGroup.name}标签`}>
+                        <div role="listbox" aria-label={`${openGroup.name}标签`}>
                             {openGroup.options.map((tag) => (
                                 <button
                                     type="button"
                                     className={value === tag.id ? 'active' : ''}
                                     onClick={() => choose(tag.id)}
-                                    key={tag.id}>
+                                    key={tag.id}
+                                >
                                     <span>{tagName(tag)}</span>
                                     {value === tag.id && <CheckRegular size={15} />}
                                 </button>
                             ))}
-                            {!openGroup.options.length && (
-                                <span className="side-empty">此分类暂无标签</span>
-                            )}
+                            {!openGroup.options.length && <span className="side-empty">此分类暂无标签</span>}
                         </div>
                     </div>,
                     portalHost,

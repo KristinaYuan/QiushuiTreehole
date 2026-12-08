@@ -50,7 +50,8 @@ export function useAppController() {
     const [identitiesLoading, setIdentitiesLoading] = useState(true);
     const [identitiesError, setIdentitiesError] = useState('');
     const [mineIdentityId, setMineIdentityId] = useState<number>();
-    const mineIdentity = postingIdentities.find((identity) => identity.id === mineIdentityId) ?? postingIdentities[0];
+    const mineIdentity =
+        postingIdentities.find((identity) => identity.id === mineIdentityId) ?? postingIdentities[0];
     const feedIdentityId = mode === 'mine' ? mineIdentity?.id : undefined;
     const [bookmarkMenuPid, setBookmarkMenuPid] = useState<number | null>(null);
     const [copyMenuPid, setCopyMenuPid] = useState<number | null>(null);
@@ -62,43 +63,100 @@ export function useAppController() {
     const { themeMode, cycleTheme } = useTheme();
     const { toast, setToast } = useToast();
     const {
-        blockingWords, setBlockingWords, blockingWordMode, blockingWordsOpen,
-        setBlockingWordsOpen, blockingWordsBusy, saveBlockingWords,
+        blockingWords,
+        setBlockingWords,
+        blockingWordMode,
+        blockingWordsOpen,
+        setBlockingWordsOpen,
+        blockingWordsBusy,
+        saveBlockingWords,
     } = useBlockingWords(setToast);
 
     const {
-        holes, setHoles, page, hasMore, loading, setLoading, feedError, setRefreshKey,
-        feedSentinelRef, visibleHoles, highlightTerms, loadFirstPage,
-    } = useFeed({ mode, selectedBookmark, selectedLabel, feedIdentityId, activeQuery,
-        blockingWords, blockingWordMode, setBookmarkMenuPid });
+        holes,
+        setHoles,
+        page,
+        hasMore,
+        loading,
+        setLoading,
+        feedError,
+        setRefreshKey,
+        feedSentinelRef,
+        visibleHoles,
+        highlightTerms,
+        loadFirstPage,
+    } = useFeed({
+        mode,
+        selectedBookmark,
+        selectedLabel,
+        feedIdentityId,
+        activeQuery,
+        blockingWords,
+        blockingWordMode,
+        setBookmarkMenuPid,
+    });
 
     const {
-        commentViewMode, selectedHole, setSelectedHole, detailStack, discussionCache, detailLoadingPid,
-        expandedCommentPids, toggleCommentView, openComments, closeInlineComments, closeHoleDetails,
-        goBackInHoleDetails, openHoleDetails, openReferencedPid, resetDiscussions, mapOpenHoles, currentDetailHole,
+        commentViewMode,
+        selectedHole,
+        setSelectedHole,
+        detailStack,
+        discussionCache,
+        detailLoadingPid,
+        expandedCommentPids,
+        toggleCommentView,
+        openComments,
+        closeInlineComments,
+        closeHoleDetails,
+        goBackInHoleDetails,
+        openHoleDetails,
+        openReferencedPid,
+        resetDiscussions,
+        mapOpenHoles,
+        currentDetailHole,
     } = useDiscussionNavigation({ holes, blockingWords, blockingWordMode, setToast });
 
-    const updateHole = useCallback((pid: number, updater: (hole: Hole) => Hole) => {
-        setHoles((current) => current.map((hole) => {
-            if (hole.pid !== pid) return hole;
-            const next = updater(hole);
-            holeCache.write(next);
-            return next;
-        }));
-        mapOpenHoles((hole) => {
-            if (hole.pid !== pid) return hole;
-            const next = updater(hole);
-            holeCache.write(next);
-            return next;
-        });
-    }, [mapOpenHoles, setHoles]);
+    const updateHole = useCallback(
+        (pid: number, updater: (hole: Hole) => Hole) => {
+            setHoles((current) =>
+                current.map((hole) => {
+                    if (hole.pid !== pid) return hole;
+                    const next = updater(hole);
+                    holeCache.write(next);
+                    return next;
+                }),
+            );
+            mapOpenHoles((hole) => {
+                if (hole.pid !== pid) return hole;
+                const next = updater(hole);
+                holeCache.write(next);
+                return next;
+            });
+        },
+        [mapOpenHoles, setHoles],
+    );
 
     const {
-        bookmarkGroups, setBookmarkGroups, bookmarkBusy, bookmarkDeleteTarget, setBookmarkDeleteTarget,
-        toggleBookmarkFor, toggleBookmarkDirect, createBookmarkFor, createEmptyBookmark, deleteBookmarkGroup,
+        bookmarkGroups,
+        setBookmarkGroups,
+        bookmarkBusy,
+        bookmarkDeleteTarget,
+        setBookmarkDeleteTarget,
+        toggleBookmarkFor,
+        toggleBookmarkDirect,
+        createBookmarkFor,
+        createEmptyBookmark,
+        deleteBookmarkGroup,
     } = useBookmarks({
-        mode, selectedBookmark, setSelectedBookmark, setBookmarkMenuPid,
-        setHoles, updateHole, mapOpenHoles, setRefreshKey, setToast,
+        mode,
+        selectedBookmark,
+        setSelectedBookmark,
+        setBookmarkMenuPid,
+        setHoles,
+        updateHole,
+        mapOpenHoles,
+        setRefreshKey,
+        setToast,
     });
 
     const setQueryInput = (value: string) => {
@@ -145,7 +203,13 @@ export function useAppController() {
 
     useEffect(() => {
         const onKeyDown = (event: KeyboardEvent) => {
-            if (event.key === '/' && event.target instanceof Element && !event.target.closest('input, textarea, select, dialog[open]')) {
+            if (event.key !== '/' && event.key !== 'Escape') return;
+            if (document.querySelector('dialog:modal')) return;
+            if (
+                event.key === '/' &&
+                event.target instanceof Element &&
+                !event.target.closest('input, textarea, select')
+            ) {
                 event.preventDefault();
                 searchRef.current?.focus();
             }

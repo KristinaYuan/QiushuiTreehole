@@ -32,16 +32,18 @@ export function createMediaPool(revoke: (url: string) => void, maxCached = 0) {
                 controller,
                 consumers: 0,
                 source: '',
-                ready: load(controller.signal).catch(() => '').then((url) => {
-                    if (!url) {
-                        if (entries.get(key) === created) entries.delete(key);
-                    } else if (created.consumers) {
-                        created.source = url;
-                    } else {
-                        revoke(url);
-                    }
-                    return url;
-                }),
+                ready: load(controller.signal)
+                    .catch(() => '')
+                    .then((url) => {
+                        if (!url) {
+                            if (entries.get(key) === created) entries.delete(key);
+                        } else if (created.consumers) {
+                            created.source = url;
+                        } else {
+                            revoke(url);
+                        }
+                        return url;
+                    }),
             };
             entries.set(key, created);
             entry = created;

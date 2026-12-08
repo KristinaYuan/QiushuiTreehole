@@ -23,7 +23,9 @@ export function useBlockingWords(setToast: (message: string) => void) {
             setBlockingWords(normalizedWords);
             setBlockingWordMode(nextMode);
             setBlockingWordsOpen(false);
-            setToast(nextMode === 'hide' ? '屏蔽词已更新，将彻底隐藏匹配内容' : '屏蔽词已更新，将折叠匹配内容');
+            setToast(
+                nextMode === 'hide' ? '屏蔽词已更新，将彻底隐藏匹配内容' : '屏蔽词已更新，将折叠匹配内容',
+            );
         } catch (nextError) {
             setToast(nextError instanceof Error ? nextError.message : '屏蔽词更新失败');
         } finally {

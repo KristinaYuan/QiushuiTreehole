@@ -8,7 +8,9 @@
   margin: 0 0 24px 10px;
 }
 
-.mobile-account-menu { display: none; }
+.mobile-account-menu {
+  display: none;
+}
 
 .brand {
   display: grid;
@@ -33,7 +35,10 @@
   opacity: 0;
   translate: 0 -6px;
   pointer-events: none;
-  transition: opacity 190ms ease, translate 270ms var(--glass-ease), visibility 0s linear 270ms;
+  transition:
+    opacity 190ms ease,
+    translate 270ms var(--glass-ease),
+    visibility 0s linear 270ms;
 }
 
 .account-menu .account-popover[data-open] {
@@ -72,7 +77,9 @@
   overflow-wrap: anywhere;
 }
 
-.account-details .account-leaf-balance { color: var(--positive); }
+.account-details .account-leaf-balance {
+  color: var(--positive);
+}
 
 .account-retry,
 .account-logout {
@@ -88,9 +95,15 @@
   font-size: 12px;
 }
 
-.account-retry { justify-self: start; }
-.account-logout { width: 100%; }
-.account-menu :is(.account-retry, .account-logout):hover { background: var(--tint-fill); }
+.account-retry {
+  justify-self: start;
+}
+.account-logout {
+  width: 100%;
+}
+.account-menu :is(.account-retry, .account-logout):hover {
+  background: var(--tint-fill);
+}
 
 .pku-emblem {
   position: relative;
@@ -118,6 +131,6 @@
   object-fit: contain;
 }
 
-:root[data-treehole-theme="dark"] :is(.brand img, .mobile-pku-logo img) {
+:root[data-treehole-theme='dark'] :is(.brand img, .mobile-pku-logo img) {
   filter: grayscale(1) brightness(0) invert(0.93);
 }

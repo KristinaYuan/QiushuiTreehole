@@ -13,28 +13,32 @@ export function MobileNav({
             <button
                 type="button"
                 className={mode === 'latest' ? 'active' : ''}
-                onClick={() => onSwitchMode('latest')}>
+                onClick={() => onSwitchMode('latest')}
+            >
                 <Home4Regular size={20} />
                 <span>最新</span>
             </button>
             <button
                 type="button"
                 className={mode === 'bookmarks' ? 'active' : ''}
-                onClick={() => onSwitchMode('bookmarks')}>
+                onClick={() => onSwitchMode('bookmarks')}
+            >
                 <BookmarkRegular size={20} />
                 <span>关注</span>
             </button>
             <button
                 type="button"
                 className={mode === 'bounty' ? 'active' : ''}
-                onClick={() => onSwitchMode('bounty')}>
+                onClick={() => onSwitchMode('bounty')}
+            >
                 <CoinRegular size={20} />
                 <span>悬赏</span>
             </button>
             <button
                 type="button"
                 className={mode === 'mine' ? 'active' : ''}
-                onClick={() => onSwitchMode('mine')}>
+                onClick={() => onSwitchMode('mine')}
+            >
                 <User4Regular size={20} />
                 <span>我的</span>
             </button>

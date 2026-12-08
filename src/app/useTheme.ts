@@ -10,7 +10,8 @@ export function useTheme() {
 
     const updateTheme = useCallback((preference: ThemeMode) => {
         const dark =
-            preference === 'dark' || (preference === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
+            preference === 'dark' ||
+            (preference === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
         document.documentElement.dataset.treeholeTheme = dark ? 'dark' : 'light';
     }, []);
 

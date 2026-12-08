@@ -31,6 +31,7 @@ import { loadCustomBackgroundUrl } from '../lib/backgroundStore';
 import { writePreference, readPreference } from '../lib/preferences';
 import { normalizeThemeColor, themeColorPalette } from '../lib/themeColor';
 import { useMediaQuery } from '../lib/useMediaQuery';
+import type { BookmarkGroup } from '../types';
 import { MobileNav } from './MobileNav';
 import { SideTools } from './SideTools';
 import { TopBar } from './TopBar';
@@ -118,6 +119,7 @@ export function AppView({ controller }: { controller: AppController }) {
     const [backgroundOpen, setBackgroundOpen] = useState(false);
     const [background, setBackground] = useState<string | null>(null);
     const backgroundUrlRef = useRef<string | null>(null);
+    const bookmarkFallbackFocusRef = useRef<HTMLButtonElement>(null);
     const [backgroundEffects, setBackgroundEffects] = useState(readBackgroundEffects);
     const [aboutOpen, setAboutOpen] = useState(false);
     const [themeColorOpen, setThemeColorOpen] = useState(false);
@@ -199,7 +201,10 @@ export function AppView({ controller }: { controller: AppController }) {
         themeColor,
         onSwitchBookmarks: (id?: number) => switchMode('bookmarks', id),
         onCreateBookmark: createEmptyBookmark,
-        onRequestDeleteBookmark: setBookmarkDeleteTarget,
+        onRequestDeleteBookmark: (group: BookmarkGroup, fallbackFocus: HTMLButtonElement | null) => {
+            bookmarkFallbackFocusRef.current = fallbackFocus;
+            setBookmarkDeleteTarget(group);
+        },
         onSelectTag: (value?: number) => {
             if (mode === 'mine') switchMode('latest');
             setSelectedLabel(value);
@@ -226,15 +231,20 @@ export function AppView({ controller }: { controller: AppController }) {
     return (
         <div
             className={`app-shell${background ? ' has-custom-background' : ''}`}
-            style={background ? {
-                '--background-opacity': 1 - backgroundEffects.transparency / 100,
-                '--background-blur': `${backgroundEffects.backgroundBlur}px`,
-            } as CSSProperties : undefined}
+            style={
+                background
+                    ? ({
+                          '--background-opacity': 1 - backgroundEffects.transparency / 100,
+                          '--background-blur': `${backgroundEffects.backgroundBlur}px`,
+                      } as CSSProperties)
+                    : undefined
+            }
             onClick={() => {
                 setBookmarkMenuPid(null);
                 setCopyMenuPid(null);
                 setMobileMenuOpen(false);
-            }}>
+            }}
+        >
             {background && (
                 <div className="custom-background" aria-hidden="true">
                     <img src={background} alt="" />
@@ -250,36 +260,43 @@ export function AppView({ controller }: { controller: AppController }) {
             )}
             <aside
                 className={`left-rail ${mobileMenuOpen ? 'mobile-open' : ''}`}
-                onClick={(event) => event.stopPropagation()}>
-                <AccountMenu open={accountMenu === 'desktop'} state={accountState} onNotice={setToast}
-                    identities={postingIdentities} identitiesLoading={identitiesLoading} identitiesError={identitiesError}
-                    onOpenChange={(open) => setAccountMenu(open ? 'desktop' : null)} />
+                onClick={(event) => event.stopPropagation()}
+            >
+                <AccountMenu
+                    open={accountMenu === 'desktop'}
+                    state={accountState}
+                    onNotice={setToast}
+                    identities={postingIdentities}
+                    identitiesLoading={identitiesLoading}
+                    identitiesError={identitiesError}
+                    onOpenChange={(open) => setAccountMenu(open ? 'desktop' : null)}
+                />
                 <nav aria-label="主导航">
-                    <button
-                        type="button"
-                        className={mode === 'latest' ? 'active' : ''}
-                        onClick={goHome}>
+                    <button type="button" className={mode === 'latest' ? 'active' : ''} onClick={goHome}>
                         <Home4Regular size={19} />
                         <span>最新</span>
                     </button>
                     <button
                         type="button"
                         className={mode === 'bookmarks' ? 'active' : ''}
-                        onClick={() => switchMode('bookmarks')}>
+                        onClick={() => switchMode('bookmarks')}
+                    >
                         <BookmarkRegular size={19} />
                         <span>关注</span>
                     </button>
                     <button
                         type="button"
                         className={mode === 'bounty' ? 'active' : ''}
-                        onClick={() => switchMode('bounty')}>
+                        onClick={() => switchMode('bounty')}
+                    >
                         <CoinRegular size={19} />
                         <span>悬赏</span>
                     </button>
                     <button
                         type="button"
                         className={mode === 'mine' ? 'active' : ''}
-                        onClick={() => switchMode('mine')}>
+                        onClick={() => switchMode('mine')}
+                    >
                         <User4Regular size={19} />
                         <span>我的</span>
                     </button>
@@ -294,7 +311,9 @@ export function AppView({ controller }: { controller: AppController }) {
                         <span className="status-dot" />
                         {isDemo ? '本地预览' : '已连接树洞'}
                     </span>
-                    <a className="rail-credit" href="https://github.com/zhuozhiyongde/Treehole-Art">基于 Treehole-Art · Arthals</a>
+                    <a className="rail-credit" href="https://github.com/zhuozhiyongde/Treehole-Art">
+                        基于 Treehole-Art · Arthals
+                    </a>
                 </div>
             </aside>
 
@@ -339,20 +358,37 @@ export function AppView({ controller }: { controller: AppController }) {
                 <div className="feed-heading">
                     <div className="feed-heading-title">
                         <h1>
-                            {mode === 'mine' ? (mineIdentity ? `${mineIdentity.exclusive_id}发布的` : '我的') :
-                                mode === 'latest' ? '最新树洞' : mode === 'bounty' ? '悬赏树洞' : '我的关注'}
+                            {mode === 'mine'
+                                ? mineIdentity
+                                    ? `${mineIdentity.exclusive_id}发布的`
+                                    : '我的'
+                                : mode === 'latest'
+                                  ? '最新树洞'
+                                  : mode === 'bounty'
+                                    ? '悬赏树洞'
+                                    : '我的关注'}
                         </h1>
                         {mode === 'bounty' && (
-                            <span className="leaf-balance" role="status" title={accountState.error || undefined}>
+                            <span
+                                className="leaf-balance"
+                                role="status"
+                                title={accountState.error || undefined}
+                            >
                                 <LeafRegular size={16} aria-hidden="true" />
                                 {accountState.account?.leafBalance ?? (accountState.loading ? '…' : '—')} 树叶
                             </span>
                         )}
                         {mode === 'mine' && postingIdentities.length > 1 && (
-                            <select className="mine-identity-picker" aria-label="切换发布昵称" value={mineIdentity?.id}
-                                onChange={(event) => selectMineIdentity(Number(event.currentTarget.value))}>
+                            <select
+                                className="mine-identity-picker"
+                                aria-label="切换发布昵称"
+                                value={mineIdentity?.id}
+                                onChange={(event) => selectMineIdentity(Number(event.currentTarget.value))}
+                            >
                                 {postingIdentities.map((identity) => (
-                                    <option key={identity.id} value={identity.id}>{identity.exclusive_id}</option>
+                                    <option key={identity.id} value={identity.id}>
+                                        {identity.exclusive_id}
+                                    </option>
                                 ))}
                             </select>
                         )}
@@ -364,7 +400,8 @@ export function AppView({ controller }: { controller: AppController }) {
                             if (mode === 'mine' && !mineIdentity) void refreshPostingIdentities();
                             else setRefreshKey((key) => key + 1);
                             if (mode === 'bounty') refreshAccount();
-                        }}>
+                        }}
+                    >
                         <Refresh3Regular size={16} />
                         刷新
                     </button>
@@ -398,8 +435,11 @@ export function AppView({ controller }: { controller: AppController }) {
                     {loading || (mode === 'mine' && identitiesLoading && !mineIdentity) ? (
                         <LoadingRows />
                     ) : mode === 'mine' && !mineIdentity ? (
-                        <EmptyState mode={mode} searching={false}
-                            message={identitiesError || '暂无审核通过的昵称'} />
+                        <EmptyState
+                            mode={mode}
+                            searching={false}
+                            message={identitiesError || '暂无审核通过的昵称'}
+                        />
                     ) : feedError && !holes.length ? (
                         <div className="error-state">
                             <InformationRegular size={22} />
@@ -413,7 +453,8 @@ export function AppView({ controller }: { controller: AppController }) {
                                                   `/redirect_iaaa_login?uuid=${encodeURIComponent(getDeviceUuid())}`,
                                               )
                                         : loadFirstPage
-                                }>
+                                }
+                            >
                                 {feedError.includes('登录') ? '重新登录' : '重试'}
                             </button>
                         </div>
@@ -549,22 +590,35 @@ export function AppView({ controller }: { controller: AppController }) {
                     onClose={() => setBackgroundOpen(false)}
                 />
             )}
-            {themeColorOpen && <ThemeColorDialog color={themeColor} onClose={() => setThemeColorOpen(false)}
-                onChange={(color) => {
-                    setThemeColor(color);
-                    writePreference('theme-color', color ?? '');
-                }} />}
-            {reportTarget && createPortal(<ReportDialog target={reportTarget} onClose={() => setReportTarget(null)}
-                onReported={() => {
-                    setReportTarget(null);
-                    setToast(isDemo ? '演示举报已提交' : '举报已提交');
-                }} />, document.body)}
+            {themeColorOpen && (
+                <ThemeColorDialog
+                    color={themeColor}
+                    onClose={() => setThemeColorOpen(false)}
+                    onChange={(color) => {
+                        setThemeColor(color);
+                        writePreference('theme-color', color ?? '');
+                    }}
+                />
+            )}
+            {reportTarget &&
+                createPortal(
+                    <ReportDialog
+                        target={reportTarget}
+                        onClose={() => setReportTarget(null)}
+                        onReported={() => {
+                            setReportTarget(null);
+                            setToast(isDemo ? '演示举报已提交' : '举报已提交');
+                        }}
+                    />,
+                    document.body,
+                )}
             {aboutOpen && <AboutDialog onClose={() => setAboutOpen(false)} />}
             <BookmarkDeleteDialog
                 target={bookmarkDeleteTarget}
                 busy={bookmarkBusy}
                 onClose={() => setBookmarkDeleteTarget(null)}
-                onConfirm={() => void deleteBookmarkGroup()}
+                fallbackFocusRef={bookmarkFallbackFocusRef}
+                onConfirm={deleteBookmarkGroup}
             />
             {toast && (
                 <div className="toast" role="status">

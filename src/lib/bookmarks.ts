@@ -12,7 +12,8 @@ export function withBookmarkState(hole: Hole, followed: boolean, group?: Bookmar
     const bookmark = followed ? group : undefined;
     return {
         ...hole,
-        likenum: count === undefined ? hole.likenum : Math.max(0, count + isFollow - Number(hole.is_follow === 1)),
+        likenum:
+            count === undefined ? hole.likenum : Math.max(0, count + isFollow - Number(hole.is_follow === 1)),
         is_follow: isFollow,
         bookmark: bookmark ? { bookmark } : undefined,
         attention_info: {

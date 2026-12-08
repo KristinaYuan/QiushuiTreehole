@@ -4,9 +4,10 @@ import type { Hole } from '../types';
 
 export function findBlockingWord(holeOrText: Hole | unknown, words: readonly string[]): string | undefined {
     if (!words.length) return undefined;
-    const raw = holeOrText && typeof holeOrText === 'object' && 'text' in holeOrText
-        ? (holeOrText as Hole).text
-        : holeOrText;
+    const raw =
+        holeOrText && typeof holeOrText === 'object' && 'text' in holeOrText
+            ? (holeOrText as Hole).text
+            : holeOrText;
     const normalizedText = normalizeSearchText(displayText(raw));
     if (!normalizedText) return undefined;
     return words.find((word) => {

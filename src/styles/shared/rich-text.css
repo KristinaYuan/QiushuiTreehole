@@ -44,7 +44,7 @@
   color: #332700;
 }
 
-:root[data-treehole-theme="dark"] .search-highlight {
+:root[data-treehole-theme='dark'] .search-highlight {
   background: #765d00;
   color: #fff5c2;
 }

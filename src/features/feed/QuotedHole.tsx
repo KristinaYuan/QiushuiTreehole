@@ -45,7 +45,8 @@ export function QuotedHole({
         }
         const controller = new AbortController();
         setHole(undefined);
-        holeCache.load(pid, controller.signal)
+        holeCache
+            .load(pid, controller.signal)
             .then(setHole)
             .catch(() => undefined);
         return () => controller.abort();
@@ -56,7 +57,8 @@ export function QuotedHole({
     if (!hole || (blockedWord && blockingWordMode === 'hide')) return null;
     const isBounty = Number(hole.kind) === 1;
     const rewardCost = Number(hole.reward_cost);
-    const bountyLabel = Number.isFinite(rewardCost) && rewardCost > 0 ? `悬赏 ${rewardCost} 树叶` : '悬赏树洞';
+    const bountyLabel =
+        Number.isFinite(rewardCost) && rewardCost > 0 ? `悬赏 ${rewardCost} 树叶` : '悬赏树洞';
     return (
         <aside
             className={`quoted-hole ${isBounty ? 'is-bounty' : ''}`}
@@ -73,7 +75,8 @@ export function QuotedHole({
                 event.preventDefault();
                 event.stopPropagation();
                 onOpen(hole.pid);
-            }}>
+            }}
+        >
             <div className="quoted-hole-meta">
                 <button
                     type="button"
@@ -81,7 +84,8 @@ export function QuotedHole({
                         event.stopPropagation();
                         onCopyPid(hole.pid);
                     }}
-                    title="复制洞号">
+                    title="复制洞号"
+                >
                     #{hole.pid}
                 </button>
                 <time title={fullTime(hole.timestamp)}>{formatTime(hole.timestamp)}</time>

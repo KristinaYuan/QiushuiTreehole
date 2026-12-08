@@ -77,7 +77,9 @@
   color: var(--accent);
   font-size: 12px;
   font-weight: 600;
-  transition: translate 280ms var(--glass-ease), scale 240ms var(--glass-ease),
+  transition:
+    translate 280ms var(--glass-ease),
+    scale 240ms var(--glass-ease),
     background-color 240ms var(--glass-ease);
 }
 

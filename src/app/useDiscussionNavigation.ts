@@ -5,7 +5,12 @@ import { readPreference, writePreference } from '../lib/preferences';
 import type { BlockingWordMode, CommentViewMode, Hole } from '../types';
 import { containsBlockingWord } from '../lib/blockingWords';
 
-export function useDiscussionNavigation({ holes, blockingWords, blockingWordMode, setToast }: {
+export function useDiscussionNavigation({
+    holes,
+    blockingWords,
+    blockingWordMode,
+    setToast,
+}: {
     holes: Hole[];
     blockingWords: string[];
     blockingWordMode: BlockingWordMode;
@@ -27,7 +32,9 @@ export function useDiscussionNavigation({ holes, blockingWords, blockingWordMode
 
     useEffect(() => {
         if (blockingWordMode !== 'hide' || !blockingWords.length) return;
-        setSelectedHole((current) => (current && containsBlockingWord(current, blockingWords) ? null : current));
+        setSelectedHole((current) =>
+            current && containsBlockingWord(current, blockingWords) ? null : current,
+        );
         setDetailStack((current) =>
             current.some((hole) => containsBlockingWord(hole, blockingWords)) ? [] : current,
         );
@@ -87,7 +94,8 @@ export function useDiscussionNavigation({ holes, blockingWords, blockingWordMode
         setDetailStack((current) => (current.length ? current : [source]));
         setDetailLoadingPid(pid);
         try {
-            const target = holes.find((hole) => hole.pid === pid) ?? await holeCache.load(pid, controller.signal);
+            const target =
+                holes.find((hole) => hole.pid === pid) ?? (await holeCache.load(pid, controller.signal));
             if (controller.signal.aborted) return;
             setDetailStack((current) => {
                 const base = current.length ? current : [source];
@@ -114,7 +122,8 @@ export function useDiscussionNavigation({ holes, blockingWords, blockingWordMode
         setDetailStack([]);
         setDetailLoadingPid(pid);
         try {
-            const target = holes.find((hole) => hole.pid === pid) ?? await holeCache.load(pid, controller.signal);
+            const target =
+                holes.find((hole) => hole.pid === pid) ?? (await holeCache.load(pid, controller.signal));
             if (!controller.signal.aborted) setDetailStack([target]);
         } catch (nextError) {
             if ((nextError as Error).name !== 'AbortError') {
@@ -135,14 +144,27 @@ export function useDiscussionNavigation({ holes, blockingWords, blockingWordMode
     };
 
     const mapOpenHoles = (update: (hole: Hole) => Hole) => {
-        setSelectedHole((current) => current ? update(current) : current);
+        setSelectedHole((current) => (current ? update(current) : current));
         setDetailStack((current) => current.map(update));
     };
 
     return {
-        commentViewMode, selectedHole, setSelectedHole, detailStack, discussionCache, detailLoadingPid,
-        expandedCommentPids, toggleCommentView, openComments, closeInlineComments, closeHoleDetails,
-        goBackInHoleDetails, openHoleDetails, openReferencedPid, resetDiscussions, mapOpenHoles,
+        commentViewMode,
+        selectedHole,
+        setSelectedHole,
+        detailStack,
+        discussionCache,
+        detailLoadingPid,
+        expandedCommentPids,
+        toggleCommentView,
+        openComments,
+        closeInlineComments,
+        closeHoleDetails,
+        goBackInHoleDetails,
+        openHoleDetails,
+        openReferencedPid,
+        resetDiscussions,
+        mapOpenHoles,
         currentDetailHole: detailStack.at(-1) ?? null,
     };
 }

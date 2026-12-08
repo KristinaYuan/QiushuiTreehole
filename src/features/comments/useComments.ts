@@ -1,10 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
 import { fetchComments, setBestAnswer } from '../../api';
 import type { DiscussionCache } from '../../lib/discussionCache';
-import { commentSender } from '../../lib/presentation';
 import type { Hole, TreeholeComment } from '../../types';
 
-export function useComments({ hole, cache, onBestAnswerSelected, onNotice }: {
+export function useComments({
+    hole,
+    cache,
+    onBestAnswerSelected,
+    onNotice,
+}: {
     hole: Hole;
     cache?: DiscussionCache;
     onBestAnswerSelected: () => void;
@@ -24,7 +28,8 @@ export function useComments({ hole, cache, onBestAnswerSelected, onNotice }: {
     sortRef.current = sort;
     const requestController = useRef<AbortController | null>(null);
     const parsedRewardCost = Number(hole.reward_cost);
-    const rewardCost = Number.isFinite(parsedRewardCost) && parsedRewardCost > 0 ? parsedRewardCost : undefined;
+    const rewardCost =
+        Number.isFinite(parsedRewardCost) && parsedRewardCost > 0 ? parsedRewardCost : undefined;
     const canSelectBest =
         Number(hole.kind) === 1 && Number(hole.islz) === 1 && Number(hole.has_reward_good) !== 1;
 
@@ -54,7 +59,8 @@ export function useComments({ hole, cache, onBestAnswerSelected, onNotice }: {
                 setLastPage(result.lastPage);
             })
             .catch((nextError: Error) => {
-                if (!controller.signal.aborted && nextError.name !== 'AbortError') setError(nextError.message);
+                if (!controller.signal.aborted && nextError.name !== 'AbortError')
+                    setError(nextError.message);
             })
             .finally(() => {
                 if (!controller.signal.aborted) setLoading(false);
@@ -64,7 +70,6 @@ export function useComments({ hole, cache, onBestAnswerSelected, onNotice }: {
 
     const handleSetBest = async (comment: TreeholeComment) => {
         if (!canSelectBest || Number(comment.is_lz) !== 0 || settingBestCid !== null) return;
-        if (!window.confirm(`确认将 ${commentSender(comment)} 的回复设为最佳答案吗？悬赏发放后不可更改。`)) return;
         setSettingBestCid(comment.cid);
         try {
             await setBestAnswer(comment.cid);
@@ -112,8 +117,19 @@ export function useComments({ hole, cache, onBestAnswerSelected, onNotice }: {
     };
 
     return {
-        sort, setSort, comments, total, loading, error, loadingMore,
-        hasMore: page < lastPage, loadMore, rewardCost, canSelectBest,
-        settingBestCid, handleSetBest, addPublishedComment,
+        sort,
+        setSort,
+        comments,
+        total,
+        loading,
+        error,
+        loadingMore,
+        hasMore: page < lastPage,
+        loadMore,
+        rewardCost,
+        canSelectBest,
+        settingBestCid,
+        handleSetBest,
+        addPublishedComment,
     };
 }

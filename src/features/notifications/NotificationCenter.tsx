@@ -1,5 +1,12 @@
 import { CloseRegular, InformationRegular, Loading3Regular } from '@mingcute/react/core-regular';
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from 'react';
+import {
+    useCallback,
+    useEffect,
+    useLayoutEffect,
+    useRef,
+    useState,
+    type KeyboardEvent as ReactKeyboardEvent,
+} from 'react';
 import { fetchNotifications, markNotificationRead, markNotificationsRead } from '../../api';
 import { IconButton } from '../../components/IconButton';
 import { RichText } from '../../components/RichText';
@@ -34,12 +41,16 @@ export function NotificationCenter({
     const dialogRef = useRef<HTMLElement>(null);
     const measureKey = `${tab}:${loading ? 1 : 0}:${error}:${messages.length}`;
     useSheetHeight(dialogRef, open, undefined, measureKey);
-    const tabRefs = useRef<Record<NotificationType, HTMLButtonElement | null>>({ int_msg: null, sys_msg: null });
+    const tabRefs = useRef<Record<NotificationType, HTMLButtonElement | null>>({
+        int_msg: null,
+        sys_msg: null,
+    });
 
     const loadMessages = useCallback(
         async (nextPage = 1, append = false) => {
             const version = ++requestVersion.current;
-            append ? setLoadingMore(true) : setLoading(true);
+            if (append) setLoadingMore(true);
+            else setLoading(true);
             setError('');
             try {
                 const result = await fetchNotifications(tab, nextPage);
@@ -86,7 +97,8 @@ export function NotificationCenter({
         const previous = document.activeElement;
         closeRef.current?.focus({ preventScroll: true });
         return () => {
-            if (previous instanceof HTMLElement && previous.isConnected) previous.focus({ preventScroll: true });
+            if (previous instanceof HTMLElement && previous.isConnected)
+                previous.focus({ preventScroll: true });
         };
     }, [open]);
 
@@ -139,8 +151,15 @@ export function NotificationCenter({
             className="drawer-layer notification-layer"
             role="dialog"
             aria-modal="true"
-            aria-labelledby="notification-title">
-            <button type="button" className="drawer-scrim" aria-label="关闭通知浮层" tabIndex={-1} onClick={onClose} />
+            aria-labelledby="notification-title"
+        >
+            <button
+                type="button"
+                className="drawer-scrim"
+                aria-label="关闭通知浮层"
+                tabIndex={-1}
+                onClick={onClose}
+            />
             <section className="notification-dialog" ref={dialogRef}>
                 <header>
                     <h2 id="notification-title">消息通知</h2>
@@ -166,7 +185,8 @@ export function NotificationCenter({
                         onKeyDown={cycleTab}
                         ref={(node) => {
                             tabRefs.current.int_msg = node;
-                        }}>
+                        }}
+                    >
                         互动
                     </button>
                     <button
@@ -181,7 +201,8 @@ export function NotificationCenter({
                         onKeyDown={cycleTab}
                         ref={(node) => {
                             tabRefs.current.sys_msg = node;
-                        }}>
+                        }}
+                    >
                         系统通知
                     </button>
                 </div>
@@ -190,7 +211,8 @@ export function NotificationCenter({
                     role="tabpanel"
                     id="notification-panel"
                     aria-labelledby={`notification-tab-${tab}`}
-                    tabIndex={0}>
+                    tabIndex={0}
+                >
                     {loading ? (
                         <LoadingRows />
                     ) : error && !messages.length ? (
@@ -214,7 +236,9 @@ export function NotificationCenter({
                                             : type === 5
                                               ? '收到一条回复'
                                               : '收到一条互动';
-                                const timestamp = messageTimestamp(message.body?.created_at ?? message.timestamp);
+                                const timestamp = messageTimestamp(
+                                    message.body?.created_at ?? message.timestamp,
+                                );
                                 const content = tab === 'sys_msg' ? message.content : message.body?.contents;
                                 return (
                                     <article
@@ -223,15 +247,23 @@ export function NotificationCenter({
                                         tabIndex={pid ? 0 : undefined}
                                         onClick={() => void openMessage(message)}
                                         onKeyDown={(event) => {
-                                            if (!pid || event.target !== event.currentTarget || (event.key !== 'Enter' && event.key !== ' ')) return;
+                                            if (
+                                                !pid ||
+                                                event.target !== event.currentTarget ||
+                                                (event.key !== 'Enter' && event.key !== ' ')
+                                            )
+                                                return;
                                             event.preventDefault();
                                             void openMessage(message);
                                         }}
-                                        key={`${tab}-${message.id}`}>
+                                        key={`${tab}-${message.id}`}
+                                    >
                                         <div className="notification-item-heading">
                                             <strong>{title}</strong>
                                             {timestamp > 0 && (
-                                                <time title={fullTime(timestamp)}>{formatTime(timestamp)}</time>
+                                                <time title={fullTime(timestamp)}>
+                                                    {formatTime(timestamp)}
+                                                </time>
                                             )}
                                         </div>
                                         {content && (
@@ -253,7 +285,8 @@ export function NotificationCenter({
                                     type="button"
                                     className="load-notifications"
                                     disabled={loadingMore}
-                                    onClick={() => void loadMessages(page + 1, true)}>
+                                    onClick={() => void loadMessages(page + 1, true)}
+                                >
                                     {loadingMore && <Loading3Regular className="spin" size={15} />}
                                     查看更多
                                 </button>
@@ -267,4 +300,3 @@ export function NotificationCenter({
         </div>
     );
 }
-

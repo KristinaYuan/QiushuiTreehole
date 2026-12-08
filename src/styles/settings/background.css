@@ -12,8 +12,13 @@
 }
 
 .background-preview-image.is-sample {
-  background: repeating-linear-gradient(130deg, var(--surface-pressed) 0 19px, var(--accent-soft) 19px 39px,
-      var(--surface-raised) 39px 59px, var(--border-strong) 59px 72px);
+  background: repeating-linear-gradient(
+    130deg,
+    var(--surface-pressed) 0 19px,
+    var(--accent-soft) 19px 39px,
+    var(--surface-raised) 39px 59px,
+    var(--border-strong) 59px 72px
+  );
 }
 
 .background-preview-details {
@@ -21,8 +26,13 @@
   inset: calc(50% - 16px) 10% auto;
   height: 32px;
   border-radius: 8px;
-  background: repeating-linear-gradient(105deg, var(--accent) 0 2px, transparent 2px 8px,
-      var(--text-secondary) 8px 10px, transparent 10px 16px);
+  background: repeating-linear-gradient(
+    105deg,
+    var(--accent) 0 2px,
+    transparent 2px 8px,
+    var(--text-secondary) 8px 10px,
+    transparent 10px 16px
+  );
   opacity: 0.38;
 }
 
@@ -77,7 +87,9 @@
   box-shadow: var(--focus);
 }
 
-.background-slider input:focus-visible { box-shadow: none; }
+.background-slider input:focus-visible {
+  box-shadow: none;
+}
 
 .background-file {
   position: relative;
@@ -87,9 +99,15 @@
   color: var(--accent);
 }
 
-.background-file:hover { background-color: var(--tint-hover); }
-.background-file:focus-within { box-shadow: var(--focus); }
-.background-file:has(input:disabled) { opacity: 0.55; }
+.background-file:hover {
+  background-color: var(--tint-hover);
+}
+.background-file:focus-within {
+  box-shadow: var(--focus);
+}
+.background-file:has(input:disabled) {
+  opacity: 0.55;
+}
 
 .background-file > input {
   position: absolute;

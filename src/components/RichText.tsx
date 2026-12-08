@@ -33,15 +33,16 @@ function createHighlighter(terms: readonly string[]) {
     if (!usefulTerms.length) return (text: string) => text;
     const pattern = new RegExp(`(${usefulTerms.map(escapeRegExp).join('|')})`, 'giu');
     const foldedTerms = new Set(usefulTerms.map((term) => term.toLocaleLowerCase()));
-    return (text: string) => text.split(pattern).map((piece, index) =>
-        foldedTerms.has(piece.toLocaleLowerCase()) ? (
-            <mark className="search-highlight" key={index}>
-                {piece}
-            </mark>
-        ) : (
-            piece
-        ),
-    );
+    return (text: string) =>
+        text.split(pattern).map((piece, index) =>
+            foldedTerms.has(piece.toLocaleLowerCase()) ? (
+                <mark className="search-highlight" key={index}>
+                    {piece}
+                </mark>
+            ) : (
+                piece
+            ),
+        );
 }
 
 function highlighterFor(terms: readonly string[]) {
@@ -78,12 +79,16 @@ export function RichText({
     const highlight = highlighterFor(highlightTerms);
     const raw = displayText(text);
     const pieces = useMemo(
-        () => raw.split(/(https?:\/\/[^\s]+|#?\d{5,})/g).map((piece, index) => ({
-            piece,
-            content: highlight(piece),
-            isLink: index % 2 === 1 && piece.startsWith('http'),
-            pid: index % 2 === 1 && !piece.startsWith('http') ? Number(piece.replace(/^#/, '')) : undefined,
-        })),
+        () =>
+            raw.split(/(https?:\/\/[^\s]+|#?\d{5,})/g).map((piece, index) => ({
+                piece,
+                content: highlight(piece),
+                isLink: index % 2 === 1 && piece.startsWith('http'),
+                pid:
+                    index % 2 === 1 && !piece.startsWith('http')
+                        ? Number(piece.replace(/^#/, ''))
+                        : undefined,
+            })),
         [raw, highlight],
     );
     return (
@@ -96,7 +101,8 @@ export function RichText({
                             href={piece}
                             target="_blank"
                             rel="noreferrer"
-                            onClick={(event) => event.stopPropagation()}>
+                            onClick={(event) => event.stopPropagation()}
+                        >
                             {content}
                         </a>
                     );
@@ -110,7 +116,8 @@ export function RichText({
                             onClick={(event) => {
                                 event.stopPropagation();
                                 onPid?.(pid);
-                            }}>
+                            }}
+                        >
                             {content}
                         </button>
                     );
@@ -151,11 +158,16 @@ export function ExpandableRichText({
     }, [collapsedLines, safeText]);
 
     return (
-        <div className={`expandable-rich-text ${overflowing ? 'has-overflow' : ''} ${expanded ? 'expanded' : ''}`}>
+        <div
+            className={`expandable-rich-text ${overflowing ? 'has-overflow' : ''} ${expanded ? 'expanded' : ''}`}
+        >
             <div
                 className={`${className} expandable-rich-text-content`}
-                style={{ '--collapsed-lines': collapsedLines } as CSSProperties}>
-                <div ref={contentRef}><RichText text={safeText} onPid={onPid} highlightTerms={highlightTerms} /></div>
+                style={{ '--collapsed-lines': collapsedLines } as CSSProperties}
+            >
+                <div ref={contentRef}>
+                    <RichText text={safeText} onPid={onPid} highlightTerms={highlightTerms} />
+                </div>
             </div>
             {overflowing && (
                 <button
@@ -165,11 +177,11 @@ export function ExpandableRichText({
                     onClick={(event) => {
                         event.stopPropagation();
                         setExpanded((current) => !current);
-                    }}>
+                    }}
+                >
                     {expanded ? '收起' : '展开全文'}
                 </button>
             )}
         </div>
     );
 }
-

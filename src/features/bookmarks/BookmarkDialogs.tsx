@@ -1,8 +1,15 @@
-import { AddRegular, CheckRegular, CloseRegular, Delete2Regular, FolderRegular, Loading3Regular } from '@mingcute/react/core-regular';
-import type { FormEvent } from 'react';
-import { useEffect, useState } from 'react';
+import {
+    AddRegular,
+    CheckRegular,
+    CloseRegular,
+    Delete2Regular,
+    FolderRegular,
+    Loading3Regular,
+} from '@mingcute/react/core-regular';
+import { type FormEvent, type RefObject, useRef, useState } from 'react';
 import { IconButton } from '../../components/IconButton';
 import type { BookmarkGroup } from '../../types';
+import { ConfirmationDialog } from '../settings/ConfirmationDialog';
 
 export function SideBookmarkMenu({
     groups,
@@ -18,11 +25,12 @@ export function SideBookmarkMenu({
     selectedId?: number;
     onSelect: (id?: number) => void;
     onCreate: (name: string) => Promise<boolean>;
-    onRequestDelete: (group: BookmarkGroup) => void;
+    onRequestDelete: (group: BookmarkGroup, fallbackFocus: HTMLButtonElement | null) => void;
     busy: boolean;
 }) {
     const [creating, setCreating] = useState(false);
     const [name, setName] = useState('');
+    const allBookmarksButton = useRef<HTMLButtonElement>(null);
 
     const submit = async (event: FormEvent) => {
         event.preventDefault();
@@ -46,13 +54,19 @@ export function SideBookmarkMenu({
                     onClick={() => {
                         setCreating(!creating);
                         setName('');
-                    }}>
+                    }}
+                >
                     <AddRegular size={15} />
                     新建收藏夹
                 </button>
             </div>
             <div className="side-options side-bookmarks" role="listbox" aria-label="收藏夹">
-                <button type="button" className={active && !selectedId ? 'active' : ''} onClick={() => onSelect(undefined)}>
+                <button
+                    type="button"
+                    ref={allBookmarksButton}
+                    className={active && !selectedId ? 'active' : ''}
+                    onClick={() => onSelect(undefined)}
+                >
                     <span>全部收藏</span>
                     {active && !selectedId && <CheckRegular size={15} />}
                 </button>
@@ -72,11 +86,16 @@ export function SideBookmarkMenu({
                             onClick={() => {
                                 setCreating(false);
                                 setName('');
-                            }}>
+                            }}
+                        >
                             <CloseRegular size={14} />
                         </button>
                         <button type="submit" aria-label="创建收藏夹" disabled={busy || !name.trim()}>
-                            {busy ? <Loading3Regular className="spin" size={14} /> : <CheckRegular size={14} />}
+                            {busy ? (
+                                <Loading3Regular className="spin" size={14} />
+                            ) : (
+                                <CheckRegular size={14} />
+                            )}
                         </button>
                     </form>
                 )}
@@ -85,7 +104,8 @@ export function SideBookmarkMenu({
                         <button
                             type="button"
                             className={`side-bookmark-select ${active && selectedId === group.id ? 'active' : ''}`}
-                            onClick={() => onSelect(group.id)}>
+                            onClick={() => onSelect(group.id)}
+                        >
                             <span>
                                 <FolderRegular size={15} />
                                 {group.bookmark_name}
@@ -100,8 +120,9 @@ export function SideBookmarkMenu({
                             disabled={busy}
                             onClick={(event) => {
                                 event.stopPropagation();
-                                onRequestDelete(group);
-                            }}>
+                                onRequestDelete(group, allBookmarksButton.current);
+                            }}
+                        >
                             <Delete2Regular size={14} />
                         </IconButton>
                     </div>
@@ -115,59 +136,29 @@ export function SideBookmarkMenu({
 export function BookmarkDeleteDialog({
     target,
     busy,
+    fallbackFocusRef,
     onClose,
     onConfirm,
 }: {
     target: BookmarkGroup | null;
     busy: boolean;
     onClose: () => void;
-    onConfirm: () => void;
+    fallbackFocusRef: RefObject<HTMLButtonElement | null>;
+    onConfirm: () => Promise<boolean>;
 }) {
-    useEffect(() => {
-        if (!target) return;
-        const close = (event: KeyboardEvent) => event.key === 'Escape' && !busy && onClose();
-        document.addEventListener('keydown', close);
-        return () => document.removeEventListener('keydown', close);
-    }, [busy, onClose, target]);
-
     if (!target) return null;
 
     return (
-        <div
-            className="drawer-layer settings-layer"
-            role="alertdialog"
-            aria-modal="true"
-            aria-labelledby="delete-bookmark-title"
-            aria-describedby="delete-bookmark-description">
-            <button
-                type="button"
-                className="drawer-scrim"
-                aria-label="取消删除收藏夹"
-                onClick={busy ? undefined : onClose}
-            />
-            <section className="settings-dialog confirmation-dialog">
-                <header>
-                    <div>
-                        <h2 id="delete-bookmark-title">删除收藏夹</h2>
-                    </div>
-                    <IconButton label="取消删除收藏夹" disabled={busy} onClick={onClose}>
-                        <CloseRegular size={19} />
-                    </IconButton>
-                </header>
-                <div className="confirmation-content" id="delete-bookmark-description">
-                    确定删除「{target.bookmark_name}」吗？此操作无法撤销。
-                </div>
-                <footer>
-                    <button type="button" className="secondary-button" disabled={busy} onClick={onClose}>
-                        取消
-                    </button>
-                    <button type="button" className="danger-button" disabled={busy} onClick={onConfirm}>
-                        {busy && <Loading3Regular className="spin" size={15} />}
-                        删除
-                    </button>
-                </footer>
-            </section>
-        </div>
+        <ConfirmationDialog
+            title="删除收藏夹"
+            confirmLabel="删除"
+            busyLabel="正在删除…"
+            busy={busy}
+            fallbackFocusRef={fallbackFocusRef}
+            onClose={onClose}
+            onConfirm={onConfirm}
+        >
+            确定删除「{target.bookmark_name}」吗？此操作无法撤销。
+        </ConfirmationDialog>
     );
 }
-

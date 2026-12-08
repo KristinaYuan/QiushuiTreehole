@@ -1,5 +1,4 @@
 @media (max-width: 760px) {
-
   .app-shell {
     display: block;
     width: 100%;
@@ -65,7 +64,10 @@
   }
 
   @keyframes mobile-drawer-in {
-    from { transform: translateY(-10px); opacity: 0; }
+    from {
+      transform: translateY(-10px);
+      opacity: 0;
+    }
   }
 
   .desktop-account-menu {

@@ -33,7 +33,9 @@
   opacity: 0;
   pointer-events: none;
   transform: translate(-50%, -2px);
-  transition: opacity 120ms ease, transform 120ms ease;
+  transition:
+    opacity 120ms ease,
+    transform 120ms ease;
   white-space: nowrap;
 }
 

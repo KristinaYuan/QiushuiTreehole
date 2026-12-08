@@ -43,7 +43,7 @@ export function SideTools({
     themeColor: string | null;
     onSwitchBookmarks: (id?: number) => void;
     onCreateBookmark: (name: string) => Promise<boolean>;
-    onRequestDeleteBookmark: (group: BookmarkGroup) => void;
+    onRequestDeleteBookmark: (group: BookmarkGroup, fallbackFocus: HTMLButtonElement | null) => void;
     onSelectTag: (value?: number) => void;
     onOpenBlockingWords: () => void;
     onOpenBackground: () => void;
@@ -85,7 +85,8 @@ export function SideTools({
                         type="button"
                         className="side-settings-button"
                         aria-haspopup="dialog"
-                        onClick={onOpenBlockingWords}>
+                        onClick={onOpenBlockingWords}
+                    >
                         <span>
                             <ShieldRegular size={16} />
                             屏蔽词
@@ -96,25 +97,40 @@ export function SideTools({
                         type="button"
                         className="side-settings-button"
                         aria-haspopup="dialog"
-                        onClick={onOpenBackground}>
-                        <span><PicRegular size={16} />自定义背景</span>
+                        onClick={onOpenBackground}
+                    >
+                        <span>
+                            <PicRegular size={16} />
+                            自定义背景
+                        </span>
                         <small>{hasBackground ? '已设置' : '默认'}</small>
                     </button>
                     <button
                         type="button"
                         className="side-settings-button"
                         aria-haspopup="dialog"
-                        onClick={onOpenThemeColor}>
-                        <span><PaletteRegular size={16} />主题色</span>
-                        <small>{themeColorPresets.find((preset) =>
-                            preset.color === (themeColor ?? themeColorPresets[0].color))?.name ?? '自定义'}</small>
+                        onClick={onOpenThemeColor}
+                    >
+                        <span>
+                            <PaletteRegular size={16} />
+                            主题色
+                        </span>
+                        <small>
+                            {themeColorPresets.find(
+                                (preset) => preset.color === (themeColor ?? themeColorPresets[0].color),
+                            )?.name ?? '自定义'}
+                        </small>
                     </button>
                     <button
                         type="button"
                         className="side-settings-button"
                         aria-haspopup="dialog"
-                        onClick={onOpenAbout}>
-                        <span><InformationRegular size={16} />关于</span>
+                        onClick={onOpenAbout}
+                    >
+                        <span>
+                            <InformationRegular size={16} />
+                            关于
+                        </span>
                         <small>v{__APP_VERSION__}</small>
                     </button>
                 </div>

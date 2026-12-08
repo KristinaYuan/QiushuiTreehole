@@ -1,13 +1,27 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { fetchFeed } from '../api';
-import { createFeedBranches, describeFeedFailures, fetchNextFeedBatch, type FeedBranchState, type FeedRequestPacingState } from '../feedPagination';
+import {
+    createFeedBranches,
+    describeFeedFailures,
+    fetchNextFeedBatch,
+    type FeedBranchState,
+    type FeedRequestPacingState,
+} from '../feedPagination';
 import { matchesAdvancedQuery, type ParsedQuery } from '../search';
 import type { BlockingWordMode, FeedMode, Hole } from '../types';
 import { containsBlockingWord } from '../lib/blockingWords';
 
 const PAGE_SIZE = 8;
-export function useFeed({ mode, selectedBookmark, selectedLabel, feedIdentityId, activeQuery,
-    blockingWords, blockingWordMode, setBookmarkMenuPid }: {
+export function useFeed({
+    mode,
+    selectedBookmark,
+    selectedLabel,
+    feedIdentityId,
+    activeQuery,
+    blockingWords,
+    blockingWordMode,
+    setBookmarkMenuPid,
+}: {
     mode: FeedMode;
     selectedBookmark?: number;
     selectedLabel?: number;
@@ -117,7 +131,9 @@ export function useFeed({ mode, selectedBookmark, selectedLabel, feedIdentityId,
     }, [activeQuery, blockingWordMode, blockingWords, holes]);
 
     const highlightTerms = useMemo(() => {
-        const baseTerms = activeQuery.orQueries.flatMap((query) => query.replace(/^#(?=\d+$)/, '').split(/\s+/));
+        const baseTerms = activeQuery.orQueries.flatMap((query) =>
+            query.replace(/^#(?=\d+$)/, '').split(/\s+/),
+        );
         return [...new Set(baseTerms.filter(Boolean))];
     }, [activeQuery]);
 
@@ -168,7 +184,17 @@ export function useFeed({ mode, selectedBookmark, selectedLabel, feedIdentityId,
     }, [hasMore, loading, loadingMore, page, visibleHoles.length]);
 
     return {
-        holes, setHoles, page, hasMore, loading, setLoading, feedError, setRefreshKey,
-        feedSentinelRef, visibleHoles, highlightTerms, loadFirstPage,
+        holes,
+        setHoles,
+        page,
+        hasMore,
+        loading,
+        setLoading,
+        feedError,
+        setRefreshKey,
+        feedSentinelRef,
+        visibleHoles,
+        highlightTerms,
+        loadFirstPage,
     };
 }

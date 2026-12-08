@@ -18,18 +18,26 @@ export async function uploadMediaImage(file: File) {
 }
 
 export async function prepareUploadImage(file: File, maxBytes = 716800): Promise<File> {
-    if (!/[\/]jpe?g$|[\/]png$|[\/]gif$/i.test(file.type)) throw new Error('仅支持 JPG、JPEG、PNG 或 GIF 图片');
+    if (!/[/]jpe?g$|[/]png$|[/]gif$/i.test(file.type)) throw new Error('仅支持 JPG、JPEG、PNG 或 GIF 图片');
     if (file.size <= maxBytes) return file;
     if (file.type.toLocaleLowerCase() === 'image/gif')
         throw new Error(`GIF 图片不能超过 ${Math.round(maxBytes / 1024)} KB`);
 
     const bitmap = await createImageBitmap(file);
     try {
-        const ratio = Math.min(1, Math.sqrt(maxBytes / file.size) * 0.94, 2000 / Math.max(bitmap.width, bitmap.height));
+        const ratio = Math.min(
+            1,
+            Math.sqrt(maxBytes / file.size) * 0.94,
+            2000 / Math.max(bitmap.width, bitmap.height),
+        );
         const canvas = document.createElement('canvas');
         const toBlob = (quality: number) =>
             new Promise<Blob>((resolve, reject) => {
-                canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error('图片压缩失败'))), 'image/jpeg', quality);
+                canvas.toBlob(
+                    (blob) => (blob ? resolve(blob) : reject(new Error('图片压缩失败'))),
+                    'image/jpeg',
+                    quality,
+                );
             });
         let width = Math.max(1, Math.round(bitmap.width * ratio));
         let height = Math.max(1, Math.round(bitmap.height * ratio));

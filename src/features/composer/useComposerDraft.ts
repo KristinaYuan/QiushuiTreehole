@@ -20,7 +20,8 @@ export function useComposerDraft(identities: PostingIdentity[]) {
         identityTypes,
     });
 
-    const prepareImage = () => (image ? prepareUploadImage(image, MAX_UPLOAD_BYTES) : Promise.resolve(undefined));
+    const prepareImage = () =>
+        image ? prepareUploadImage(image, MAX_UPLOAD_BYTES) : Promise.resolve(undefined);
 
     const resetDraft = () => {
         setText('');

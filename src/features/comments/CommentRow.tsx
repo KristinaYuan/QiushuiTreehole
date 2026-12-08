@@ -53,7 +53,8 @@ export function CommentRow({
         <article
             className={`comment-row${isThreadOwner ? ' is-thread-owner' : ''}${isBestAnswer ? ' is-best-answer' : ''}`}
             style={{ '--comment-color': color, '--quote-color': quoteColor } as CSSProperties}
-            onClick={() => onReply(comment)}>
+            onClick={() => onReply(comment)}
+        >
             {isBestAnswer && (
                 <div className="best-answer-label">
                     <AwardFilled size={17} />
@@ -71,7 +72,8 @@ export function CommentRow({
                         onClick={(event) => {
                             event.stopPropagation();
                             onAuthorClick(comment);
-                        }}>
+                        }}
+                    >
                         {nickname ? <NamedIdentity nickname={nickname} anonymous={anonymous} /> : sender}
                     </button>
                     <time title={fullTime(comment.timestamp)}>{formatTime(comment.timestamp)}</time>
@@ -84,8 +86,13 @@ export function CommentRow({
                             onClick={(event) => {
                                 event.stopPropagation();
                                 onSetBest(comment);
-                            }}>
-                            {settingBest ? <Loading3Regular className="spin" size={14} /> : <AwardRegular size={14} />}
+                            }}
+                        >
+                            {settingBest ? (
+                                <Loading3Regular className="spin" size={14} />
+                            ) : (
+                                <AwardRegular size={14} />
+                            )}
                             设为最佳答案
                         </button>
                     )}
@@ -99,14 +106,20 @@ export function CommentRow({
                             onClick={(event) => {
                                 event.stopPropagation();
                                 onReply(comment);
-                            }}>
+                            }}
+                        >
                             回复
                         </button>
-                        <button type="button" className="comment-report-trigger" aria-label={`举报 ${nickname || sender} 的回复`}
-                            aria-haspopup="dialog" onClick={(event) => {
+                        <button
+                            type="button"
+                            className="comment-report-trigger"
+                            aria-label={`举报 ${nickname || sender} 的回复`}
+                            aria-haspopup="dialog"
+                            onClick={(event) => {
                                 event.stopPropagation();
                                 onReport({ pid: comment.pid, cid: comment.cid });
-                            }}>
+                            }}
+                        >
                             举报
                         </button>
                     </div>

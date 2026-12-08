@@ -40,7 +40,8 @@ export function BookmarkMenu({
                         aria-checked={currentId === group.id}
                         key={group.id}
                         disabled={busy}
-                        onClick={() => onSelect(group)}>
+                        onClick={() => onSelect(group)}
+                    >
                         <span>{group.bookmark_name}</span>
                         {currentId === group.id && <CheckRegular size={16} />}
                     </button>
@@ -68,4 +69,3 @@ export function BookmarkMenu({
         </div>
     );
 }
-

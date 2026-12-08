@@ -4,7 +4,9 @@
   gap: var(--space-2);
 }
 
-.blocking-mode-options label { align-items: flex-start; }
+.blocking-mode-options label {
+  align-items: flex-start;
+}
 
 .blocking-mode-options input {
   flex: 0 0 auto;
@@ -18,7 +20,9 @@
   gap: 3px;
 }
 
-.blocking-mode-options strong { font-weight: 600; }
+.blocking-mode-options strong {
+  font-weight: 600;
+}
 
 .blocking-mode-options small {
   color: var(--text-secondary);
@@ -93,35 +97,13 @@
   border-top: 1px solid var(--sheet-divider);
 }
 
-.confirmation-dialog {
-  width: min(420px, calc(100vw - 48px));
-  max-height: none;
+.preferences-dialog[role='alertdialog'] {
+  width: min(420px, calc(100% - 32px));
 }
 
 .confirmation-content {
-  padding: 22px 22px 26px;
+  margin: 0;
   color: var(--text-secondary);
-  font-size: 13px;
-  line-height: 1.7;
-}
-
-.danger-button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  min-height: 36px;
-  padding: 0 16px;
-  border: 1px solid transparent;
-  border-radius: var(--chip-radius);
-  background: var(--accent);
-  color: #ffffff;
-  font-size: 12px;
-  font-weight: 600;
-}
-
-.danger-button:hover {
-  background: var(--primary-action-hover);
 }
 
 .secondary-button {
@@ -134,7 +116,7 @@
   font-size: 12px;
 }
 
-.secondary-button:hover {
+.secondary-button:hover:not(:disabled) {
   border-color: var(--border-strong);
   background: var(--surface-hover);
   color: var(--text);

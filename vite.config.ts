@@ -4,7 +4,9 @@ import monkey from 'vite-plugin-monkey';
 import { readFileSync } from 'node:fs';
 
 const isUserscript = process.env.QIUSHUI_TREEHOLE === '1';
-const { version } = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8')) as { version: string };
+const { version } = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8')) as {
+    version: string;
+};
 const repository = 'https://github.com/Unirevora/QiushuiTreehole';
 const updateUrl = `${repository}/releases/latest/download/QiushuiTreehole.user.js`;
 const emblem = readFileSync(new URL('./src/assets/PKU.svg', import.meta.url));
@@ -16,7 +18,8 @@ export default defineConfig(({ command }) => ({
         __PUBLIC_USERSCRIPT__: JSON.stringify(isUserscript && command === 'build'),
     },
     build: {
-        assetsInlineLimit: (filePath) => isUserscript && filePath.endsWith('/qihei-lenovo.woff2') ? true : undefined,
+        assetsInlineLimit: (filePath) =>
+            isUserscript && filePath.endsWith('/qihei-lenovo.woff2') ? true : undefined,
         minify: 'oxc',
     },
     plugins: [

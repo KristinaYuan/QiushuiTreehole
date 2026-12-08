@@ -13,16 +13,19 @@ export function useTreeholeAccount() {
         active.current = request;
         setError('');
         setLoading(true);
-        void fetchTreeholeAccount(request.signal).then((result) => {
-            if (!request.signal.aborted) setAccount(result);
-        }).catch((failure: unknown) => {
-            if (request.signal.aborted) return;
-            setAccount(undefined);
-            setError(failure instanceof Error ? failure.message : '无法读取树洞账户');
-        }).finally(() => {
-            if (active.current === request) active.current = null;
-            if (!request.signal.aborted) setLoading(false);
-        });
+        void fetchTreeholeAccount(request.signal)
+            .then((result) => {
+                if (!request.signal.aborted) setAccount(result);
+            })
+            .catch((failure: unknown) => {
+                if (request.signal.aborted) return;
+                setAccount(undefined);
+                setError(failure instanceof Error ? failure.message : '无法读取树洞账户');
+            })
+            .finally(() => {
+                if (active.current === request) active.current = null;
+                if (!request.signal.aborted) setLoading(false);
+            });
     }, []);
 
     useEffect(() => () => active.current?.abort(), []);

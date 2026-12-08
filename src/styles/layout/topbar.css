@@ -16,20 +16,30 @@
 }
 
 .scroll-edge {
-  --scroll-edge-fade: linear-gradient(to bottom, rgb(0 0 0 / 0.72), black 18% 63%,
-    rgb(0 0 0 / 0.45) 83%, transparent);
+  --scroll-edge-fade: linear-gradient(
+    to bottom,
+    rgb(0 0 0 / 0.72),
+    black 18% 63%,
+    rgb(0 0 0 / 0.45) 83%,
+    transparent
+  );
   position: absolute;
   z-index: -1;
   inset: 0 0 auto;
   height: calc(100% + 15px);
-  background: radial-gradient(ellipse at 50% 44%, color-mix(in srgb, var(--page) 50%, transparent) 24%,
-    transparent 73%);
+  background: radial-gradient(
+    ellipse at 50% 44%,
+    color-mix(in srgb, var(--page) 50%, transparent) 24%,
+    transparent 73%
+  );
   opacity: 0;
   pointer-events: none;
   transition: opacity 200ms ease;
 }
 
-.scroll-edge[data-scrolled] { opacity: 1; }
+.scroll-edge[data-scrolled] {
+  opacity: 1;
+}
 
 @supports (mask-image: linear-gradient(black, transparent)) {
   @media not (prefers-reduced-transparency: reduce) {
@@ -40,7 +50,8 @@
 
     @supports (mask-composite: intersect) {
       .scroll-edge {
-        mask-image: var(--scroll-edge-fade),
+        mask-image:
+          var(--scroll-edge-fade),
           linear-gradient(to right, transparent, black 36px, black calc(100% - 36px), transparent);
         mask-composite: intersect;
       }
@@ -59,7 +70,9 @@
   border: 1px solid transparent;
   border-radius: 999px;
   color: var(--text-tertiary);
-  transition: border-color 150ms ease, box-shadow 150ms ease;
+  transition:
+    border-color 150ms ease,
+    box-shadow 150ms ease;
 }
 
 .search-box > svg {
@@ -105,7 +118,9 @@
   color: #fffaf5;
   font-size: 13px;
   font-weight: 600;
-  transition: background-color 180ms ease, scale 180ms ease;
+  transition:
+    background-color 180ms ease,
+    scale 180ms ease;
 }
 
 .search-submit:hover {
@@ -223,4 +238,6 @@
   border-radius: 50%;
 }
 
-.topbar-actions > .icon-button:hover { background-color: var(--chrome-hover); }
+.topbar-actions > .icon-button:hover {
+  background-color: var(--chrome-hover);
+}

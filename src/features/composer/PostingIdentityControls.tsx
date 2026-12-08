@@ -75,19 +75,26 @@ export function PostingIdentityControls({
                     aria-haspopup="listbox"
                     aria-expanded={open}
                     aria-controls={listboxId}
-                    onClick={() => setOpen((value) => !value)}>
+                    onClick={() => setOpen((value) => !value)}
+                >
                     <User4Regular size={18} />
                     <span>{current?.exclusive_id ?? '匿名发布'}</span>
                     <DownRegular className="identity-select-caret" size={13} />
                 </button>
                 {open && (
-                    <div className="popover identity-popover" id={listboxId} role="listbox" aria-label="发布身份">
+                    <div
+                        className="popover identity-popover"
+                        id={listboxId}
+                        role="listbox"
+                        aria-label="发布身份"
+                    >
                         <button
                             type="button"
                             role="option"
                             aria-selected={!exclusiveId}
                             className={!exclusiveId ? 'active' : ''}
-                            onClick={() => choose(0)}>
+                            onClick={() => choose(0)}
+                        >
                             <span>匿名发布</span>
                             {!exclusiveId && <CheckRegular size={14} />}
                         </button>
@@ -98,7 +105,8 @@ export function PostingIdentityControls({
                                 key={identity.id}
                                 aria-selected={exclusiveId === identity.id}
                                 className={exclusiveId === identity.id ? 'active' : ''}
-                                onClick={() => choose(identity.id)}>
+                                onClick={() => choose(identity.id)}
+                            >
                                 <span>{identity.exclusive_id}</span>
                                 {exclusiveId === identity.id && <CheckRegular size={14} />}
                             </button>
@@ -106,7 +114,10 @@ export function PostingIdentityControls({
                     </div>
                 )}
             </div>
-            <label className="identity-toggle" title={exclusiveId ? '使用昵称时不能展示身份标签' : '展示身份标签'}>
+            <label
+                className="identity-toggle"
+                title={exclusiveId ? '使用昵称时不能展示身份标签' : '展示身份标签'}
+            >
                 <input
                     type="checkbox"
                     checked={identityTypes.length > 0}

@@ -50,7 +50,9 @@ export async function fetchNotifications(
         limit: String(limit),
         message_type: messageType,
     });
-    return unwrapPage(await chapiRequest<ApiPage<NotificationMessage>>(`/api/v3/message/index?${query}`, { signal }));
+    return unwrapPage(
+        await chapiRequest<ApiPage<NotificationMessage>>(`/api/v3/message/index?${query}`, { signal }),
+    );
 }
 
 export async function fetchUnreadNotificationCount(messageType: NotificationType): Promise<number> {

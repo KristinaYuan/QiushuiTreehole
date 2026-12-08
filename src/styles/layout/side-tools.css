@@ -92,7 +92,9 @@
   color: var(--accent);
 }
 
-.side-options button.active small { color: inherit; }
+.side-options button.active small {
+  color: inherit;
+}
 
 .side-bookmarks > button > span,
 .side-bookmark-select > span,
@@ -191,7 +193,7 @@
 }
 
 .side-bookmark-create:hover,
-.side-bookmark-create[aria-expanded="true"] {
+.side-bookmark-create[aria-expanded='true'] {
   background: var(--tint-fill);
 }
 

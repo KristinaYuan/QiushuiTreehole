@@ -149,7 +149,9 @@
   line-height: 1.6;
 }
 
-.preference-error { color: var(--accent); }
+.preference-error {
+  color: var(--accent);
+}
 
 .preference-choice {
   display: flex;
@@ -165,7 +167,9 @@
   cursor: pointer;
 }
 
-.preference-choice:hover { background: var(--surface-hover); }
+.preference-choice:hover {
+  background: var(--surface-hover);
+}
 
 .preference-choice:has(:checked) {
   border-color: color-mix(in srgb, var(--accent) 34%, var(--border));
@@ -173,7 +177,9 @@
   color: var(--accent);
 }
 
-.preference-choice:has(:focus-visible) { box-shadow: var(--focus); }
+.preference-choice:has(:focus-visible) {
+  box-shadow: var(--focus);
+}
 
 .preferences-dialog :is(.primary-button, .secondary-button) {
   min-height: 40px;

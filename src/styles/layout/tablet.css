@@ -3,7 +3,9 @@
 }
 
 @media (max-width: 1060px) {
-  .desktop-account-menu .account-popover { width: 146px; }
+  .desktop-account-menu .account-popover {
+    width: 146px;
+  }
 
   .app-shell {
     grid-template-columns: 184px minmax(0, 1fr);

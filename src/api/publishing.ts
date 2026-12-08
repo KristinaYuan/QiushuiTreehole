@@ -3,8 +3,8 @@ import { normalizeComment } from '../normalize';
 import type { Hole, PublishIdentityOptions, Tag, TreeholeComment } from '../types';
 import { isDemo, mockImageFiles, waitForDemo } from './demo';
 import { uploadMediaImage } from './media';
-import { fetchHole, normalizeHole } from './posts';
-import { chapiRequest, request } from './transport';
+import { normalizeHole } from './posts';
+import { chapiRequest } from './transport';
 
 export async function publishHole(
     text: string,
@@ -34,8 +34,7 @@ export async function publishHole(
             praise_num: 0,
             praise_num_show: 0,
             label_info: mockTags.flatMap((tag) => tag.children ?? []).find((tag) => tag.id === label) as
-                | Tag
-                | undefined,
+                Tag | undefined,
             exclusive_id_id: identity.exclusiveId,
             exclusive_id_info: identity.exclusiveId ? { exclusive_id: identity.exclusiveName } : undefined,
             identity_info: identity.identityTypes.length
@@ -166,7 +165,9 @@ export async function publishComment(
         name_tag: identity.exclusiveName || 'You',
         timestamp: Math.floor(Date.now() / 1000),
         likenum: 0,
-        quote: replyTo ? { name_tag: replyTo.name || replyTo.name_tag || '洞友', text: replyTo.text } : undefined,
+        quote: replyTo
+            ? { name_tag: replyTo.name || replyTo.name_tag || '洞友', text: replyTo.text }
+            : undefined,
         media_ids: mediaId ? String(mediaId) : undefined,
         exclusive_id_id: identity.exclusiveId,
         exclusive_id_info: identity.exclusiveId ? { exclusive_id: identity.exclusiveName } : undefined,

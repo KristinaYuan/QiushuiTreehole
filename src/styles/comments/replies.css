@@ -115,7 +115,7 @@
 .comment-author.active::after {
   margin-left: 5px;
   color: var(--text-tertiary);
-  content: "只看";
+  content: '只看';
   font-size: 9px;
   font-weight: 500;
 }
@@ -133,7 +133,9 @@
   margin-inline-start: auto;
 }
 
-.set-best-answer + .comment-actions { margin-inline-start: 0; }
+.set-best-answer + .comment-actions {
+  margin-inline-start: 0;
+}
 
 .comment-reply-trigger,
 .comment-report-trigger {
@@ -151,7 +153,7 @@
 
 .comment-report-trigger:hover,
 .comment-reply-trigger:hover,
-.comment-reply-trigger[aria-pressed="true"] {
+.comment-reply-trigger[aria-pressed='true'] {
   background-color: var(--tint-fill);
   color: var(--accent);
 }

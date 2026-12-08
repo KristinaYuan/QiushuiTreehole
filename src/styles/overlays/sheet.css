@@ -49,7 +49,9 @@
   background: var(--sheet-bg);
   box-shadow: var(--sheet-shadow);
   animation: sheet-rise 260ms var(--glass-ease) backwards;
-  transition: height 300ms var(--glass-ease), max-height 300ms var(--glass-ease);
+  transition:
+    height 300ms var(--glass-ease),
+    max-height 300ms var(--glass-ease);
 }
 
 .comments-drawer {
@@ -130,5 +132,7 @@
 }
 
 @keyframes fade-in {
-  from { opacity: 0; }
+  from {
+    opacity: 0;
+  }
 }

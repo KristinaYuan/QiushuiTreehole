@@ -10,12 +10,15 @@ export interface TreeholeAccount {
 export async function fetchTreeholeAccount(signal?: AbortSignal): Promise<TreeholeAccount> {
     if (isDemo) return { uid: '本地预览', leafBalance: 128 };
     const data = await chapiRequest<{ uid?: number | string; leaf_balance?: number | string } | undefined>(
-        '/api/v3/users/info', { method: 'POST', body: '{}', signal },
+        '/api/v3/users/info',
+        { method: 'POST', body: '{}', signal },
     );
     const uid = typeof data?.uid === 'string' || typeof data?.uid === 'number' ? String(data.uid).trim() : '';
     const rawBalance = data?.leaf_balance;
-    const balance = typeof rawBalance === 'number' || (typeof rawBalance === 'string' && rawBalance.trim())
-        ? Number(rawBalance) : NaN;
+    const balance =
+        typeof rawBalance === 'number' || (typeof rawBalance === 'string' && rawBalance.trim())
+            ? Number(rawBalance)
+            : NaN;
     return { uid: uid || null, leafBalance: Number.isFinite(balance) ? balance : null };
 }
 

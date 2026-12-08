@@ -10,7 +10,11 @@ export interface ApiPage<T> {
 
 export function unwrapPage<T>(payload: ApiPage<T> | T[]): PageResult<T> {
     if (Array.isArray(payload)) return { items: payload, total: payload.length, lastPage: 1 };
-    const items = Array.isArray(payload?.list) ? payload.list : Array.isArray(payload?.data) ? payload.data : [];
+    const items = Array.isArray(payload?.list)
+        ? payload.list
+        : Array.isArray(payload?.data)
+          ? payload.data
+          : [];
     return {
         items,
         total: Number(payload?.total ?? items.length),

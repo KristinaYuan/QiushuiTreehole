@@ -32,7 +32,9 @@
   box-shadow: none;
 }
 
-.composer:not(.comment-composer):has(> textarea:focus-visible) { border-color: var(--accent); }
+.composer:not(.comment-composer):has(> textarea:focus-visible) {
+  border-color: var(--accent);
+}
 
 .composer-footer {
   display: flex;
@@ -153,7 +155,10 @@
   color: #ffffff;
   font-size: 12px;
   font-weight: 600;
-  transition: border-color 180ms ease, background-color 180ms ease, scale 180ms ease;
+  transition:
+    border-color 180ms ease,
+    background-color 180ms ease,
+    scale 180ms ease;
 }
 
 .primary-button:hover:not(:disabled) {
@@ -173,7 +178,9 @@
 }
 
 .primary-button:active:not(:disabled),
-.search-submit:active { scale: 0.98; }
+.search-submit:active {
+  scale: 0.98;
+}
 
 .composer-attachment {
   display: flex;

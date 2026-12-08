@@ -12,26 +12,36 @@ export function useSheetHeight(
     const naturalHeight = useRef<number | undefined>(undefined);
     const animation = useRef<Animation | undefined>(undefined);
 
-    const resize = useCallback((height: number) => {
-        const sheet = ref.current;
-        if (!active || !sheet || naturalHeight.current === height) return;
-        const running = animation.current?.playState === 'running';
-        const from = running ? sheet.offsetHeight : naturalHeight.current;
-        animation.current?.cancel();
-        naturalHeight.current = height;
-        if (from === undefined || Math.abs(from - height) < 1 ||
-            window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-        animation.current = sheet.animate(
-            [{ height: `${from}px` }, { height: `${height}px` }],
-            { duration, easing },
-        );
-    }, [active, ref]);
+    const resize = useCallback(
+        (height: number) => {
+            const sheet = ref.current;
+            if (!active || !sheet || naturalHeight.current === height) return;
+            const running = animation.current?.playState === 'running';
+            const from = running ? sheet.offsetHeight : naturalHeight.current;
+            animation.current?.cancel();
+            naturalHeight.current = height;
+            if (
+                from === undefined ||
+                Math.abs(from - height) < 1 ||
+                window.matchMedia('(prefers-reduced-motion: reduce)').matches
+            )
+                return;
+            animation.current = sheet.animate([{ height: `${from}px` }, { height: `${height}px` }], {
+                duration,
+                easing,
+            });
+        },
+        [active, ref],
+    );
 
-    useLayoutEffect(() => () => {
-        animation.current?.cancel();
-        animation.current = undefined;
-        naturalHeight.current = undefined;
-    }, [active]);
+    useLayoutEffect(
+        () => () => {
+            animation.current?.cancel();
+            animation.current = undefined;
+            naturalHeight.current = undefined;
+        },
+        [active],
+    );
 
     useLayoutEffect(() => {
         const content = contentRef?.current;

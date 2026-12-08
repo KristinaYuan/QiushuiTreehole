@@ -15,10 +15,23 @@ export function LoadingRows() {
     );
 }
 
-export function EmptyState({ mode, searching, message }: { mode: FeedMode; searching: boolean; message?: string }) {
+export function EmptyState({
+    mode,
+    searching,
+    message,
+}: {
+    mode: FeedMode;
+    searching: boolean;
+    message?: string;
+}) {
     const emptyLabel =
-        mode === 'bookmarks' ? '还没有关注的树洞' : mode === 'bounty' ? '暂时没有悬赏' :
-            mode === 'mine' ? '还没有用这个昵称发布的树洞' : '暂时没有内容';
+        mode === 'bookmarks'
+            ? '还没有关注的树洞'
+            : mode === 'bounty'
+              ? '暂时没有悬赏'
+              : mode === 'mine'
+                ? '还没有用这个昵称发布的树洞'
+                : '暂时没有内容';
     return (
         <div className="empty-state">
             <div className="empty-icon">

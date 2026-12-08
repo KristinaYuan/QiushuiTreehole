@@ -141,21 +141,22 @@ export function useBookmarks({
 
     const deleteBookmarkGroup = async () => {
         const group = bookmarkDeleteTarget;
-        if (!group || bookmarkBusy) return;
+        if (!group || bookmarkBusy) return false;
         setBookmarkBusy(true);
         try {
             await deleteBookmark(group.id);
             setBookmarkGroups((current) => current.filter((item) => item.id !== group.id));
             setHoles((current) => current.map((hole) => withoutBookmarkGroup(hole, group.id)));
             mapOpenHoles((hole) => withoutBookmarkGroup(hole, group.id));
-            setBookmarkDeleteTarget(null);
             if (selectedBookmark === group.id) {
                 setSelectedBookmark(undefined);
                 setRefreshKey((key) => key + 1);
             }
             setToast(`已删除收藏夹「${group.bookmark_name}」`);
+            return true;
         } catch (nextError) {
             setToast(nextError instanceof Error ? nextError.message : '删除收藏夹失败');
+            return false;
         } finally {
             setBookmarkBusy(false);
         }

@@ -43,7 +43,8 @@ export async function fetchFeed(options: FeedRequest): Promise<PageResult<Hole>>
         let items = [...mockHoles];
         if (options.mode === 'bookmarks') items = items.filter((hole) => hole.is_follow);
         if (options.mode === 'bounty') items = items.filter((hole) => hole.kind === 1);
-        if (options.mode === 'mine') items = items.filter((hole) => hole.exclusive_id_id === options.exclusiveId);
+        if (options.mode === 'mine')
+            items = items.filter((hole) => hole.exclusive_id_id === options.exclusiveId);
         if (options.bookmarkId) {
             items = items.filter((hole) => hole.bookmark?.bookmark?.id === options.bookmarkId);
         }
@@ -51,7 +52,8 @@ export async function fetchFeed(options: FeedRequest): Promise<PageResult<Hole>>
         if (options.keyword) {
             const keyword = options.keyword.replace(/^#/, '').toLocaleLowerCase();
             items = items.filter(
-                (hole) => String(hole.pid).includes(keyword) || hole.text.toLocaleLowerCase().includes(keyword),
+                (hole) =>
+                    String(hole.pid).includes(keyword) || hole.text.toLocaleLowerCase().includes(keyword),
             );
         }
         if (options.label) items = items.filter((hole) => hole.label_info?.id === options.label);

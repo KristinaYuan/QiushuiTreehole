@@ -16,11 +16,7 @@ const FeedRow = memo(function FeedRow({ actions, inlineOpen, identities, cache, 
 
     return (
         <>
-            <PostCard
-                {...row}
-                actions={actions}
-                onOpenComments={() => actions.current.openComments(hole)}
-            />
+            <PostCard {...row} actions={actions} onOpenComments={() => actions.current.openComments(hole)} />
             {inlineOpen && (
                 <CommentsPanel
                     hole={hole}

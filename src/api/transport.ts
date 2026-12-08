@@ -26,9 +26,10 @@ export function buildAuthHeaders(
     body?: BodyInit | null,
 ) {
     const headers = new Headers(initHeaders);
-    const token = channel === 'chapi'
-        ? (localStorage.getItem('token') || readCookie('pku_token'))
-        : readCookie('pku_token');
+    const token =
+        channel === 'chapi'
+            ? localStorage.getItem('token') || readCookie('pku_token')
+            : readCookie('pku_token');
     if (token) headers.set('Authorization', `Bearer ${token}`);
     headers.set('Uuid', getDeviceUuid());
     if (channel === 'chapi') {

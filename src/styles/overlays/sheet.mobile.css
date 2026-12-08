@@ -1,5 +1,4 @@
 @media (max-width: 760px) {
-
   :is(.comments-drawer, .discussion-sheet, .notification-dialog) {
     --sheet-gutter: 16px;
   }
@@ -11,7 +10,9 @@
 
   .discussion-sheet {
     --discussion-gap: 8px;
-    --discussion-vertical-inset: calc(max(8px, env(safe-area-inset-top)) + max(8px, env(safe-area-inset-bottom)));
+    --discussion-vertical-inset: calc(
+      max(8px, env(safe-area-inset-top)) + max(8px, env(safe-area-inset-bottom))
+    );
   }
 
   .notification-dialog {

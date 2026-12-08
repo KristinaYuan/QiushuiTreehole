@@ -4,7 +4,9 @@
   gap: var(--space-2);
 }
 
-.theme-color-presets .preference-choice { position: relative; }
+.theme-color-presets .preference-choice {
+  position: relative;
+}
 
 .theme-color-presets input {
   position: absolute;
@@ -27,7 +29,9 @@
   gap: var(--space-3);
 }
 
-.theme-color-field code { margin-inline-start: auto; }
+.theme-color-field code {
+  margin-inline-start: auto;
+}
 
 .theme-color-field input {
   width: 42px;
@@ -48,4 +52,6 @@
   font-weight: 600;
 }
 
-.theme-color-preview > span + span { background: #26201d; }
+.theme-color-preview > span + span {
+  background: #26201d;
+}

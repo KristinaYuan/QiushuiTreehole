@@ -22,10 +22,11 @@ test('aborts an abandoned request and releases its late URL without affecting a 
     const revoke = vi.fn();
     let resolveAbandoned: (url: string) => void = () => undefined;
     const acquire = createMediaPool(revoke);
-    const load = vi.fn(
-        (_signal: AbortSignal) => new Promise<string>((resolve) => {
-            resolveAbandoned = resolve;
-        }),
+    const load = vi.fn<(signal: AbortSignal) => Promise<string>>(
+        () =>
+            new Promise<string>((resolve) => {
+                resolveAbandoned = resolve;
+            }),
     );
     const abandoned = acquire('thumbnail:123', load);
     abandoned.release();

@@ -22,7 +22,7 @@ export function useFocusTrap(containerRef: RefObject<HTMLElement | null>, active
         });
 
         const onKeyDown = (event: KeyboardEvent) => {
-            if (event.key !== 'Tab' || (event.target instanceof Element && event.target.closest('dialog:modal'))) return;
+            if (event.key !== 'Tab' || document.querySelector('dialog:modal')) return;
             const focusable = [...container.querySelectorAll<HTMLElement>(FOCUSABLE)].filter(
                 (node) => node.offsetParent !== null,
             );

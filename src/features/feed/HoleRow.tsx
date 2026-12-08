@@ -109,7 +109,8 @@ export const HoleRow = memo(function HoleRow({
     return (
         <article
             className={`hole-row ${isBounty ? 'is-bounty' : ''} ${bountyResolved ? 'is-bounty-resolved' : ''}`}
-            onClick={onOpenComments}>
+            onClick={onOpenComments}
+        >
             <div className="hole-meta">
                 <button
                     type="button"
@@ -118,7 +119,8 @@ export const HoleRow = memo(function HoleRow({
                         event.stopPropagation();
                         onCopyPid(hole.pid);
                     }}
-                    title="复制洞号">
+                    title="复制洞号"
+                >
                     #{hole.pid}
                 </button>
                 <span className="meta-dot" />
@@ -127,8 +129,14 @@ export const HoleRow = memo(function HoleRow({
                 {tag && <span className={`badge tag-badge ${tone}`}>{tag}</span>}
             </div>
             {nickname && (
-                <div className="hole-author author-name"
-                    style={{ '--comment-color': commentColorToken(commentColorIndex(anonymous)) } as CSSProperties}>
+                <div
+                    className="hole-author author-name"
+                    style={
+                        {
+                            '--comment-color': commentColorToken(commentColorIndex(anonymous)),
+                        } as CSSProperties
+                    }
+                >
                     <NamedIdentity nickname={nickname} anonymous={anonymous} />
                 </div>
             )}
@@ -188,7 +196,8 @@ export const HoleRow = memo(function HoleRow({
                     onClick={(event) => {
                         event.stopPropagation();
                         onOpenComments();
-                    }}>
+                    }}
+                >
                     {hole.reply > 0 ? <Message3Filled size={16} /> : <Message3Regular size={16} />}
                     <span>{hole.reply ? `${hole.reply} 条评论` : '评论'}</span>
                 </button>
@@ -197,16 +206,21 @@ export const HoleRow = memo(function HoleRow({
                         type="button"
                         className={`bookmark-main ${hole.is_follow ? 'is-active' : ''}`}
                         aria-label={hole.is_follow ? '取消收藏' : '收藏'}
-                        aria-description={totalBookmarks === undefined ? undefined : `${totalBookmarks} 人收藏`}
+                        aria-description={
+                            totalBookmarks === undefined ? undefined : `${totalBookmarks} 人收藏`
+                        }
                         aria-pressed={hole.is_follow === 1}
                         disabled={bookmarkBusy}
                         onClick={(event) => {
                             event.stopPropagation();
                             onToggleBookmarkDirect();
-                        }}>
+                        }}
+                    >
                         {hole.is_follow ? <BookmarkFilled size={16} /> : <BookmarkRegular size={16} />}
                         <span>{hole.is_follow ? '已收藏' : '收藏'}</span>
-                        {totalBookmarks !== undefined && <span className="bookmark-count">{totalBookmarks}</span>}
+                        {totalBookmarks !== undefined && (
+                            <span className="bookmark-count">{totalBookmarks}</span>
+                        )}
                     </button>
                     <button
                         type="button"
@@ -217,7 +231,8 @@ export const HoleRow = memo(function HoleRow({
                         onClick={(event) => {
                             event.stopPropagation();
                             onOpenBookmarkMenu();
-                        }}>
+                        }}
+                    >
                         <DownSmallRegular size={14} />
                     </button>
                     {bookmarkOpen && (
@@ -239,7 +254,8 @@ export const HoleRow = memo(function HoleRow({
                     onClick={(event) => {
                         event.stopPropagation();
                         onTogglePraise();
-                    }}>
+                    }}
+                >
                     {hole.is_praise ? <HeartFilled size={16} /> : <HeartRegular size={16} />}
                     <span>{praiseCount}</span>
                 </button>
@@ -250,7 +266,8 @@ export const HoleRow = memo(function HoleRow({
                             className="copy-hole"
                             aria-expanded={copyOpen}
                             onClick={openCopyMenu}
-                            title="选择复制范围；桌面端可按 Alt/Option 点击直接复制正文和评论">
+                            title="选择复制范围；桌面端可按 Alt/Option 点击直接复制正文和评论"
+                        >
                             <Copy2Regular size={16} />
                             <span>复制</span>
                         </button>
@@ -258,7 +275,8 @@ export const HoleRow = memo(function HoleRow({
                             <div
                                 className="popover copy-popover"
                                 role="menu"
-                                onClick={(event) => event.stopPropagation()}>
+                                onClick={(event) => event.stopPropagation()}
+                            >
                                 <button type="button" role="menuitem" onClick={() => onCopy(false)}>
                                     <Copy2Regular size={16} />
                                     <span>
@@ -276,11 +294,16 @@ export const HoleRow = memo(function HoleRow({
                             </div>
                         )}
                     </div>
-                    <button type="button" className="report-hole" aria-label="举报帖子" aria-haspopup="dialog"
+                    <button
+                        type="button"
+                        className="report-hole"
+                        aria-label="举报帖子"
+                        aria-haspopup="dialog"
                         onClick={(event) => {
                             event.stopPropagation();
                             onReport({ pid: hole.pid });
-                        }}>
+                        }}
+                    >
                         <Flag1Regular size={16} />
                         <span>举报</span>
                     </button>

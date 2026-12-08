@@ -104,7 +104,9 @@ export async function fetchNextFeedBatch<T>({
         const page = branch.nextPage;
         try {
             const result = await request(branch.keyword, page, signal);
-            const lastPage = Number.isFinite(result.lastPage) ? Math.max(1, Math.floor(result.lastPage)) : page;
+            const lastPage = Number.isFinite(result.lastPage)
+                ? Math.max(1, Math.floor(result.lastPage))
+                : page;
             branch.lastPage = lastPage;
             branch.total = result.total;
             branch.nextPage = page + 1;
@@ -137,7 +139,10 @@ export async function fetchNextFeedBatch<T>({
 export function describeFeedFailures(failures: FeedBranchFailure[], allFailed = false) {
     if (!failures.length) return '';
     const details = failures
-        .map(({ keyword, page, message }) => `${keyword ? `“${keyword}”` : '当前信息流'}第 ${page} 页：${message}`)
+        .map(
+            ({ keyword, page, message }) =>
+                `${keyword ? `“${keyword}”` : '当前信息流'}第 ${page} 页：${message}`,
+        )
         .join('；');
     return `${allFailed ? '所有' : '部分'}搜索条件加载失败，刷新后可重试：${details}`;
 }

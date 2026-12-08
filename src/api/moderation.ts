@@ -5,7 +5,8 @@ import { isDemo, waitForDemo } from './demo';
 import { chapiRequest } from './transport';
 
 export async function fetchTags(): Promise<TagNode[]> {
-    if (isDemo) return mockTags.map((tag) => ({ ...tag, children: tag.children?.map((child) => ({ ...child })) }));
+    if (isDemo)
+        return mockTags.map((tag) => ({ ...tag, children: tag.children?.map((child) => ({ ...child })) }));
     const payload = await chapiRequest<TagNode[] | { list?: TagNode[] }>('/api/v3/tags/tree');
     return Array.isArray(payload) ? payload : (payload.list ?? []);
 }

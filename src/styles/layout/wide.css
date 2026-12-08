@@ -20,9 +20,12 @@
     inset: 0;
     background:
       radial-gradient(ellipse 74% 120% at center, transparent 58%, rgb(29 21 16 / 0.16) 100%),
-      radial-gradient(ellipse 44% 86% at center, color-mix(in srgb, var(--surface-raised) 28%, transparent), transparent);
+      radial-gradient(
+        ellipse 44% 86% at center,
+        color-mix(in srgb, var(--surface-raised) 28%, transparent),
+        transparent
+      );
     pointer-events: none;
     content: '';
   }
-
 }

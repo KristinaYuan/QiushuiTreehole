@@ -3,27 +3,54 @@
   outline-offset: 2px;
 }
 
-:is(.topbar-actions > .icon-button, .left-rail nav button, .mobile-nav button, .composer-tool,
-    .tag-picker-trigger, .side-options button, .side-settings-button, .hole-actions button,
-    .background-file) {
-  transition: translate 280ms var(--glass-ease), scale 240ms var(--glass-ease),
-    background-color 240ms var(--glass-ease), color 240ms var(--glass-ease),
-    border-color 240ms var(--glass-ease), box-shadow 280ms var(--glass-ease);
+:is(
+  .topbar-actions > .icon-button,
+  .left-rail nav button,
+  .mobile-nav button,
+  .composer-tool,
+  .tag-picker-trigger,
+  .side-options button,
+  .side-settings-button,
+  .hole-actions button,
+  .background-file
+) {
+  transition:
+    translate 280ms var(--glass-ease),
+    scale 240ms var(--glass-ease),
+    background-color 240ms var(--glass-ease),
+    color 240ms var(--glass-ease),
+    border-color 240ms var(--glass-ease),
+    box-shadow 280ms var(--glass-ease);
 }
 
-:is(.topbar-actions > .icon-button, .left-rail nav button, .mobile-nav button, .composer-tool,
-    .tag-picker-trigger, .side-options button, .side-settings-button, .hole-actions button,
-    .background-file):active:not(:disabled) {
+:is(
+    .topbar-actions > .icon-button,
+    .left-rail nav button,
+    .mobile-nav button,
+    .composer-tool,
+    .tag-picker-trigger,
+    .side-options button,
+    .side-settings-button,
+    .hole-actions button,
+    .background-file
+  ):active:not(:disabled) {
   translate: 0 0;
   scale: 0.98;
 }
 
 :is(.search-submit, .primary-button) {
-  transition: translate 280ms var(--glass-ease), scale 240ms var(--glass-ease),
-    background-color 240ms var(--glass-ease), border-color 240ms var(--glass-ease);
+  transition:
+    translate 280ms var(--glass-ease),
+    scale 240ms var(--glass-ease),
+    background-color 240ms var(--glass-ease),
+    border-color 240ms var(--glass-ease);
 }
 
-:is(.search-history, .popover:not(:is(.tag-picker-popover, .side-tag-submenu, .account-popover)), .comments-inline) {
+:is(
+  .search-history,
+  .popover:not(:is(.tag-picker-popover, .side-tag-submenu, .account-popover)),
+  .comments-inline
+) {
   animation: sheet-rise 260ms var(--glass-ease) backwards;
 }
 
@@ -38,5 +65,9 @@
   }
 }
 
-.preferences-dialog[open] { animation: sheet-rise 280ms var(--glass-ease) backwards; }
-.preferences-dialog[open]::backdrop { animation: fade-in 240ms ease-out both; }
+.preferences-dialog[open] {
+  animation: sheet-rise 280ms var(--glass-ease) backwards;
+}
+.preferences-dialog[open]::backdrop {
+  animation: fade-in 240ms ease-out both;
+}

@@ -54,12 +54,14 @@ export function BlockingWordsDialog({
                         type="button"
                         className="primary-button"
                         disabled={busy}
-                        onClick={() => onSave(draft, draftMode)}>
+                        onClick={() => onSave(draft, draftMode)}
+                    >
                         {busy && <Loading3Regular className="spin" size={15} />}
                         保存
                     </button>
                 </>
-            }>
+            }
+        >
             <div className="preference-stack">
                 <fieldset className="preference-fieldset">
                     <legend>匹配方式</legend>
@@ -110,7 +112,8 @@ export function BlockingWordsDialog({
                             <span>{word}</span>
                             <IconButton
                                 label={`删除屏蔽词 ${word}`}
-                                onClick={() => setDraft((current) => current.filter((item) => item !== word))}>
+                                onClick={() => setDraft((current) => current.filter((item) => item !== word))}
+                            >
                                 <Delete2Regular size={16} />
                             </IconButton>
                         </div>

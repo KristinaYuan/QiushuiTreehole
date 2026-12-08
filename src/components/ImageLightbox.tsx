@@ -1,9 +1,4 @@
-import {
-    CloseRegular,
-    FullscreenRegular,
-    ZoomInRegular,
-    ZoomOutRegular,
-} from '@mingcute/react/core-regular';
+import { CloseRegular, FullscreenRegular, ZoomInRegular, ZoomOutRegular } from '@mingcute/react/core-regular';
 import { useCallback, useEffect, useRef, useState, type PointerEvent } from 'react';
 import { createPortal } from 'react-dom';
 
@@ -16,7 +11,12 @@ type ImageSize = {
     height: number;
 };
 
-export function ImageLightbox({ src, alt, loadOriginal, onClose }: {
+export function ImageLightbox({
+    src,
+    alt,
+    loadOriginal,
+    onClose,
+}: {
     src: string;
     alt: string;
     loadOriginal?: (signal: AbortSignal) => Promise<string>;
@@ -44,8 +44,10 @@ export function ImageLightbox({ src, alt, loadOriginal, onClose }: {
         if (!scrollArea || !stage || !naturalSize) return;
 
         const stageStyle = window.getComputedStyle(stage);
-        const horizontalPadding = Number.parseFloat(stageStyle.paddingLeft) + Number.parseFloat(stageStyle.paddingRight);
-        const verticalPadding = Number.parseFloat(stageStyle.paddingTop) + Number.parseFloat(stageStyle.paddingBottom);
+        const horizontalPadding =
+            Number.parseFloat(stageStyle.paddingLeft) + Number.parseFloat(stageStyle.paddingRight);
+        const verticalPadding =
+            Number.parseFloat(stageStyle.paddingTop) + Number.parseFloat(stageStyle.paddingBottom);
         const availableWidth = Math.max(1, scrollArea.clientWidth - horizontalPadding);
         const availableHeight = Math.max(1, scrollArea.clientHeight - verticalPadding);
         const fitScale = Math.min(availableWidth / naturalSize.width, availableHeight / naturalSize.height);
@@ -58,33 +60,30 @@ export function ImageLightbox({ src, alt, loadOriginal, onClose }: {
         );
     }, []);
 
-    const setZoomAround = useCallback(
-        (requestedZoom: number, clientX?: number, clientY?: number) => {
-            const nextZoom = Math.min(MAX_LIGHTBOX_ZOOM, Math.max(MIN_LIGHTBOX_ZOOM, requestedZoom));
-            if (nextZoom === zoomRef.current) return;
+    const setZoomAround = useCallback((requestedZoom: number, clientX?: number, clientY?: number) => {
+        const nextZoom = Math.min(MAX_LIGHTBOX_ZOOM, Math.max(MIN_LIGHTBOX_ZOOM, requestedZoom));
+        if (nextZoom === zoomRef.current) return;
 
-            const scrollArea = lightboxScrollRef.current;
-            if (!scrollArea) {
-                zoomRef.current = nextZoom;
-                setZoom(nextZoom);
-                return;
-            }
-
-            const bounds = scrollArea.getBoundingClientRect();
-            const originX = clientX === undefined ? scrollArea.clientWidth / 2 : clientX - bounds.left;
-            const originY = clientY === undefined ? scrollArea.clientHeight / 2 : clientY - bounds.top;
-            const horizontalPosition = (scrollArea.scrollLeft + originX) / scrollArea.scrollWidth;
-            const verticalPosition = (scrollArea.scrollTop + originY) / scrollArea.scrollHeight;
-
+        const scrollArea = lightboxScrollRef.current;
+        if (!scrollArea) {
             zoomRef.current = nextZoom;
             setZoom(nextZoom);
-            window.requestAnimationFrame(() => {
-                scrollArea.scrollLeft = horizontalPosition * scrollArea.scrollWidth - originX;
-                scrollArea.scrollTop = verticalPosition * scrollArea.scrollHeight - originY;
-            });
-        },
-        [],
-    );
+            return;
+        }
+
+        const bounds = scrollArea.getBoundingClientRect();
+        const originX = clientX === undefined ? scrollArea.clientWidth / 2 : clientX - bounds.left;
+        const originY = clientY === undefined ? scrollArea.clientHeight / 2 : clientY - bounds.top;
+        const horizontalPosition = (scrollArea.scrollLeft + originX) / scrollArea.scrollWidth;
+        const verticalPosition = (scrollArea.scrollTop + originY) / scrollArea.scrollHeight;
+
+        zoomRef.current = nextZoom;
+        setZoom(nextZoom);
+        window.requestAnimationFrame(() => {
+            scrollArea.scrollLeft = horizontalPosition * scrollArea.scrollWidth - originX;
+            scrollArea.scrollTop = verticalPosition * scrollArea.scrollHeight - originY;
+        });
+    }, []);
 
     useEffect(() => {
         document.body.classList.add('image-lightbox-open');
@@ -167,7 +166,11 @@ export function ImageLightbox({ src, alt, loadOriginal, onClose }: {
     const startDrag = (event: PointerEvent<HTMLImageElement>) => {
         const scrollArea = lightboxScrollRef.current;
         if (event.pointerType !== 'mouse' || event.button !== 0 || !scrollArea) return;
-        if (scrollArea.scrollWidth <= scrollArea.clientWidth && scrollArea.scrollHeight <= scrollArea.clientHeight) return;
+        if (
+            scrollArea.scrollWidth <= scrollArea.clientWidth &&
+            scrollArea.scrollHeight <= scrollArea.clientHeight
+        )
+            return;
 
         dragRef.current = {
             pointerId: event.pointerId,
@@ -196,21 +199,24 @@ export function ImageLightbox({ src, alt, loadOriginal, onClose }: {
             onClick={(event) => {
                 event.stopPropagation();
                 if (event.target === event.currentTarget) onClose();
-            }}>
+            }}
+        >
             <div
                 ref={lightboxScrollRef}
                 className="image-lightbox-scroll"
                 onClick={(event) => {
                     event.stopPropagation();
                     if (event.target === event.currentTarget) onClose();
-                }}>
+                }}
+            >
                 <div
                     ref={lightboxStageRef}
                     className="image-lightbox-stage"
                     onClick={(event) => {
                         event.stopPropagation();
                         if (event.target === event.currentTarget) onClose();
-                    }}>
+                    }}
+                >
                     <img
                         className={`image-lightbox-image ${fitSize ? 'is-ready' : ''}`}
                         src={lightboxUrl}
@@ -218,7 +224,9 @@ export function ImageLightbox({ src, alt, loadOriginal, onClose }: {
                         draggable={false}
                         onPointerDown={startDrag}
                         onPointerMove={dragImage}
-                        onLostPointerCapture={() => { dragRef.current = null; }}
+                        onLostPointerCapture={() => {
+                            dragRef.current = null;
+                        }}
                         style={
                             fitSize
                                 ? {
@@ -252,7 +260,8 @@ export function ImageLightbox({ src, alt, loadOriginal, onClose }: {
                 onClick={(event) => {
                     event.stopPropagation();
                     onClose();
-                }}>
+                }}
+            >
                 <CloseRegular size={24} />
             </button>
             <div className="image-lightbox-toolbar" role="group" aria-label="图片缩放">
@@ -264,7 +273,8 @@ export function ImageLightbox({ src, alt, loadOriginal, onClose }: {
                     onClick={(event) => {
                         event.stopPropagation();
                         setZoomAround(zoom - LIGHTBOX_ZOOM_STEP);
-                    }}>
+                    }}
+                >
                     <ZoomOutRegular size={21} />
                 </button>
                 <button
@@ -276,7 +286,8 @@ export function ImageLightbox({ src, alt, loadOriginal, onClose }: {
                     onClick={(event) => {
                         event.stopPropagation();
                         setZoomAround(1);
-                    }}>
+                    }}
+                >
                     <FullscreenRegular size={19} />
                     <span>{Math.round(zoom * 100)}%</span>
                 </button>
@@ -288,7 +299,8 @@ export function ImageLightbox({ src, alt, loadOriginal, onClose }: {
                     onClick={(event) => {
                         event.stopPropagation();
                         setZoomAround(zoom + LIGHTBOX_ZOOM_STEP);
-                    }}>
+                    }}
+                >
                     <ZoomInRegular size={21} />
                 </button>
             </div>

@@ -9,6 +9,8 @@ export function SettingsDialog({
     onClose,
     dialogRef,
     dismissible = true,
+    role,
+    descriptionId,
     children,
     footer,
 }: {
@@ -18,6 +20,8 @@ export function SettingsDialog({
     onClose: () => void;
     dialogRef?: RefObject<HTMLDialogElement | null>;
     dismissible?: boolean;
+    role?: 'alertdialog';
+    descriptionId?: string;
     children: ReactNode;
     footer?: ReactNode;
 }) {
@@ -26,19 +30,26 @@ export function SettingsDialog({
 
     useLayoutEffect(() => {
         const dialog = ref.current;
-        if (dialog && !dialog.open) dialog.showModal();
+        if (!dialog || dialog.open) return;
+        dialog.showModal();
+        dialog.querySelector<HTMLElement>('[data-initial-focus]')?.focus({ preventScroll: true });
     }, [ref]);
 
     return (
         <dialog
             ref={ref}
             className="preferences-dialog"
+            role={role}
             aria-labelledby={titleId}
+            aria-describedby={descriptionId}
             onClose={onClose}
-            onCancel={(event) => { if (!dismissible) event.preventDefault(); }}
+            onCancel={(event) => {
+                if (!dismissible) event.preventDefault();
+            }}
             onClick={(event) => {
                 if (dismissible && event.target === event.currentTarget) event.currentTarget.close();
-            }}>
+            }}
+        >
             <header>
                 <h2 id={titleId}>{title}</h2>
                 <IconButton label={closeLabel} disabled={!dismissible} onClick={() => ref.current?.close()}>

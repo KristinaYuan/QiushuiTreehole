@@ -122,9 +122,7 @@ describe('fetchNextFeedBatch', () => {
         const second = await fetchNextFeedBatch(options);
 
         expect(first.results.map((result) => result.keyword)).toEqual(['healthy']);
-        expect(first.failures).toEqual([
-            { keyword: 'broken', page: 1, message: 'temporary failure' },
-        ]);
+        expect(first.failures).toEqual([{ keyword: 'broken', page: 1, message: 'temporary failure' }]);
         expect(second.results.map((result) => [result.keyword, result.page])).toEqual([['healthy', 2]]);
         expect(calls).toEqual(['broken:1', 'healthy:1', 'healthy:2']);
         expect(second.hasMore).toBe(false);

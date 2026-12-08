@@ -76,7 +76,9 @@ function MediaImage({ mediaId, className, alt }: { mediaId: number; className: s
         (signal: AbortSignal) => fetchCommentImage(mediaId, signal, true),
         [mediaId],
     );
-    return url ? <ZoomableImage className={className} src={url} alt={alt} loadOriginal={loadOriginal} /> : null;
+    return url ? (
+        <ZoomableImage className={className} src={url} alt={alt} loadOriginal={loadOriginal} />
+    ) : null;
 }
 
 export function MediaImages({ mediaIds, variant }: { mediaIds?: string; variant: 'post' | 'comment' }) {

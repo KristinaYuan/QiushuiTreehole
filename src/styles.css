@@ -1,53 +1,53 @@
 /* Theme tokens and base rules. */
-@import "./styles/foundation/theme.css";
-@import "./styles/foundation/base.css";
-@import "./styles/layout/shell.css";
-@import "./styles/layout/account.css";
-@import "./styles/layout/navigation.css";
-@import "./styles/layout/topbar.css";
-@import "./styles/shared/controls.css";
+@import './styles/foundation/theme.css';
+@import './styles/foundation/base.css';
+@import './styles/layout/shell.css';
+@import './styles/layout/account.css';
+@import './styles/layout/navigation.css';
+@import './styles/layout/topbar.css';
+@import './styles/shared/controls.css';
 
 /* Feature and component styles. */
-@import "./styles/composer/editor.css";
-@import "./styles/tags/picker.css";
-@import "./styles/composer/identity.css";
-@import "./styles/feed/header.css";
-@import "./styles/feed/post.css";
-@import "./styles/shared/rich-text.css";
-@import "./styles/media/images.css";
-@import "./styles/feed/quote.css";
-@import "./styles/feed/actions.css";
-@import "./styles/shared/bookmarks.css";
-@import "./styles/shared/feedback.css";
-@import "./styles/layout/side-tools.css";
-@import "./styles/tags/sidebar.css";
-@import "./styles/overlays/sheet.css";
-@import "./styles/comments/thread.css";
-@import "./styles/comments/replies.css";
-@import "./styles/settings/dialog.css";
-@import "./styles/settings/theme-color.css";
-@import "./styles/settings/report.css";
-@import "./styles/settings/about.css";
-@import "./styles/settings/background.css";
-@import "./styles/settings/management.css";
-@import "./styles/overlays/notifications.css";
-@import "./styles/overlays/media.css";
+@import './styles/composer/editor.css';
+@import './styles/tags/picker.css';
+@import './styles/composer/identity.css';
+@import './styles/feed/header.css';
+@import './styles/feed/post.css';
+@import './styles/shared/rich-text.css';
+@import './styles/media/images.css';
+@import './styles/feed/quote.css';
+@import './styles/feed/actions.css';
+@import './styles/shared/bookmarks.css';
+@import './styles/shared/feedback.css';
+@import './styles/layout/side-tools.css';
+@import './styles/tags/sidebar.css';
+@import './styles/overlays/sheet.css';
+@import './styles/comments/thread.css';
+@import './styles/comments/replies.css';
+@import './styles/settings/dialog.css';
+@import './styles/settings/theme-color.css';
+@import './styles/settings/report.css';
+@import './styles/settings/about.css';
+@import './styles/settings/background.css';
+@import './styles/settings/management.css';
+@import './styles/overlays/notifications.css';
+@import './styles/overlays/media.css';
 
 /* Viewport overrides follow the base component rules. */
-@import "./styles/layout/tablet.css";
-@import "./styles/overlays/media.mobile.css";
-@import "./styles/layout/shell.mobile.css";
-@import "./styles/layout/topbar.mobile.css";
-@import "./styles/feed/feed.mobile.css";
-@import "./styles/tags/picker.mobile.css";
-@import "./styles/layout/navigation.mobile.css";
-@import "./styles/overlays/sheet.mobile.css";
-@import "./styles/layout/topbar.compact.css";
+@import './styles/layout/tablet.css';
+@import './styles/overlays/media.mobile.css';
+@import './styles/layout/shell.mobile.css';
+@import './styles/layout/topbar.mobile.css';
+@import './styles/feed/feed.mobile.css';
+@import './styles/tags/picker.mobile.css';
+@import './styles/layout/navigation.mobile.css';
+@import './styles/overlays/sheet.mobile.css';
+@import './styles/layout/topbar.compact.css';
 
 /* Shared interaction, glass, and wide-layout overrides. */
-@import "./styles/shared/motion.css";
-@import "./styles/shared/material.css";
-@import "./styles/layout/wide.css";
+@import './styles/shared/motion.css';
+@import './styles/shared/material.css';
+@import './styles/layout/wide.css';
 
 /* System accessibility preferences have the final say. */
-@import "./styles/foundation/reduced-motion.css";
+@import './styles/foundation/reduced-motion.css';

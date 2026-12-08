@@ -30,7 +30,9 @@ export async function fetchComments(
         sort: sort === 'asc' ? '0' : '1',
         comment_stream: '1',
     });
-    const payload = await chapiRequest<{ list?: TreeholeComment[] }>(`/api/v3/comment/list?${query}`, { signal });
+    const payload = await chapiRequest<{ list?: TreeholeComment[] }>(`/api/v3/comment/list?${query}`, {
+        signal,
+    });
     const items = (payload.list ?? []).map(normalizeComment);
     // This endpoint's `total` is the page size (usually 15), not the number of
     // comments. The post's `reply` field is the authoritative comment count.

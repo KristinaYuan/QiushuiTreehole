@@ -3,7 +3,9 @@
 }
 
 .feed > .hole-row + .hole-row,
-.feed > .comments-inline + .hole-row { margin-top: var(--space-3); }
+.feed > .comments-inline + .hole-row {
+  margin-top: var(--space-3);
+}
 
 .hole-row {
   position: relative;
@@ -12,7 +14,9 @@
   border-radius: var(--radius-md);
   background: var(--surface-raised);
   cursor: pointer;
-  transition: border-color 280ms var(--glass-ease), box-shadow 280ms var(--glass-ease);
+  transition:
+    border-color 280ms var(--glass-ease),
+    box-shadow 280ms var(--glass-ease);
 }
 
 .hole-row:hover,
@@ -88,17 +92,47 @@
   border-color: transparent;
 }
 
-.tag-tone-0 { background: color-mix(in srgb, #3a5eb2 12%, transparent); color: #3a5eb2; }
-.tag-tone-1 { background: color-mix(in srgb, #b73d50 12%, transparent); color: #b73d50; }
-.tag-tone-2 { background: color-mix(in srgb, #91620c 14%, transparent); color: #91620c; }
-.tag-tone-3 { background: color-mix(in srgb, #22775c 12%, transparent); color: #22775c; }
-.tag-tone-4 { background: color-mix(in srgb, #7150a8 12%, transparent); color: #7150a8; }
+.tag-tone-0 {
+  background: color-mix(in srgb, #3a5eb2 12%, transparent);
+  color: #3a5eb2;
+}
+.tag-tone-1 {
+  background: color-mix(in srgb, #b73d50 12%, transparent);
+  color: #b73d50;
+}
+.tag-tone-2 {
+  background: color-mix(in srgb, #91620c 14%, transparent);
+  color: #91620c;
+}
+.tag-tone-3 {
+  background: color-mix(in srgb, #22775c 12%, transparent);
+  color: #22775c;
+}
+.tag-tone-4 {
+  background: color-mix(in srgb, #7150a8 12%, transparent);
+  color: #7150a8;
+}
 
-:root[data-treehole-theme="dark"] .tag-tone-0 { background: color-mix(in srgb, #86a8ff 16%, transparent); color: #86a8ff; }
-:root[data-treehole-theme="dark"] .tag-tone-1 { background: color-mix(in srgb, #f28ca0 16%, transparent); color: #f28ca0; }
-:root[data-treehole-theme="dark"] .tag-tone-2 { background: color-mix(in srgb, #e8bd55 16%, transparent); color: #e8bd55; }
-:root[data-treehole-theme="dark"] .tag-tone-3 { background: color-mix(in srgb, #6bc9a5 16%, transparent); color: #6bc9a5; }
-:root[data-treehole-theme="dark"] .tag-tone-4 { background: color-mix(in srgb, #b99ae8 16%, transparent); color: #b99ae8; }
+:root[data-treehole-theme='dark'] .tag-tone-0 {
+  background: color-mix(in srgb, #86a8ff 16%, transparent);
+  color: #86a8ff;
+}
+:root[data-treehole-theme='dark'] .tag-tone-1 {
+  background: color-mix(in srgb, #f28ca0 16%, transparent);
+  color: #f28ca0;
+}
+:root[data-treehole-theme='dark'] .tag-tone-2 {
+  background: color-mix(in srgb, #e8bd55 16%, transparent);
+  color: #e8bd55;
+}
+:root[data-treehole-theme='dark'] .tag-tone-3 {
+  background: color-mix(in srgb, #6bc9a5 16%, transparent);
+  color: #6bc9a5;
+}
+:root[data-treehole-theme='dark'] .tag-tone-4 {
+  background: color-mix(in srgb, #b99ae8 16%, transparent);
+  color: #b99ae8;
+}
 
 .badge-strong {
   border-color: color-mix(in srgb, var(--accent) 30%, transparent);
@@ -136,7 +170,9 @@
   overflow-wrap: anywhere;
 }
 
-.hole-author { margin-top: var(--space-1); }
+.hole-author {
+  margin-top: var(--space-1);
+}
 
 .anonymous-name {
   color: var(--text-tertiary);

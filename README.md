@@ -63,9 +63,11 @@
 ```sh
 bun install --frozen-lockfile
 bun run dev
-bun test
+bun run check
 bun run build:userscript
 ```
+
+`bun run test` 会运行应用与发版脚本的全部测试。提交前可用 `bun run format` 整理格式，用 `bun run check` 一次检查格式、Lint 和测试。
 
 构建产物为 `dist/QiushuiTreehole.user.js`。发布流程、发布演练和故障恢复见 [发版说明](./docs/RELEASE.md)。
 

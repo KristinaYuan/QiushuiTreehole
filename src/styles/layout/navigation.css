@@ -30,7 +30,9 @@
   font-weight: 600;
 }
 
-.left-rail nav button.active:hover { background-color: var(--primary-action-hover); }
+.left-rail nav button.active:hover {
+  background-color: var(--primary-action-hover);
+}
 
 .rail-footer {
   display: flex;
@@ -55,7 +57,9 @@
   text-decoration: none;
 }
 
-.rail-credit:hover { text-decoration: underline; }
+.rail-credit:hover {
+  text-decoration: underline;
+}
 
 .rail-context-tools {
   display: none;
