@@ -14,7 +14,7 @@ import { IconButton } from '../../components/IconButton';
 import { IdentityBadges, NamedIdentity } from '../../components/IdentityBadges';
 import { MediaImages } from '../../components/MediaImages';
 import { RichText } from '../../components/RichText';
-import { commentSender, formatTime, fullTime } from '../../lib/presentation';
+import { THREAD_OWNER, commentAuthorKey, commentSender, formatTime, fullTime } from '../../lib/presentation';
 import type { DiscussionCache } from '../../lib/discussionCache';
 import { displayText } from '../../normalize';
 import type { CommentViewMode, Hole, PostingIdentity, TreeholeComment } from '../../types';
@@ -56,8 +56,8 @@ function CommentRow({
     const sender = commentSender(comment);
     const nickname = displayText(comment.exclusive_id_info?.exclusive_id).trim();
     const anonymous = displayText(comment.name_tag) || sender;
-    const isThreadOwner = Number(comment.is_lz) === 1 || sender === '洞主' || anonymous === '洞主';
-    const color = commentColor(isThreadOwner ? '洞主' : nickname ? anonymous : sender);
+    const isThreadOwner = commentAuthorKey(comment) === THREAD_OWNER;
+    const color = commentColor(isThreadOwner ? THREAD_OWNER : nickname ? anonymous : sender);
     const quoteColor = comment.quote ? commentColor(comment.quote.name_tag) : color;
     const isBestAnswer = Number(comment.reward_good) === 1;
     return (
@@ -229,12 +229,12 @@ export function CommentsPanel({
 
     const visibleComments = useMemo(() => {
         if (!authorFilter) return comments;
-        return comments.filter((comment) => commentSender(comment) === authorFilter);
+        return comments.filter((comment) => commentAuthorKey(comment) === authorFilter);
     }, [authorFilter, comments]);
 
     const handleAuthorClick = (comment: TreeholeComment) => {
-        const sender = commentSender(comment);
-        setAuthorFilter((current) => (current === sender ? null : sender));
+        const author = commentAuthorKey(comment);
+        setAuthorFilter((current) => (current === author ? null : author));
         setReplyTarget(null);
     };
 
@@ -320,10 +320,10 @@ export function CommentsPanel({
                 <div className="comment-header-actions">
                     <button
                         type="button"
-                        className={`owner-filter ${authorFilter === '洞主' ? 'active' : ''}`}
-                        aria-pressed={authorFilter === '洞主'}
+                        className={`owner-filter ${authorFilter === THREAD_OWNER ? 'active' : ''}`}
+                        aria-pressed={authorFilter === THREAD_OWNER}
                         onClick={() => {
-                            setAuthorFilter((current) => (current === '洞主' ? null : '洞主'));
+                            setAuthorFilter((current) => (current === THREAD_OWNER ? null : THREAD_OWNER));
                             setReplyTarget(null);
                         }}>
                         只看洞主
@@ -375,7 +375,7 @@ export function CommentsPanel({
                                     rewardCost={rewardCost}
                                     canSetBest={canSelectBest && Number(comment.is_lz) === 0}
                                     settingBest={settingBestCid === comment.cid}
-                                    filtered={authorFilter === commentSender(comment)}
+                                    filtered={authorFilter === commentAuthorKey(comment)}
                                     replySelected={replyTarget?.cid === comment.cid}
                                     composerId={composerId}
                                     onAuthorClick={handleAuthorClick}

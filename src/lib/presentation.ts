@@ -1,8 +1,15 @@
 import { displayText } from '../normalize';
 import type { NotificationMessage, TreeholeComment } from '../types';
 
+export const THREAD_OWNER = '洞主';
+
 export function commentSender(comment: TreeholeComment) {
     return displayText(comment.name || comment.name_tag) || '洞友';
+}
+
+export function commentAuthorKey(comment: TreeholeComment) {
+    const sender = commentSender(comment);
+    return Number(comment.is_lz) === 1 || comment.name_tag === THREAD_OWNER ? THREAD_OWNER : sender;
 }
 
 export function formatTime(timestamp: number) {
